@@ -1,0 +1,35 @@
+Audit ID,Client URL,Client Section,Client Requirement,Local File,Status,Required Correction,Evidence
+AUD-01,/gallery,Header Branding,Official LEAP wordmark (/brand/leap-wordmark.png),All 35 HTML files,MATCHED,Replaced synthetic SVG with exact official PNG,docs/logo-comparison-audit.md
+AUD-02,/gallery,Header Branding,Official LAN emblem (/brand/lan-emblem.png),All 35 HTML files,MATCHED,Replaced synthetic LAN SVG with exact official PNG,docs/logo-comparison-audit.md
+AUD-03,/start,Browser Tab,Official /favicon.ico (256x256),All 35 HTML files,MATCHED,Replaced synthetic ICO byte-identically,assets/leap/branding/official-favicon.ico
+AUD-04,/register,Step 1 Intro,Official name LEAP & Lead Africa Network identity,index.html;about-us.html;programme.html,MATCHED,None,All 18 public pages
+AUD-05,/register,Step 1 Intro,Aspiring & experienced leaders; gifts/talents; styles; traits/character,index.html;about-us.html;programme.html,MATCHED,None,index.html Sec 01
+AUD-06,/sample-week,Structure,12 weeks; 3 modules x 4 weeks; 6 live odd-week sessions,index.html;programme.html;programme-journey.html,PENDING CLIENT APPROVAL,Official module titles pending LAN supply,programme-journey.html
+AUD-07,/sample-week,Weekly Rhythm,3 chapters/week released Mondays; 1 reflection each due Sunday,index.html;sample-week.html,MATCHED,None,sample-week.html
+AUD-08,/reflections,Visibility,Cohort reflections readable by cohort & facilitators (never private),index.html;sample-week.html;learning-experience.html,MATCHED,None,sample-week.html
+AUD-09,/cohorts,Peer Groups,WhatsApp peer groups rotating every 2 weeks,index.html;sample-week.html;help.html,MATCHED,None,sample-week.html
+AUD-10,/sample-week,Week 3 Example,7 activities explicitly labelled prototype example,index.html;sample-week.html,MATCHED,None,docs/screenshots/rebuilt/sample-week_1440.png
+AUD-11,/onboarding,Get Ready,2-week deadline; checklist; commitment pledge,programme-journey.html;sign-in.html,PENDING CLIENT APPROVAL,Confirm in-person vs online pledge wording,programme-journey.html
+AUD-12,/register,Step 1 Fields,Name; 14 country codes; phone; email; 3 consents,register.html,PENDING BACKEND INTEGRATION,Frontend preview only; backend API required,register.html
+AUD-13,/register,Steps 2-4,All 6 verbatim leadership questions,register.html,MATCHED,None,register.html
+AUD-14,/register,Step 5,Referee name; role; email; country code; phone,register.html,PENDING BACKEND INTEGRATION,Frontend preview only,register.html
+AUD-15,/register,Step 6 Plans,US$120 full (lifetime access) / 3xUS$50=US$150,index.html;fees.html;register.html,PENDING CLIENT APPROVAL,Confirm final approved fees,fees.html
+AUD-16,/register,Step 6 Methods,Pesapal (fee/currency/retry) & M-Pesa till 5727883 (reported vs verified),fees.html;register.html,PENDING CLIENT APPROVAL,Confirm live till & gateway,docs/screenshots/rebuilt/register_step6_1440.png
+AUD-17,/plan,6 PDP Steps,Personal Info; Wheel of Life; Select Areas; SMART Goals; Mentors; Mentees,index.html;personal-development.html,MATCHED,None,personal-development.html
+AUD-18,/plan,Assessments,Scale 5-1; <3 suggested; manual confirm; Heart/Head/Hands,assessments.html,PENDING CLIENT APPROVAL,Official categories & statements pending LAN,assessments.html
+AUD-19,/plan,SMART & Mentoring,Goal fields; monthly review; mentor/mentee fields; PDP export,personal-development.html;mentoring.html,PENDING BACKEND INTEGRATION,PDP export planned in portal,personal-development.html
+AUD-20,/,Participant Portal,4 main areas + supporting tools + account/data requests,learning-experience.html,PENDING BACKEND INTEGRATION,Authenticated portal backend separate,learning-experience.html
+AUD-21,/progress,Certification,Three independent 80% thresholds; excused counts; Program Director sign,index.html;certification.html,MATCHED,None,certification.html
+AUD-22,/check,Verification,5 states (Valid/Imported/Number-only/Not found/Withdrawn),check.html,PENDING BACKEND INTEGRATION,Disabled lookup pending certificate DB,docs/screenshots/rebuilt/check_1440.png
+AUD-23,/sign-in,Auth,Google; Facebook; 6-digit email code from leap@lead-africa.com,sign-in.html,PENDING BACKEND INTEGRATION,Production auth portal pending,sign-in.html
+AUD-24,/alumni,Alumni,PDP; mentoring invites; announcements; events; opt-in directory,alumni.html,PENDING CLIENT APPROVAL,Event & directory rules pending,alumni.html
+AUD-25,/free-resources,Public Library,Recorded talks; sermon notes; devotional guides; reading lists,free-resources.html,PENDING CLIENT APPROVAL,Verified PDF/MP3 files pending LAN,free-resources.html
+AUD-26,/help,Support,Facilitator Messages; WhatsApp; leap@lead-africa.com + 5 FAQs,help.html,MATCHED,None,help.html
+AUD-27,/privacy,Draft v1 Notice,Controller; data; purposes; visibility; retention; unused; consent; incidents; laws,privacy-policy.html,PENDING CLIENT APPROVAL,Legal & Program Director approval required,privacy-policy.html
+AUD-28,/queue,Staff,Work queue with owner & age,N/A (documented),NOT APPLICABLE TO PUBLIC WEBSITE,Kept off public nav; backend pending,docs/pending-functional-integrations.md
+AUD-29,/attendance,Staff,Present/absent/excused & correction history,N/A (documented),NOT APPLICABLE TO PUBLIC WEBSITE,Kept off public nav; backend pending,docs/pending-functional-integrations.md
+AUD-30,/review,Staff,Shared reflection review list & 4-tier rating,N/A (documented),NOT APPLICABLE TO PUBLIC WEBSITE,Kept off public nav; backend pending,docs/pending-functional-integrations.md
+AUD-31,/dashboard,Staff,Headline figures & 3 risk triggers,N/A (documented),NOT APPLICABLE TO PUBLIC WEBSITE,Kept off public nav; backend pending,docs/pending-functional-integrations.md
+AUD-32,/registrations,Staff,Shortlisting & separate admission vs payment verification,N/A (documented),NOT APPLICABLE TO PUBLIC WEBSITE,Kept off public nav; backend pending,docs/pending-functional-integrations.md
+AUD-33,/cohorts,Staff,Group scheduling & biweekly peer rotation,N/A (documented),NOT APPLICABLE TO PUBLIC WEBSITE,Kept off public nav; backend pending,docs/pending-functional-integrations.md
+AUD-34,/reports,Staff,Alumni import & 5 logged CSV/Excel exports,N/A (documented),NOT APPLICABLE TO PUBLIC WEBSITE,Kept off public nav; backend pending,docs/pending-functional-integrations.md

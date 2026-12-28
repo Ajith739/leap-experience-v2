@@ -1,0 +1,56 @@
+# macOS / Windows metadata
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+__MACOSX/
+.Spotlight-V100/
+.Trashes/
+Thumbs.db
+Desktop.ini
+
+# Local editor and IDE settings
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment variables and private credentials
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+
+# Dependencies and local tooling (if added later)
+node_modules/
+.npm/
+.cache/
+.vite/
+.vercel/
+
+# Generated build and test output
+/dist/
+/build/
+/assets/
+coverage/
+playwright-report/
+test-results/
+*.log
+
+# Local backups and archives
+/backup/
+/backups/
+/_backup/
+/_backups/
+*.bak
+*.backup
+*.tmp
+/*.zip
+
+# Generated QA screenshots (keep audit Markdown and CSV files)
+/docs/screenshots/
+
+# Keep HTML, main.css, main.js, assets/ and LEAP media tracked.
