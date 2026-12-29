@@ -126,27 +126,31 @@
       <div class="leap-utility-hero__text">
         <p class="leap-eyebrow">Public verification</p>
         <h1 class="main__title leap-utility-hero__title main-animated-text">Check a <span class="leap-accent-word">Certificate</span></h1>
-        <p class="leap-utility-hero__sub">Verify a certificate issued by Lead Africa Network.</p>
+        <p class="leap-utility-hero__sub">Verify whether a certificate number was issued by Lead Africa Network for LEAP and whether it remains valid.</p>
       </div>
-      <a href="mailto:leap@lead-africa.com?subject=Certificate%20Verification" class="leap-btn btn text-hover _black"><span class="text-hover__inner"><span class="text-hover__elem text-hover__elem-1">Email Verification Request</span><span class="text-hover__elem text-hover__elem-2" aria-hidden="true">Email Verification Request</span></span></a>
     </div>
   </div>
 </section>
 
 <section class="leap-band leap-band--compact">
   <div class="container">
-    <div class="leap-notice"><strong>Online certificate verification is not currently available.</strong> To verify a certificate, please email the certificate number or link to <a href="mailto:leap@lead-africa.com?subject=Certificate%20Verification">leap@lead-africa.com</a>.</div>
-    <div class="section__top line-wrapper"><div class="section__top-inner"><p class="section__overtitle animated-text">Verification states</p><h2 class="section__title animated-text">What a Check <span class="focus">Confirms</span></h2></div><span class="section__number animated-text">(01)</span><div class="line-bottom"></div></div>
-    <div class="leap-grid-2">
-      <div class="leap-card"><span class="leap-card-meta">State</span><h3 class="leap-card-title">Valid</h3><p class="leap-card-text">Issued by Lead Africa Network for LEAP and not withdrawn.</p></div>
-      <div class="leap-card"><span class="leap-card-meta">State</span><h3 class="leap-card-title">Imported</h3><p class="leap-card-text">A graduate certificate from an earlier cohort imported into LEAP records.</p></div>
-      <div class="leap-card"><span class="leap-card-meta">State</span><h3 class="leap-card-title">Not Found</h3><p class="leap-card-text">No matching certificate number exists in Lead Africa Network records.</p></div>
-      <div class="leap-card"><span class="leap-card-meta">State</span><h3 class="leap-card-title">Withdrawn</h3><p class="leap-card-text">The certificate is no longer valid.</p></div>
-    </div>
-    <div class="leap-prose" style="margin-top:40px;">
-      <h2>Protecting Holder Privacy</h2>
-      <p>This check confirms whether a certificate number was issued by Lead Africa Network for LEAP and whether it has been withdrawn. It never shows scores, reflections or attendance.</p>
-      <p>A certificate number entered on its own does not reveal the holder’s name. Personal details are shown only through the certificate’s authorised link or QR code, according to what the holder chose to share.</p>
+    <div class="leap-check-wrap">
+      <div class="leap-check-card">
+        <form id="leap-check-form" class="leap-check-form" novalidate>
+          <div class="leap-field">
+            <label for="leap-cert-input">Certificate Number</label>
+            <input id="leap-cert-input" type="text" autocomplete="off" spellcheck="false" placeholder="Enter certificate number">
+            <span class="leap-field-error" id="err-leap-cert-input" aria-live="polite"></span>
+          </div>
+          <button type="submit" id="leap-cert-submit" class="leap-form-btn btn _primary">Verify Certificate</button>
+        </form>
+        <div id="leap-check-result" class="leap-check-result" hidden></div>
+      </div>
+
+      <div class="leap-check-privacy">
+        <p style="margin:0 0 10px;"><strong>Protecting Holder Privacy:</strong> Checking a certificate number confirms only whether the record was issued by Lead Africa Network for LEAP, whether it is valid or withdrawn, and whether it is an imported record. It never reveals assessment scores, reflections, attendance, or the holder’s name on a number-only check.</p>
+        <p style="margin:0;">Personal details appear only via a holder’s authorised sharing link or QR code. Need assistance? Email <a href="mailto:leap@lead-africa.com?subject=Certificate%20Verification" style="color:#0C0C0C;text-decoration:underline;font-weight:500;">leap@lead-africa.com</a>.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -211,5 +215,6 @@
 </div>
 </div>
 </div>
+<script defer="defer" src="assets/leap/js/leap-check.js"></script>
 </body>
 </html>

@@ -126,31 +126,34 @@
       <div class="leap-utility-hero__text">
         <p class="leap-eyebrow">Open to everyone</p>
         <h1 class="main__title leap-utility-hero__title main-animated-text">Free <span class="leap-accent-word">Resources</span></h1>
-        <p class="leap-utility-hero__sub">Leadership resources from Lead Africa Network, available to everyone.</p>
+        <p class="leap-utility-hero__sub">Approved leadership resources published by Lead Africa Network.</p>
       </div>
-      
     </div>
   </div>
 </section>
 
 <section class="leap-band leap-band--compact">
   <div class="container">
-    <div class="leap-notice"><strong>No downloadable files are published yet.</strong> Approved resources from Lead Africa Network will appear here once released. Contact <a href="mailto:leap@lead-africa.com">leap@lead-africa.com</a> if you are looking for a specific resource.</div>
+    <div class="leap-res-toolbar">
+      <div class="leap-res-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        <label for="leap-res-search" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Search resources</label>
+        <input id="leap-res-search" type="search" placeholder="Search titles or topics…">
+      </div>
+      <p class="leap-res-count" id="leap-res-count" aria-live="polite">Loading resources…</p>
+    </div>
+
     <div class="leap-filter-bar" role="group" aria-label="Filter resource categories">
-      <button type="button" class="leap-filter-chip is-active" data-filter="all" aria-pressed="true">All Categories</button>
+      <button type="button" class="leap-filter-chip is-active" data-filter="all" aria-pressed="true">All Resources</button>
       <button type="button" class="leap-filter-chip" data-filter="recorded-talks" aria-pressed="false">Recorded Talks</button>
       <button type="button" class="leap-filter-chip" data-filter="sermon-notes" aria-pressed="false">Sermon Notes</button>
       <button type="button" class="leap-filter-chip" data-filter="reading-lists" aria-pressed="false">Reading Lists</button>
       <button type="button" class="leap-filter-chip" data-filter="devotional-guides" aria-pressed="false">Devotional Guides</button>
     </div>
-    <div class="leap-grid-2" id="leap-resources-grid">
-      <div class="leap-card" data-cat="recorded-talks"><span class="leap-card-meta">Category</span><h3 class="leap-card-title">Recorded Talks</h3><p class="leap-card-text">Leadership talks and spoken teachings shared by Lead Africa Network.</p></div>
-      <div class="leap-card" data-cat="sermon-notes"><span class="leap-card-meta">Category</span><h3 class="leap-card-title">Sermon Notes</h3><p class="leap-card-text">Written notes and biblical reflections for leaders.</p></div>
-      <div class="leap-card" data-cat="reading-lists"><span class="leap-card-meta">Category</span><h3 class="leap-card-title">Reading Lists</h3><p class="leap-card-text">Recommended books for personal growth and leadership development.</p></div>
-      <div class="leap-card" data-cat="devotional-guides"><span class="leap-card-meta">Category</span><h3 class="leap-card-title">Devotional Guides</h3><p class="leap-card-text">Structured devotional guides designed for reflection and spiritual growth.</p></div>
-    </div>
+
+    <div class="leap-res-grid" id="leap-resources-grid" aria-live="polite"></div>
   </div>
-</section><script>(function(){var chips=document.querySelectorAll(".leap-filter-chip");var cards=document.querySelectorAll("#leap-resources-grid [data-cat]");chips.forEach(function(ch){ch.addEventListener("click",function(){var f=ch.dataset.filter;chips.forEach(function(c){var on=c===ch;c.classList.toggle("is-active",on);c.setAttribute("aria-pressed",String(on));});cards.forEach(function(card){card.style.display=(f==="all"||card.dataset.cat===f)?"flex":"none";});});});})();</script>
+</section>
 </main>
 <footer class="footer">
   <div class="footer__ticker ticker-footer" aria-label="Programme summary">
@@ -212,5 +215,6 @@
 </div>
 </div>
 </div>
+<script defer="defer" src="assets/leap/js/leap-resources.js"></script>
 </body>
 </html>
