@@ -827,17 +827,27 @@ body.page-home .leap-header:not(.is-scrolled) .leap-signin-link:hover {
   cursor: pointer;
   flex-shrink: 0;
   position: relative;
+  isolation: isolate;
   overflow: hidden;
   transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease, transform 0.2s ease;
 }
 
-.btn::after {
+.btn::after,
+.leap-btn::after {
   background-color: var(--leap-dark);
+  z-index: -1 !important;
 }
 
-.btn:hover {
+.btn:hover,
+.leap-btn:hover {
   color: var(--leap-white);
   border-color: var(--leap-dark);
+}
+
+.btn > *,
+.leap-btn > * {
+  position: relative;
+  z-index: 1;
 }
 
 /* Ensure SplitText hover animation never reveals duplicate text simultaneously */
@@ -928,7 +938,7 @@ body.page-home .leap-header:not(.is-scrolled) .leap-signin-link:hover {
 .btn._white,
 .leap-btn--white.btn {
   background-color: var(--leap-white);
-  border-color: var(--leap-white);
+  border-color: var(--leap-border-strong);
   color: var(--leap-dark);
 }
 .btn._white::after,
@@ -3568,20 +3578,7 @@ body.page-home .leap-header:not(.is-scrolled) .leap-signin-link:hover {
   letter-spacing: 0.05em;
 }
 
-@media print {
-  .leap-header, .footer, .leap-reg-rail, .leap-utility-hero, .leap-no-print, .leap-skip-link {
-    display: none !important;
-  }
-  body, .leap-band, .container {
-    background: #FFFFFF !important;
-    padding: 0 !important;
-    margin: 0 !important;
-  }
-  .leap-receipt-card {
-    border: 1px solid #0C0C0C !important;
-    box-shadow: none !important;
-  }
-}
+/* (Print styles consolidated at end of stylesheet) */
 
 /* Certificate Checker Central Layout */
 .leap-check-wrap {
@@ -4162,13 +4159,107 @@ body.page-home .leap-header:not(.is-scrolled) .leap-signin-link:hover {
   text-transform: uppercase;
 }
 
+@page {
+  margin: 14mm;
+  size: auto;
+}
+
 @media print {
-  .leap-header, .footer, .leap-hsteps, .leap-progress-track, #leap-step-status, .leap-demo-bar, .leap-utility-hero, .leap-no-print, .leap-preview-pill {
+  html,
+  body,
+  .overflow-hidden,
+  #smooth-wrapper,
+  #smooth-content,
+  main,
+  #main-content,
+  .leap-band,
+  .leap-band--compact,
+  .container,
+  .leap-application,
+  #leap-outcome-view {
+    position: static !important;
+    inset: auto !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    transform: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #FFFFFF !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body.page-inner,
+  body.leap-utility,
+  body.page-home {
+    overflow: visible !important;
+    height: auto !important;
+    background: #FFFFFF !important;
+    color: #0C0C0C !important;
+  }
+
+  .leap-header,
+  .leap-mob-drawer,
+  .footer,
+  .leap-reg-rail,
+  .leap-hsteps,
+  .leap-progress-track,
+  #leap-step-status,
+  .leap-demo-bar,
+  #leap-env-notice,
+  .leap-utility-hero,
+  .leap-no-print,
+  .leap-skip-link,
+  .leap-preview-pill,
+  .leap-form-nav,
+  .preloader,
+  .page-transition {
     display: none !important;
   }
-  .leap-received-card, .leap-next-card, .leap-receipt-card {
-    border: 1px solid #999 !important;
+
+  .leap-received-card,
+  .leap-next-card,
+  .leap-receipt-card {
+    border: 1px solid #BDBDB8 !important;
+    border-radius: 12px !important;
+    padding: 22px 24px !important;
     box-shadow: none !important;
+    background: #FFFFFF !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    margin-bottom: 14px !important;
+  }
+
+  .leap-received-status,
+  .leap-kv-grid,
+  .leap-consent-record {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .leap-demo-watermark,
+  .leap-receipt-badge,
+  .leap-received-status,
+  .leap-received-status__num,
+  .leap-mpesa-badge {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Ensure ScrollTrigger/GSAP never leaves printed text invisible */
+  [style*="opacity: 0"],
+  .main-animated-text,
+  .leap-reveal {
+    opacity: 1 !important;
+    visibility: visible !important;
   }
 }
 
