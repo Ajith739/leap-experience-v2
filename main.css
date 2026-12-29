@@ -2842,6 +2842,13 @@ body.page-home .leap-header:not(.is-scrolled) .leap-signin-link:hover {
   font-size: 13.5px;
 }
 
+.leap-demo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 .leap-demo-btn {
   min-height: 38px;
   padding: 0 16px;
@@ -2853,10 +2860,21 @@ body.page-home .leap-header:not(.is-scrolled) .leap-signin-link:hover {
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
 }
 
 .leap-demo-btn:hover {
   background: var(--status-warn-fg);
+  color: var(--leap-white);
+}
+
+.leap-demo-btn--danger {
+  border-color: #9B2C2C;
+  color: #7A1C1C;
+}
+
+.leap-demo-btn--danger:hover {
+  background: #9B2C2C;
   color: var(--leap-white);
 }
 
@@ -3769,5 +3787,388 @@ body.page-home .leap-header:not(.is-scrolled) .leap-signin-link:hover {
   font-weight: 600;
   color: var(--leap-dark);
   margin: 22px 0 8px;
+}
+
+.leap-res-demo-foot {
+  margin: 18px 0 0;
+  font-size: 13.5px;
+  color: #595959;
+  font-style: italic;
+}
+
+/* ---------- Payment Method Sub-Panels (Pesapal & M-Pesa) ---------- */
+.leap-pay-panel {
+  margin-top: 18px;
+  padding: 22px;
+  border-radius: 14px;
+  background: #F8F7F3;
+  border: 1px solid #E1E1DD;
+}
+
+.leap-pesapal-channels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 10px 0 16px;
+}
+
+.leap-pesapal-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1.5px solid #D4D4CE;
+  background: #FFFFFF;
+  color: #1A1A1A;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.leap-pesapal-pill.is-selected {
+  border-color: #F44A27;
+  background: #FFF6F4;
+}
+
+.leap-pesapal-pill input {
+  accent-color: #F44A27;
+  margin: 0;
+}
+
+.leap-mpesa-card {
+  padding: 18px 20px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  border: 1px solid #D8DCD8;
+  margin-bottom: 18px;
+}
+
+.leap-mpesa-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.leap-mpesa-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #1B6B38;
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.leap-mpesa-card__title {
+  margin: 0 0 6px;
+  font-size: 17px;
+  font-weight: 500;
+  color: #0C0C0C;
+}
+
+.leap-mpesa-line {
+  margin: 0 0 14px;
+  font-size: 14px;
+  color: #333333;
+  font-weight: 500;
+}
+
+.leap-mpesa-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #EFEFEF;
+}
+
+@media (max-width: 720px) {
+  .leap-mpesa-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.leap-mpesa-label {
+  display: block;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #595959;
+  margin-bottom: 4px;
+}
+
+.leap-mpesa-val {
+  font-size: 16px;
+  font-weight: 600;
+  color: #0C0C0C;
+  word-break: break-word;
+}
+
+.leap-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  margin-top: 8px;
+  border-radius: 999px;
+  border: 1px solid #CCCCCC;
+  background: #F8F7F3;
+  color: #0C0C0C;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.leap-copy-btn:hover {
+  background: #EFEFEF;
+  border-color: #0C0C0C;
+}
+
+.leap-pay-disclaimer {
+  margin: 14px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #595959;
+}
+
+.leap-pesapal-fail-card {
+  margin-top: 18px;
+  padding: 20px 22px;
+  border-radius: 14px;
+  border: 1.5px dashed #C63B3B;
+  background: #FFF6F6;
+  color: #3D1212;
+}
+
+.leap-pesapal-fail-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: #6B3232;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(198, 59, 59, 0.2);
+}
+
+/* ---------- Application Received Screen ---------- */
+.leap-received-card {
+  background: #FFFFFF;
+  border: 1px solid #E1E1DD;
+  border-radius: 18px;
+  padding: 34px 36px;
+}
+
+@media (max-width: 640px) {
+  .leap-received-card {
+    padding: 24px 20px;
+  }
+}
+
+.leap-received-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.leap-received-ref {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: #F8F7F3;
+  border: 1px solid #E1E1DD;
+  color: #0C0C0C;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.leap-received-title {
+  margin: 0 0 8px;
+  font-size: clamp(28px, 3vw, 38px);
+  font-weight: 500;
+  line-height: 1.12;
+  color: #0C0C0C;
+}
+
+.leap-received-lead {
+  margin: 0 0 24px;
+  font-size: 16.5px;
+  line-height: 1.55;
+  color: #4A4A4A;
+}
+
+.leap-received-statuses {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.leap-received-status {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  border: 1px solid #E1E1DD;
+  background: #F8F7F3;
+}
+
+.leap-received-status--ok {
+  background: #F3FAF6;
+  border-color: #BFE2CC;
+}
+
+.leap-received-status--warn {
+  background: #FFF9EF;
+  border-color: #ECD3A6;
+}
+
+.leap-received-status__num {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #0C0C0C;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.leap-received-status--ok .leap-received-status__num {
+  background: #1B6B38;
+}
+
+.leap-received-status--warn .leap-received-status__num {
+  background: #9A5B00;
+}
+
+.leap-received-status__title {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #0C0C0C;
+}
+
+.leap-received-status__copy {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: #3D3D3D;
+}
+
+.leap-received-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding: 14px 0 0;
+  border-top: 1px solid #EFEFEF;
+  font-size: 14px;
+  color: #595959;
+}
+
+.leap-next-card {
+  margin-top: 20px;
+  padding: 28px 32px;
+  border-radius: 18px;
+  background: #F8F7F3;
+  border: 1px solid #E1E1DD;
+}
+
+@media (max-width: 640px) {
+  .leap-next-card {
+    padding: 22px 20px;
+  }
+}
+
+.leap-next-card h3 {
+  margin: 0 0 16px;
+  font-size: 20px;
+  font-weight: 500;
+  color: #0C0C0C;
+}
+
+.leap-next-list {
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.leap-next-list li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #262626;
+}
+
+.leap-next-step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1px solid #D4D4CE;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #0C0C0C;
+}
+
+.leap-consent-record {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #FFFFFF;
+  border: 1px solid #E1E1DD;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #595959;
+  margin-bottom: 20px;
+}
+
+.leap-demo-watermark {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #FFF5E6;
+  border: 1px solid #E8C78E;
+  color: #6B4100;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+@media print {
+  .leap-header, .footer, .leap-hsteps, .leap-progress-track, #leap-step-status, .leap-demo-bar, .leap-utility-hero, .leap-no-print {
+    display: none !important;
+  }
+  .leap-received-card, .leap-next-card, .leap-receipt-card {
+    border: 1px solid #999 !important;
+    box-shadow: none !important;
+  }
 }
 

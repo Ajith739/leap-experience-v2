@@ -2,8 +2,16 @@
    LEAP Experience V2 — 6-Step Horizontal Registration Controller
    - Strictly separates Production mode from explicit Demo mode (LEAP_MODE).
    - Never silently falls back to fake/demo success on API errors.
-   - Zero custom calling-code inputs; uses single international Country Code
-     select + Phone Number input for both applicant and referee.
+   - Zero custom calling-code inputs; single international Country Code select.
+   - Exact client sample actions:
+       1) Fill with sample answers (Amara Okafor, yesterday's date, M-Pesa)
+       2) Sample: a Pesapal payment fails (navigates to Step 6 failure card)
+   - Two principal payment methods:
+       1) Pay Online Through Pesapal (Card / Mobile money sub-options)
+       2) Record an M-Pesa Till Payment (How to pay card + Copy till number)
+   - Exact Application Received screen keeping all 6 steps marked complete,
+     3 separate status cards, submission metadata, What Happens Next,
+     consent record, and separate printable acknowledgement vs demo receipt.
    ========================================================================== */
 (function () {
   "use strict";
@@ -18,8 +26,14 @@
   ];
 
   const PLANS = {
-    full: { code: "full", name: "Pay in Full", amount: 120, total: 120, currency: "USD", schedule: "One payment of US$120 at application.", conditions: "Lifetime access to readings after completing the programme." },
-    instalments: { code: "instalments", name: "Pay in Instalments", amount: 50, total: 150, currency: "USD", schedule: "3 × US$50 (US$150 total): before Modules 1, 2 and 3.", conditions: "First instalment at application; second before Module 2; third before Module 3." },
+    full: { code: "full", name: "Pay in Full", amount: 120, total: 120, currency: "USD", dueLabel: "US$120 in full", schedule: "One payment now of US$120.", conditions: "If you pay in full and complete the programme, you keep access to the readings for life." },
+    instalments: { code: "instalments", name: "Pay in 3 Instalments", amount: 50, total: 150, currency: "USD", dueLabel: "US$50 (instalment 1 of 3)", schedule: "US$150 in total: first US$50 now, next two before Modules 2 and 3 start.", conditions: "First instalment at application; second before Module 2; third before Module 3." },
+  };
+
+  // Sample M-Pesa fixture from client prototype — strictly Demo Mode ONLY, non-payable!
+  const DEMO_MPESA = {
+    tillNumber: "5727883",
+    displayName: "BOOKS ON DEMAND - AFRICA",
   };
 
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -46,14 +60,46 @@
     return digits.length >= 6 && digits.length <= 15;
   }
 
+  function parseAmount(raw) {
+    const cleaned = String(raw || "").replace(/,/g, "").trim();
+    const num = Number(cleaned);
+    return Number.isFinite(num) ? num : NaN;
+  }
+
+  function formatYesterdayLocal() {
+    const d = new Date();
+    d.setDate(d.getDate() - 1);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + day;
+  }
+
+  function formatLocalTimestamp(dateObj) {
+    const d = dateObj || new Date();
+    try {
+      const dateStr = d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+      const timeStr = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+      return dateStr + " · " + timeStr + " your time";
+    } catch {
+      return d.toISOString();
+    }
+  }
+
   function makeRef(prefix) {
     const d = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-    return prefix + "-" + d + "-" + Math.random().toString(16).slice(2, 8).toUpperCase();
+    return prefix + "-" + d + "-" + Math.random().toString(16).slice(2, 6).toUpperCase();
   }
 
   function genIdem() {
     if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID();
     return "leap-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+  }
+
+  function dispatchFieldEvents(el) {
+    if (!el) return;
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
   }
 
   function init() {
@@ -72,24 +118,34 @@
     const noticeEl = document.getElementById("leap-env-notice");
     const demoBar = document.getElementById("leap-demo-bar");
     const demoFillBtn = document.getElementById("leap-demo-fill-btn");
+    const demoFailBtn = document.getElementById("leap-demo-fail-btn");
     const summaryEl = document.getElementById("leap-payment-summary");
+    const pesapalBox = document.getElementById("leap-pesapal-box");
+    const pesapalInlineFail = document.getElementById("leap-pesapal-inline-fail");
     const mpesaBox = document.getElementById("leap-mpesa-box");
-    const mpesaInstructions = document.getElementById("leap-mpesa-instructions");
+    const mpesaDueEl = document.getElementById("leap-mpesa-due");
+    const mpesaTillEl = document.getElementById("leap-mpesa-till");
+    const mpesaNameEl = document.getElementById("leap-mpesa-name");
+    const mpesaBannerEl = document.getElementById("leap-mpesa-banner");
+    const mpesaFixtureTag = document.getElementById("leap-mpesa-fixture-tag");
+    const copyTillBtn = document.getElementById("leap-copy-till-btn");
     const outcomeContainer = document.getElementById("leap-outcome-view");
 
     const state = {
       step: 0,
       maxVisited: 0,
       demoMode: false,
+      completed: false,
+      consentAt: null,
       config: { demoMode: false, databaseConfigured: false, pesapalConfigured: false, mpesaConfirmed: false },
       idempotencyKey: genIdem(),
       submittedApp: null,
       accessToken: null,
       previewReceipt: null,
+      activeTillValue: "",
       busy: false,
     };
 
-    // Load explicit mode configuration (NO silent fallback to demo on errors)
     const modePromise = window.LEAP_MODE ? window.LEAP_MODE.getConfig() : Promise.resolve({ demoMode: false, databaseConfigured: false });
     modePromise.then(function (cfg) {
       state.config = cfg;
@@ -97,7 +153,7 @@
       if (demoBar) demoBar.hidden = !state.demoMode;
       if (noticeEl) {
         if (state.demoMode) {
-          noticeEl.hidden = true; // Single concise demo bar only — avoid duplicate notices!
+          noticeEl.hidden = true;
         } else if (!cfg.databaseConfigured) {
           noticeEl.hidden = false;
           noticeEl.innerHTML = '<strong>Online applications are not currently open.</strong> You can review the six application steps below. For assistance, email <a href="mailto:leap@lead-africa.com">leap@lead-africa.com</a>.';
@@ -105,7 +161,7 @@
           noticeEl.hidden = true;
         }
       }
-      updateMpesaInstructions();
+      updateMpesaCard();
       updateSummary();
     });
 
@@ -147,6 +203,31 @@
     function getChecked(id) { const el = document.getElementById(id); return Boolean(el && el.checked); }
     function getRadio(name) { const el = form.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : ""; }
 
+    function setRadio(name, val) {
+      const el = form.querySelector('input[name="' + name + '"][value="' + val + '"]');
+      if (el) {
+        el.checked = true;
+        dispatchFieldEvents(el);
+      }
+    }
+
+    function effectivePaymentMethod() {
+      const m = getRadio("paymentMethod") || "pesapal";
+      if (m === "manual_mpesa") return "manual_mpesa";
+      return getRadio("pesapalChannel") || "pesapal_card";
+    }
+
+    function scrollToElement(el) {
+      if (!el) return;
+      const hdr = document.querySelector(".leap-header");
+      const off = (hdr ? hdr.getBoundingClientRect().height : 80) + 20;
+      if (window.__leapSmoother && typeof window.__leapSmoother.scrollTo === "function") {
+        window.__leapSmoother.scrollTo(el, true, "top " + Math.round(off) + "px");
+      } else {
+        window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + (window.pageYOffset || 0) - off), behavior: "smooth" });
+      }
+    }
+
     function validateStep(stepIdx) {
       clearStepErrors(stepIdx);
       const errs = [];
@@ -179,13 +260,13 @@
       } else if (stepIdx === 5) {
         if (!PLANS[getRadio("paymentPlan")]) fail("plan-group", "Please choose a payment plan.");
         const method = getRadio("paymentMethod");
-        if (!method) fail("method-group", "Please choose a payment method.");
+        if (!method) fail("method-group", "Please choose how you will pay.");
         if (method === "manual_mpesa") {
           const pd = getVal("mpesa-date");
           const code = getVal("mpesa-code").toUpperCase().replace(/\s+/g, "");
-          const amt = Number(getVal("mpesa-amount"));
-          if (!pd || Number.isNaN(Date.parse(pd))) fail("mpesa-date", "Please enter the payment date.");
-          if (!MPESA_RE.test(code)) fail("mpesa-code", "Please enter a valid M-Pesa confirmation code.");
+          const amt = parseAmount(getVal("mpesa-amount"));
+          if (!pd || Number.isNaN(Date.parse(pd))) fail("mpesa-date", "Please enter the date you paid.");
+          if (!MPESA_RE.test(code)) fail("mpesa-code", "Please enter a valid payment confirmation code.");
           if (!Number.isFinite(amt) || amt <= 0) fail("mpesa-amount", "Please enter a valid positive amount.");
         }
       }
@@ -204,51 +285,96 @@
         const input = card.querySelector('input[type="radio"]');
         card.classList.toggle("is-selected", Boolean(input && input.checked));
       });
+      form.querySelectorAll(".leap-pesapal-pill").forEach(function (pill) {
+        const input = pill.querySelector('input[type="radio"]');
+        pill.classList.toggle("is-selected", Boolean(input && input.checked));
+      });
     }
 
-    function updateMpesaInstructions() {
-      if (!mpesaInstructions) return;
+    function updateMpesaCard() {
+      const plan = PLANS[getRadio("paymentPlan") || "full"] || PLANS.full;
+      if (mpesaDueEl) mpesaDueEl.textContent = plan.dueLabel;
+
       if (state.config.mpesaConfirmed && state.config.mpesaTillNumber) {
-        mpesaInstructions.innerHTML =
-          '<strong>M-Pesa Till:</strong> ' + esc(state.config.mpesaTillNumber) + ' — ' + esc(state.config.mpesaTillName) +
-          '<br>After paying, enter your confirmation details below. Status remains <strong>Reported — Awaiting Verification</strong> until confirmed by Lead Africa Network.';
+        state.activeTillValue = state.config.mpesaTillNumber;
+        if (mpesaFixtureTag) mpesaFixtureTag.hidden = true;
+        if (mpesaBannerEl) mpesaBannerEl.textContent = "LIPA NA MPESA TILL NO. " + state.config.mpesaTillNumber + " - " + (state.config.mpesaTillName || "Lead Africa Network");
+        if (mpesaTillEl) mpesaTillEl.textContent = state.config.mpesaTillNumber;
+        if (mpesaNameEl) mpesaNameEl.textContent = state.config.mpesaTillName || "Lead Africa Network";
+        if (copyTillBtn) copyTillBtn.hidden = false;
       } else if (state.demoMode) {
-        mpesaInstructions.innerHTML =
-          '<strong>Demonstration mode:</strong> Enter any example date and code (e.g. <code>DEMO12345</code>) to test manual M-Pesa reporting. Verified till details are added before live enrolment.';
+        state.activeTillValue = DEMO_MPESA.tillNumber;
+        if (mpesaFixtureTag) mpesaFixtureTag.hidden = false;
+        if (mpesaBannerEl) mpesaBannerEl.textContent = "LIPA NA MPESA TILL NO. " + DEMO_MPESA.tillNumber + " - " + DEMO_MPESA.displayName;
+        if (mpesaTillEl) mpesaTillEl.textContent = DEMO_MPESA.tillNumber;
+        if (mpesaNameEl) mpesaNameEl.textContent = DEMO_MPESA.displayName;
+        if (copyTillBtn) copyTillBtn.hidden = false;
       } else {
-        mpesaInstructions.innerHTML =
-          '<strong>Till details pending confirmation:</strong> Please email <a href="mailto:leap@lead-africa.com">leap@lead-africa.com</a> before transferring any funds.';
+        state.activeTillValue = "";
+        if (mpesaFixtureTag) mpesaFixtureTag.hidden = true;
+        if (mpesaBannerEl) mpesaBannerEl.textContent = "Till details pending confirmation — email leap@lead-africa.com before transferring any funds.";
+        if (mpesaTillEl) mpesaTillEl.textContent = "Pending confirmation";
+        if (mpesaNameEl) mpesaNameEl.textContent = "Pending confirmation";
+        if (copyTillBtn) copyTillBtn.hidden = true;
       }
     }
 
     function updateSummary() {
       const planCode = getRadio("paymentPlan") || "full";
       const plan = PLANS[planCode] || PLANS.full;
-      const method = getRadio("paymentMethod") || "pesapal_card";
-      const methodLabel = method === "pesapal_mobile_money"
-        ? "Pesapal Mobile Money"
-        : method === "manual_mpesa"
-        ? "Manual M-Pesa Till"
-        : "Pesapal Card Payment";
+      const method = getRadio("paymentMethod") || "pesapal";
+      const channel = getRadio("pesapalChannel") || "pesapal_card";
+      const methodLabel = method === "manual_mpesa"
+        ? "Record an M-Pesa Till Payment"
+        : "Pay Online Through Pesapal (" + (channel === "pesapal_mobile_money" ? "Mobile money" : "Card") + ")";
+
+      if (pesapalBox) pesapalBox.hidden = method !== "pesapal";
+      if (mpesaBox) mpesaBox.hidden = method !== "manual_mpesa";
+      updateMpesaCard();
 
       if (summaryEl) {
-        summaryEl.innerHTML =
-          '<div class="leap-summary-row"><span>Selected plan</span><strong>' + esc(plan.name) + '</strong></div>' +
-          '<div class="leap-summary-row"><span>Payment method</span><strong>' + esc(methodLabel) + '</strong></div>' +
-          '<div class="leap-summary-row"><span>Schedule</span><span>' + esc(plan.schedule) + '</span></div>' +
-          '<div class="leap-summary-row"><span>Total programme fee</span><span>US$' + plan.total + ' (subject to confirmation)</span></div>' +
-          '<div class="leap-summary-row leap-summary-row--total"><span>Amount due now</span><span>US$' + plan.amount + ' ' + esc(plan.currency) + '</span></div>';
+        if (method === "pesapal") {
+          summaryEl.innerHTML =
+            '<div class="leap-summary-row"><span>Selected plan</span><strong>' + esc(plan.name) + '</strong></div>' +
+            '<div class="leap-summary-row"><span>Payment method</span><strong>' + esc(methodLabel) + '</strong></div>' +
+            '<div class="leap-summary-row"><span>Pesapal’s transaction fee</span><span>Added at checkout</span></div>' +
+            '<div class="leap-summary-row"><span>Currency at checkout</span><span>Shown in your local currency</span></div>' +
+            '<div class="leap-summary-row leap-summary-row--total"><span>Amount due now</span><span>' + esc(plan.dueLabel) + '</span></div>';
+        } else {
+          const cur = getVal("mpesa-currency") || "KES";
+          const amt = getVal("mpesa-amount");
+          summaryEl.innerHTML =
+            '<div class="leap-summary-row"><span>Selected plan</span><strong>' + esc(plan.name) + '</strong></div>' +
+            '<div class="leap-summary-row"><span>Payment method</span><strong>' + esc(methodLabel) + '</strong></div>' +
+            '<div class="leap-summary-row"><span>Reported amount</span><span>' + esc(amt ? amt + " " + cur : "Enter amount paid above") + '</span></div>' +
+            '<div class="leap-summary-row"><span>Verification status</span><span>Unverified until LAN checks till statement</span></div>' +
+            '<div class="leap-summary-row leap-summary-row--total"><span>Programme amount due now</span><span>' + esc(plan.dueLabel) + '</span></div>';
+        }
       }
-      if (mpesaBox) mpesaBox.hidden = method !== "manual_mpesa";
+
       if (submitBtn) {
-        submitBtn.textContent = method === "manual_mpesa"
-          ? "Submit Application & Report Payment"
-          : (state.demoMode ? "Continue to Simulated Payment" : "Submit Application & Continue to Payment");
+        if (method === "manual_mpesa") {
+          submitBtn.textContent = "Send Application";
+        } else {
+          submitBtn.textContent = state.demoMode ? "Continue to Pesapal (Demo)" : "Continue to Pesapal";
+        }
       }
       updateChoiceStyles();
     }
 
-    function showStep(idx, scrollToHeading) {
+    function markAllStepsComplete() {
+      state.completed = true;
+      pills.forEach(function (el) {
+        el.classList.remove("is-active");
+        el.classList.add("is-done");
+        el.setAttribute("aria-selected", "false");
+      });
+      if (statusEl) statusEl.textContent = "Application received · All 6 steps completed";
+      if (fillEl) fillEl.style.width = "100%";
+    }
+
+    function showStep(idx, shouldScroll) {
+      state.completed = false;
       state.step = Math.max(0, Math.min(5, idx));
       if (state.step > state.maxVisited) state.maxVisited = state.step;
 
@@ -268,18 +394,12 @@
       if (outcomeContainer) outcomeContainer.hidden = true;
       form.hidden = false;
 
-      if (scrollToHeading) {
+      if (shouldScroll) {
         const h = panels[state.step].querySelector("h2");
         if (h) {
           h.setAttribute("tabindex", "-1");
           h.focus({ preventScroll: true });
-          const hdr = document.querySelector(".leap-header");
-          const off = (hdr ? hdr.getBoundingClientRect().height : 80) + 20;
-          if (window.__leapSmoother && typeof window.__leapSmoother.scrollTo === "function") {
-            window.__leapSmoother.scrollTo(h, true, "top " + Math.round(off) + "px");
-          } else {
-            window.scrollTo({ top: Math.max(0, h.getBoundingClientRect().top + (window.pageYOffset || 0) - off), behavior: "smooth" });
-          }
+          scrollToElement(h);
         }
       }
     }
@@ -315,22 +435,200 @@
       };
     }
 
-    function renderOutcome(html) {
+    function renderOutcome(html, completeSteps) {
       if (!outcomeContainer) return;
+      if (completeSteps) markAllStepsComplete();
       form.hidden = true;
       outcomeContainer.hidden = false;
       outcomeContainer.innerHTML = html;
-      const hdr = document.querySelector(".leap-header");
-      const off = (hdr ? hdr.getBoundingClientRect().height : 80) + 24;
-      if (window.__leapSmoother && typeof window.__leapSmoother.scrollTo === "function") {
-        window.__leapSmoother.scrollTo(outcomeContainer, true, "top " + Math.round(off) + "px");
-      } else {
-        window.scrollTo({ top: Math.max(0, outcomeContainer.getBoundingClientRect().top + (window.pageYOffset || 0) - off), behavior: "smooth" });
+      scrollToElement(outcomeContainer);
+    }
+
+    function renderInlinePesapalFail(refCode, email, amountLabel, reasonText) {
+      if (!pesapalInlineFail) return;
+      const ts = formatLocalTimestamp(new Date());
+      pesapalInlineFail.hidden = false;
+      pesapalInlineFail.innerHTML =
+        '<div class="leap-pesapal-fail-card" role="alert" tabindex="-1">' +
+          '<div class="leap-status-head" style="margin-bottom:8px;">' +
+            '<span class="leap-status-icon" style="color:#A62626;">' + makeIcon("err") + '</span>' +
+            '<div><span style="font-size:12px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;color:#8E2424;display:block;">' + esc(refCode) + '</span>' +
+            '<h4 class="leap-status-title" style="color:#5B1414;font-size:19px;">Payment not completed</h4></div>' +
+          '</div>' +
+          '<p style="margin:0 0 8px;font-size:14.5px;line-height:1.55;">' + esc(reasonText || ("Pesapal did not complete your payment of " + amountLabel + ". It may have failed, or the checkout was closed before you finished. Your place is confirmed only after a payment is complete.")) + '</p>' +
+          (email ? '<p style="margin:0 0 14px;font-size:14px;line-height:1.5;color:#5B2626;">LEAP will email a reminder to <strong>' + esc(email) + '</strong> with a link to try again.</p>' : '') +
+          '<div class="leap-btn-row" style="margin-top:0;">' +
+            '<button type="button" class="leap-btn btn _primary" id="inline-retry-pesapal">Try again</button>' +
+            '<button type="button" class="leap-btn btn _outline-dark" id="inline-switch-mpesa">Change Payment Method</button>' +
+            '<a href="mailto:leap@lead-africa.com?subject=LEAP%20Payment%20Support" class="leap-btn btn _white">Contact LEAP Team</a>' +
+          '</div>' +
+          '<div class="leap-pesapal-fail-card__meta"><span>Reported by Pesapal' + (state.demoMode ? ' (demonstration)' : '') + '</span><span>' + esc(ts) + '</span></div>' +
+        '</div>';
+
+      const card = pesapalInlineFail.querySelector(".leap-pesapal-fail-card");
+      if (card) { card.focus({ preventScroll: true }); scrollToElement(card); }
+
+      const retryBtn = document.getElementById("inline-retry-pesapal");
+      if (retryBtn) {
+        retryBtn.addEventListener("click", function () {
+          pesapalInlineFail.hidden = true;
+          pesapalInlineFail.innerHTML = "";
+          handleSubmit();
+        });
+      }
+      const swBtn = document.getElementById("inline-switch-mpesa");
+      if (swBtn) {
+        swBtn.addEventListener("click", function () {
+          pesapalInlineFail.hidden = true;
+          pesapalInlineFail.innerHTML = "";
+          setRadio("paymentMethod", "manual_mpesa");
+          updateSummary();
+          scrollToElement(mpesaBox);
+        });
       }
     }
 
-    function renderDemoCheckout(app, method, plan) {
-      const mLabel = method === "pesapal_mobile_money" ? "Pesapal Mobile Money" : "Pesapal Card";
+    function renderApplicationReceived(opts) {
+      const app = opts.app;
+      const firstName = (opts.firstName || (app.applicantName || "").split(" ")[0] || "Applicant").trim();
+      const email = opts.email || getVal("em");
+      const sentAt = opts.sentAt || new Date();
+      const consentAt = state.consentAt || sentAt;
+      const isDemo = Boolean(opts.demo);
+      const paymentType = opts.paymentType; // "mpesa_reported" | "pesapal_verified" | "pesapal_pending"
+      const plan = PLANS[app.paymentPlanCode] || PLANS.full;
+
+      let payStatusClass = "leap-received-status--warn";
+      let payStatusTitle = "Payment — confirmation recorded, not yet verified";
+      let payStatusCopy = "";
+      if (paymentType === "mpesa_reported") {
+        payStatusCopy = "You recorded an M-Pesa till payment of " + esc(opts.amount) + " " + esc(opts.currency) + " with code " + esc(opts.code) + ", for " + esc(plan.dueLabel) + ". LAN’s office checks it against the till statement before your place is confirmed.";
+      } else if (paymentType === "pesapal_verified") {
+        payStatusClass = "leap-received-status--ok";
+        payStatusTitle = isDemo ? "Payment — simulated verification complete (demo)" : "Payment — verified";
+        payStatusCopy = isDemo
+          ? "Simulated Pesapal payment (" + esc(opts.paymentRef || "—") + ") for " + esc(plan.dueLabel) + " completed in this demonstration. No real money was charged."
+          : "Pesapal verified your payment (" + esc(opts.paymentRef || "—") + ") for " + esc(plan.dueLabel) + ".";
+      } else {
+        payStatusTitle = "Payment — awaiting confirmation";
+        payStatusCopy = "Your payment attempt (" + esc(opts.paymentRef || "—") + ") for " + esc(plan.dueLabel) + " is still awaiting confirmation. No verified receipt has been issued yet.";
+      }
+
+      const demoWatermark = isDemo ? '<span class="leap-demo-watermark">Demonstration — not sent to LAN</span>' : '';
+      const receiptBtnHtml = opts.receiptNumber
+        ? '<button type="button" class="leap-btn btn _primary" id="leap-view-receipt">' + (isDemo ? "View Demonstration Receipt" : "View Verified Receipt") + '</button>'
+        : (paymentType === "mpesa_reported" ? '<button type="button" class="leap-btn btn _primary" id="leap-view-report-ack">Print Payment Report Acknowledgement</button>' : '');
+
+      renderOutcome(
+        '<article class="leap-received-card" role="status" aria-live="polite">' +
+          '<div class="leap-received-head">' +
+            '<span class="leap-received-ref">' + esc(app.reference) + '</span>' +
+            demoWatermark +
+          '</div>' +
+          '<h2 class="leap-received-title">Application Received</h2>' +
+          '<p class="leap-received-lead">Thank you, ' + esc(firstName) + '. Your application is with LAN. Here is where each part stands.</p>' +
+          '<div class="leap-received-statuses">' +
+            '<div class="leap-received-status leap-received-status--ok">' +
+              '<span class="leap-received-status__num">01</span>' +
+              '<div><h3 class="leap-received-status__title">Application — received</h3>' +
+              '<p class="leap-received-status__copy">LAN has your personal details, background, goals and referee details.</p></div>' +
+            '</div>' +
+            '<div class="leap-received-status ' + payStatusClass + '">' +
+              '<span class="leap-received-status__num">02</span>' +
+              '<div><h3 class="leap-received-status__title">' + esc(payStatusTitle) + '</h3>' +
+              '<p class="leap-received-status__copy">' + payStatusCopy + '</p></div>' +
+            '</div>' +
+            '<div class="leap-received-status">' +
+              '<span class="leap-received-status__num">03</span>' +
+              '<div><h3 class="leap-received-status__title">Place in a cohort — not yet decided</h3>' +
+              '<p class="leap-received-status__copy">LAN shortlists applications and then decides. Accepted applicants are named to a cohort and given a participant ID.</p></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="leap-received-meta">' +
+            '<span>Sent by <strong>' + esc(app.applicantName) + '</strong></span>' +
+            '<span>' + esc(formatLocalTimestamp(sentAt)) + '</span>' +
+          '</div>' +
+        '</article>' +
+        '<div class="leap-next-card">' +
+          '<h3>What Happens Next</h3>' +
+          '<ol class="leap-next-list">' +
+            '<li><span class="leap-next-step-num">1</span><span>LAN shortlists your application and checks your payment confirmation.</span></li>' +
+            '<li><span class="leap-next-step-num">2</span><span>You get an email at <strong>' + esc(email) + '</strong> with LAN’s decision and the next steps.</span></li>' +
+            '<li><span class="leap-next-step-num">3</span><span>If you are accepted, sign in to LEAP Experience within 2 weeks of approval. You’ll confirm your commitment when you get ready.</span></li>' +
+          '</ol>' +
+          '<p style="font-size:14.5px;color:#1A1A1A;margin:0 0 14px;">Keep your reference code <strong>' + esc(app.reference) + '</strong>. Use it if you contact LAN about your application.</p>' +
+          '<div class="leap-consent-record">' +
+            'You confirmed that you are 18 or over, acknowledged the draft Privacy Notice (version 1), and consented to the secure storage and processing of your application details on ' + esc(formatLocalTimestamp(consentAt)) + '.' +
+          '</div>' +
+          '<div class="leap-btn-row leap-no-print" style="margin-top:0;">' +
+            receiptBtnHtml +
+            '<button type="button" class="leap-btn btn _outline-dark" onclick="window.print()">Print / Save as PDF</button>' +
+            '<a href="sample-week.html" class="leap-btn btn _white">See a Sample Week</a>' +
+            '<a href="https://lead-africa.com/" target="_blank" rel="noopener noreferrer" class="leap-btn btn _white">Back to the Lead Africa Website</a>' +
+          '</div>' +
+        '</div>',
+        true
+      );
+
+      const rcBtn = document.getElementById("leap-view-receipt");
+      if (rcBtn && opts.receiptNumber) rcBtn.addEventListener("click", function () { loadAndRenderReceipt(opts.receiptNumber); });
+      const ackBtn = document.getElementById("leap-view-report-ack");
+      if (ackBtn) {
+        ackBtn.addEventListener("click", function () {
+          renderReportAcknowledgement({
+            app,
+            datePaid: opts.datePaid,
+            code: opts.code,
+            amount: opts.amount,
+            currency: opts.currency,
+            demo: isDemo,
+          });
+        });
+      }
+    }
+
+    function renderReportAcknowledgement(opts) {
+      const app = opts.app;
+      renderOutcome(
+        '<article class="leap-receipt-card">' +
+          '<div class="leap-receipt-head">' +
+            '<div class="leap-brand leap-brand--plain">' +
+              '<img class="leap-brand__leap" src="assets/leap/branding/official-leap-wordmark.png" alt="LEAP">' +
+              '<span class="leap-brand__divider" aria-hidden="true"></span>' +
+              '<img class="leap-brand__lan" src="assets/leap/branding/official-lan-emblem.png" alt="Lead Africa Network">' +
+            '</div>' +
+            '<span class="leap-demo-watermark">' + (opts.demo ? "Demo Acknowledgement — Not Proof of Payment" : "Awaiting Verification — Not Proof of Payment") + '</span>' +
+          '</div>' +
+          '<div><h2 style="margin:0 0 4px;font-size:26px;font-weight:500;">Payment Report Acknowledgement</h2><p style="margin:0;color:#595959;font-size:14.5px;">This document confirms your M-Pesa confirmation details were recorded. It is <strong>not</strong> a verified receipt until LAN checks the till statement.</p></div>' +
+          '<div class="leap-kv-grid">' +
+            '<div class="leap-kv-item"><span class="leap-kv-label">Application Reference</span><span class="leap-kv-value">' + esc(app.reference) + '</span></div>' +
+            '<div class="leap-kv-item"><span class="leap-kv-label">Applicant</span><span class="leap-kv-value">' + esc(app.applicantName) + '</span></div>' +
+            '<div class="leap-kv-item"><span class="leap-kv-label">Confirmation Code</span><span class="leap-kv-value">' + esc(opts.code) + '</span></div>' +
+            '<div class="leap-kv-item"><span class="leap-kv-label">Date Paid</span><span class="leap-kv-value">' + esc(opts.datePaid) + '</span></div>' +
+            '<div class="leap-kv-item"><span class="leap-kv-label">Reported Amount</span><span class="leap-kv-value">' + esc(opts.amount + " " + opts.currency) + '</span></div>' +
+            '<div class="leap-kv-item"><span class="leap-kv-label">Status</span><span class="leap-kv-value">Awaiting Verification</span></div>' +
+          '</div>' +
+          '<div class="leap-btn-row leap-no-print" style="margin-top:0;">' +
+            '<button type="button" class="leap-btn btn _primary" onclick="window.print()">Print / Save as PDF</button>' +
+            '<button type="button" class="leap-btn btn _outline-dark" id="leap-back-ack">Back to Application Received</button>' +
+          '</div>' +
+        '</article>',
+        true
+      );
+      const back = document.getElementById("leap-back-ack");
+      if (back) {
+        back.addEventListener("click", function () {
+          renderApplicationReceived({
+            app, firstName: getVal("fn"), email: getVal("em"), demo: opts.demo,
+            paymentType: "mpesa_reported", amount: opts.amount, currency: opts.currency,
+            code: opts.code, datePaid: opts.datePaid,
+          });
+        });
+      }
+    }
+
+    function renderDemoCheckout(app, channel, plan) {
+      const mLabel = channel === "pesapal_mobile_money" ? "Pesapal Mobile Money" : "Pesapal Card";
       const pRef = makeRef("DEMO-PAY");
       renderOutcome(
         '<div class="leap-status-card leap-status-card--processing" role="region" aria-label="Simulated Pesapal checkout">' +
@@ -340,7 +638,7 @@
             '<div class="leap-kv-item"><span class="leap-kv-label">Application Ref</span><span class="leap-kv-value">' + esc(app.reference) + '</span></div>' +
             '<div class="leap-kv-item"><span class="leap-kv-label">Payment Ref</span><span class="leap-kv-value">' + esc(pRef) + '</span></div>' +
             '<div class="leap-kv-item"><span class="leap-kv-label">Plan</span><span class="leap-kv-value">' + esc(plan.name) + '</span></div>' +
-            '<div class="leap-kv-item"><span class="leap-kv-label">Amount</span><span class="leap-kv-value">US$' + plan.amount + ' ' + esc(plan.currency) + '</span></div>' +
+            '<div class="leap-kv-item"><span class="leap-kv-label">Amount</span><span class="leap-kv-value">' + esc(plan.dueLabel) + '</span></div>' +
           '</div>' +
           '<div class="leap-btn-row" style="margin-top:8px;">' +
             '<button type="button" class="leap-btn btn _primary" id="sim-success">Simulate Success</button>' +
@@ -348,11 +646,12 @@
             '<button type="button" class="leap-btn btn _white" id="sim-pending">Simulate Pending</button>' +
             '<button type="button" class="leap-btn btn _white" id="sim-cancel">Simulate Cancelled</button>' +
           '</div>' +
-        '</div>'
+        '</div>',
+        false
       );
 
       document.getElementById("sim-success").addEventListener("click", function () {
-        const rcNum = makeRef("PREVIEW-RCP");
+        const rcNum = makeRef("DEMO-RCP");
         state.previewReceipt = {
           receiptNumber: rcNum,
           applicationReference: app.reference,
@@ -363,26 +662,26 @@
           amount: plan.amount,
           remainingBalance: Math.max(0, plan.total - plan.amount),
           currency: plan.currency,
-          paymentMethod: mLabel + " (Preview)",
+          paymentMethod: mLabel + " (Demonstration)",
           confirmationReference: "DEMO-" + Math.random().toString(36).slice(2, 10).toUpperCase(),
           issuedAt: new Date().toISOString(),
           organisation: "Lead Africa Network (LEAP Experience)",
           contactEmail: "leap@lead-africa.com",
           preview: true,
         };
-        renderConfirmation({
-          app,
-          paymentStatus: "verified",
-          paymentRef: pRef,
-          receiptNumber: rcNum,
-          message: "Preview only — no real payment occurred. Lead Africa Network reviews every application separately from payment confirmation.",
+        renderApplicationReceived({
+          app, firstName: getVal("fn"), email: getVal("em"), demo: true,
+          paymentType: "pesapal_verified", paymentRef: pRef, receiptNumber: rcNum,
         });
       });
       document.getElementById("sim-fail").addEventListener("click", function () {
         renderPaymentFailure({ appRef: app.reference, paymentRef: pRef, amount: plan.amount, currency: plan.currency, reason: "The simulated payment could not be completed.", status: "failed" });
       });
       document.getElementById("sim-pending").addEventListener("click", function () {
-        renderConfirmation({ app, paymentStatus: "pending", paymentRef: pRef, message: "Preview state: awaiting payment confirmation. Your application information has been retained and no receipt has been issued." });
+        renderApplicationReceived({
+          app, firstName: getVal("fn"), email: getVal("em"), demo: true,
+          paymentType: "pesapal_pending", paymentRef: pRef,
+        });
       });
       document.getElementById("sim-cancel").addEventListener("click", function () {
         renderPaymentFailure({ appRef: app.reference, paymentRef: pRef, amount: plan.amount, currency: plan.currency, reason: "The simulated checkout was cancelled before completion.", status: "cancelled" });
@@ -412,45 +711,15 @@
             '<button type="button" class="leap-btn btn _outline-dark" id="leap-change-method">Change Payment Method</button>' +
             '<a href="mailto:leap@lead-africa.com?subject=LEAP%20Payment%20Support" class="leap-btn btn _white">Contact the LEAP Team</a>' +
           '</div>' +
-        '</div>'
+        '</div>',
+        false
       );
       document.getElementById("leap-retry-payment").addEventListener("click", function () { initiatePaymentForSavedApp(); });
       document.getElementById("leap-change-method").addEventListener("click", function () { showStep(5, true); });
     }
 
-    function renderConfirmation({ app, paymentStatus, paymentRef, message, receiptNumber }) {
-      const tone = paymentStatus === "verified" ? "verified" : (paymentStatus === "reported" || paymentStatus === "pending" ? "pending" : "unavailable");
-      const title = paymentStatus === "verified"
-        ? "Application Submitted & Payment Verified"
-        : paymentStatus === "reported"
-        ? "Application Submitted — Payment Reported"
-        : "Application Submitted";
-      renderOutcome(
-        '<div class="leap-status-card leap-status-card--' + tone + '" role="status">' +
-          '<div class="leap-status-head"><span class="leap-status-icon">' + makeIcon(tone === "verified" ? "ok" : "warn") + '</span><h2 class="leap-status-title">' + esc(title) + '</h2></div>' +
-          '<p class="leap-status-msg">' + esc(message || "Lead Africa Network reviews every application separately from payment confirmation.") + '</p>' +
-          '<div class="leap-kv-grid">' +
-            '<div class="leap-kv-item"><span class="leap-kv-label">Application Reference</span><span class="leap-kv-value">' + esc(app.reference) + '</span></div>' +
-            '<div class="leap-kv-item"><span class="leap-kv-label">Applicant</span><span class="leap-kv-value">' + esc(app.applicantName) + '</span></div>' +
-            '<div class="leap-kv-item"><span class="leap-kv-label">Payment Plan</span><span class="leap-kv-value">' + esc(app.paymentPlanName) + '</span></div>' +
-            '<div class="leap-kv-item"><span class="leap-kv-label">Application Status</span><span class="leap-kv-value">' + esc(app.applicationStatus) + '</span></div>' +
-            '<div class="leap-kv-item"><span class="leap-kv-label">Payment Status</span><span class="leap-kv-value">' + esc(paymentStatus || app.paymentStatus) + '</span></div>' +
-            (paymentRef ? '<div class="leap-kv-item"><span class="leap-kv-label">Payment Ref</span><span class="leap-kv-value">' + esc(paymentRef) + '</span></div>' : '') +
-          '</div>' +
-          '<div class="leap-btn-row" style="margin-top:8px;">' +
-            (receiptNumber ? '<button type="button" class="leap-btn btn _primary" id="leap-view-receipt">' + (state.demoMode ? 'View Preview Receipt' : 'View Verified Receipt') + '</button>' : '') +
-            '<button type="button" class="leap-btn btn _outline-dark" id="leap-back-to-payment">Return to Payment Options</button>' +
-            '<a href="programme.html" class="leap-btn btn _white">Explore Programme</a>' +
-          '</div>' +
-        '</div>'
-      );
-      const rcBtn = document.getElementById("leap-view-receipt");
-      if (rcBtn && receiptNumber) rcBtn.addEventListener("click", function () { loadAndRenderReceipt(receiptNumber); });
-      document.getElementById("leap-back-to-payment").addEventListener("click", function () { showStep(5, true); });
-    }
-
     function renderReceiptHtml(receipt) {
-      const badge = receipt.preview ? "Preview Receipt — Not Proof of Payment" : "Payment Verified";
+      const badge = receipt.preview ? "Demonstration Receipt — Not Proof of Payment" : "Payment Verified";
       renderOutcome(
         '<article class="leap-receipt-card">' +
           '<div class="leap-receipt-head">' +
@@ -461,13 +730,13 @@
             '</div>' +
             '<span class="leap-receipt-badge">' + esc(badge) + '</span>' +
           '</div>' +
-          '<div><h2 style="margin:0 0 4px;font-size:26px;font-weight:500;">' + (receipt.preview ? 'Preview Payment Receipt' : 'Official Payment Receipt') + '</h2><p style="margin:0;color:#595959;font-size:14.5px;">' + esc(receipt.organisation) + ' &middot; ' + esc(receipt.contactEmail) + '</p></div>' +
+          '<div><h2 style="margin:0 0 4px;font-size:26px;font-weight:500;">' + (receipt.preview ? "Demonstration Payment Receipt" : "Official Payment Receipt") + '</h2><p style="margin:0;color:#595959;font-size:14.5px;">' + esc(receipt.organisation) + " · " + esc(receipt.contactEmail) + '</p></div>' +
           '<div class="leap-kv-grid">' +
             '<div class="leap-kv-item"><span class="leap-kv-label">Receipt Number</span><span class="leap-kv-value">' + esc(receipt.receiptNumber) + '</span></div>' +
             '<div class="leap-kv-item"><span class="leap-kv-label">Application Reference</span><span class="leap-kv-value">' + esc(receipt.applicationReference) + '</span></div>' +
             '<div class="leap-kv-item"><span class="leap-kv-label">Applicant</span><span class="leap-kv-value">' + esc(receipt.applicantName) + '</span></div>' +
             '<div class="leap-kv-item"><span class="leap-kv-label">Issued Date</span><span class="leap-kv-value">' + esc(new Date(receipt.issuedAt).toLocaleDateString()) + '</span></div>' +
-            '<div class="leap-kv-item"><span class="leap-kv-label">Payment Plan</span><span class="leap-kv-value">' + esc(receipt.planName) + (receipt.instalmentNumber ? ' (Instalment ' + receipt.instalmentNumber + ' of 3)' : '') + '</span></div>' +
+            '<div class="leap-kv-item"><span class="leap-kv-label">Payment Plan</span><span class="leap-kv-value">' + esc(receipt.planName) + (receipt.instalmentNumber ? " (Instalment " + receipt.instalmentNumber + " of 3)" : "") + '</span></div>' +
             '<div class="leap-kv-item"><span class="leap-kv-label">Amount</span><span class="leap-kv-value">' + esc(receipt.currency + " " + receipt.amount) + '</span></div>' +
             '<div class="leap-kv-item"><span class="leap-kv-label">Remaining Balance</span><span class="leap-kv-value">' + esc(receipt.currency + " " + receipt.remainingBalance) + '</span></div>' +
             '<div class="leap-kv-item"><span class="leap-kv-label">Payment Method</span><span class="leap-kv-value">' + esc(receipt.paymentMethod) + '</span></div>' +
@@ -477,7 +746,8 @@
             '<button type="button" class="leap-btn btn _primary" onclick="window.print()">Print / Save as PDF</button>' +
             '<button type="button" class="leap-btn btn _outline-dark" id="leap-restart-demo">Start Over</button>' +
           '</div>' +
-        '</article>'
+        '</article>',
+        true
       );
       const r = document.getElementById("leap-restart-demo");
       if (r) r.addEventListener("click", function () { state.submittedApp = null; state.previewReceipt = null; showStep(0, true); });
@@ -494,12 +764,16 @@
     }
 
     async function verifyCallbackTransaction(orderTrackingId, paymentRef) {
-      renderOutcome('<div class="leap-status-card leap-status-card--processing"><div class="leap-status-head"><span class="leap-spinner"></span><h2 class="leap-status-title">Verifying Your Payment…</h2></div></div>');
+      renderOutcome('<div class="leap-status-card leap-status-card--processing"><div class="leap-status-head"><span class="leap-spinner"></span><h2 class="leap-status-title">Verifying Your Payment…</h2></div></div>', false);
       try {
         const res = await fetch("/api/payments/pesapal/callback?OrderTrackingId=" + encodeURIComponent(orderTrackingId) + (paymentRef ? "&OrderMerchantReference=" + encodeURIComponent(paymentRef) : ""));
         const json = await res.json();
         if (json.status === "verified") {
-          renderConfirmation({ app: { reference: json.paymentReference || "—", applicantName: "Applicant", paymentPlanName: "LEAP Experience", applicationStatus: "submitted", paymentStatus: "verified" }, paymentStatus: "verified", paymentRef: json.paymentReference, receiptNumber: json.receiptNumber, message: "Your payment has been verified directly with Pesapal." });
+          renderApplicationReceived({
+            app: { reference: json.paymentReference || "—", applicantName: "Applicant", paymentPlanCode: "full", paymentPlanName: "LEAP Experience" },
+            firstName: "Applicant", email: "", demo: false,
+            paymentType: "pesapal_verified", paymentRef: json.paymentReference, receiptNumber: json.receiptNumber,
+          });
         } else {
           renderPaymentFailure({ appRef: "—", paymentRef: json.paymentReference || paymentRef, amount: null, currency: "USD", reason: json.message || "", status: json.status || "verification_unavailable" });
         }
@@ -509,37 +783,64 @@
     }
 
     async function initiatePaymentForSavedApp() {
-      const method = getRadio("paymentMethod") || "pesapal_card";
+      const effMethod = effectivePaymentMethod();
       const planCode = getRadio("paymentPlan") || "full";
       const plan = PLANS[planCode];
       const app = state.submittedApp;
       if (!app) return;
 
       if (state.demoMode) {
-        if (method === "manual_mpesa") {
-          renderConfirmation({ app, paymentStatus: "reported", paymentRef: makeRef("DEMO-MPESA"), message: "Preview state: M-Pesa payment report recorded as Reported — Awaiting Verification. No paid receipt is issued until verified by Lead Africa Network." });
+        if (effMethod === "manual_mpesa") {
+          renderApplicationReceived({
+            app,
+            firstName: getVal("fn"),
+            email: getVal("em"),
+            demo: true,
+            paymentType: "mpesa_reported",
+            amount: getVal("mpesa-amount"),
+            currency: getVal("mpesa-currency") || "KES",
+            code: getVal("mpesa-code").toUpperCase(),
+            datePaid: getVal("mpesa-date"),
+          });
         } else {
-          renderDemoCheckout(app, method, plan);
+          renderDemoCheckout(app, effMethod, plan);
         }
         return;
       }
 
-      if (method === "manual_mpesa") {
+      if (effMethod === "manual_mpesa") {
         const res = await fetch("/api/payments/report-mpesa", {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: "Bearer " + (state.accessToken || "") },
-          body: JSON.stringify({ applicationReference: app.reference, paidDate: getVal("mpesa-date"), confirmationCode: getVal("mpesa-code"), amount: getVal("mpesa-amount"), currency: getVal("mpesa-currency") || "KES", accessToken: state.accessToken }),
+          body: JSON.stringify({
+            applicationReference: app.reference,
+            paidDate: getVal("mpesa-date"),
+            confirmationCode: getVal("mpesa-code").toUpperCase(),
+            amount: parseAmount(getVal("mpesa-amount")),
+            currency: getVal("mpesa-currency") || "KES",
+            accessToken: state.accessToken,
+          }),
         });
         const json = await res.json();
         if (!res.ok) { showAlert(json.error || "Could not submit your M-Pesa report."); return; }
-        renderConfirmation({ app, paymentStatus: "reported", paymentRef: json.paymentReference, message: "Your M-Pesa payment report has been recorded as Reported — Awaiting Verification." });
+        renderApplicationReceived({
+          app,
+          firstName: getVal("fn"),
+          email: getVal("em"),
+          demo: false,
+          paymentType: "mpesa_reported",
+          amount: getVal("mpesa-amount"),
+          currency: getVal("mpesa-currency") || "KES",
+          code: getVal("mpesa-code").toUpperCase(),
+          datePaid: getVal("mpesa-date"),
+        });
         return;
       }
 
       const res = await fetch("/api/payments/initiate", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + (state.accessToken || "") },
-        body: JSON.stringify({ applicationReference: app.reference, method, planCode, accessToken: state.accessToken }),
+        body: JSON.stringify({ applicationReference: app.reference, method: effMethod, planCode, accessToken: state.accessToken }),
       });
       const json = await res.json();
       if (!res.ok) {
@@ -562,6 +863,7 @@
       }
       if (state.busy) return;
       state.busy = true;
+      state.consentAt = state.consentAt || new Date();
       const origLabel = submitBtn.textContent;
       submitBtn.disabled = true;
       submitBtn.innerHTML = '<span class="leap-spinner" aria-hidden="true"></span> Processing…';
@@ -587,7 +889,9 @@
         // Production mode: NEVER silently fall back to demo mode on failure!
         if (!state.submittedApp) {
           const res = await fetch("/api/applications", {
-            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(collectPayload()),
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(collectPayload()),
           });
           const json = await res.json().catch(function () { return {}; });
           if (res.status === 400 && json.fieldErrors) { showAlert(json.error || "Please review the highlighted fields."); return; }
@@ -608,9 +912,63 @@
       }
     }
 
+    function fillSampleAnswers(opts) {
+      const options = opts || {};
+      const set = function (id, v) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.value = v;
+        dispatchFieldEvents(el);
+      };
+      const chk = function (id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.checked = true;
+        dispatchFieldEvents(el);
+      };
+      set("fn", "Amara");
+      set("ln", "Okafor");
+      set("cc", "+234");
+      set("ph", "803 555 0142");
+      set("em", "amara.okafor@example.org");
+      chk("c-privacy");
+      chk("c-storage");
+      chk("c-age");
+      state.consentAt = new Date();
+      set("q1", "Honesty, service and patience. I try to keep my word, and I listen before I decide.");
+      set("q2", "I helped start a youth mentoring group at my church in Enugu. It grew from 6 to 40 young people in two years, and three of them now lead groups of their own.");
+      set("q3", "Making hard decisions that disappoint people I care about, and giving honest feedback without discouraging them.");
+      set("q4", "Delegating well, planning further ahead, and developing other leaders instead of doing everything myself.");
+      set("q5", "I want a structured way to grow, and to learn alongside other leaders who face the same questions.");
+      set("q6", "A clear personal growth plan, and two younger leaders I am actively mentoring by the end of the programme.");
+      set("rn", "Pastor Grace Eze");
+      set("rr", "Pastor, my church leader");
+      set("re", "grace.eze@example.org");
+      set("rcc", "+234");
+      set("rph", "806 555 0177");
+      setRadio("paymentPlan", "full");
+      setRadio("paymentMethod", options.paymentMethod || "manual_mpesa");
+      set("mpesa-date", formatYesterdayLocal());
+      set("mpesa-code", "QH71XK2M9P");
+      set("mpesa-amount", "15,500");
+      set("mpesa-currency", "KES");
+      panels.forEach(function (_, idx) { clearStepErrors(idx); });
+      state.maxVisited = 5;
+      pills.forEach(function (p, idx) {
+        if (idx > state.step) p.classList.add("is-done");
+      });
+      showAlert("");
+      if (pesapalInlineFail) { pesapalInlineFail.hidden = true; pesapalInlineFail.innerHTML = ""; }
+      updateSummary();
+      if (statusEl && !options.silentStatus) {
+        statusEl.textContent = "Step " + (state.step + 1) + " of 6 · " + STEP_NAMES[state.step] + " — Sample answers filled in. Nothing has been sent.";
+      }
+    }
+
     // Bind navigation
     pills.forEach(function (p) {
       p.addEventListener("click", function () {
+        if (state.completed) { showStep(parseInt(p.dataset.step, 10), true); return; }
         const target = parseInt(p.dataset.step, 10);
         if (target <= state.step || target <= state.maxVisited) showStep(target, true);
         else if (validateStep(state.step) && target === state.step + 1) showStep(target, true);
@@ -630,45 +988,82 @@
       }
     });
 
-    form.querySelectorAll('input[name="paymentPlan"], input[name="paymentMethod"]').forEach(function (r) {
-      r.addEventListener("change", updateSummary);
+    form.querySelectorAll('input[name="paymentPlan"], input[name="paymentMethod"], input[name="pesapalChannel"]').forEach(function (r) {
+      r.addEventListener("change", function () {
+        if (pesapalInlineFail && r.name === "paymentMethod") {
+          pesapalInlineFail.hidden = true;
+          pesapalInlineFail.innerHTML = "";
+        }
+        updateSummary();
+      });
     });
 
-    // Reliable Fill with sample answers (Demo Mode only)
+    const mpesaAmtEl = document.getElementById("mpesa-amount");
+    const mpesaCurEl = document.getElementById("mpesa-currency");
+    if (mpesaAmtEl) mpesaAmtEl.addEventListener("input", updateSummary);
+    if (mpesaCurEl) mpesaCurEl.addEventListener("change", updateSummary);
+
+    if (copyTillBtn) {
+      copyTillBtn.addEventListener("click", function () {
+        if (!state.activeTillValue) return;
+        const done = function () {
+          const orig = copyTillBtn.textContent;
+          copyTillBtn.textContent = "Copied " + state.activeTillValue;
+          setTimeout(function () { copyTillBtn.textContent = orig; }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(state.activeTillValue).then(done).catch(done);
+        } else {
+          const tmp = document.createElement("textarea");
+          tmp.value = state.activeTillValue;
+          document.body.appendChild(tmp);
+          tmp.select();
+          try { document.execCommand("copy"); } catch {}
+          document.body.removeChild(tmp);
+          done();
+        }
+      });
+    }
+
+    // Client sample action 1: Fill with sample answers
     if (demoFillBtn) {
       demoFillBtn.addEventListener("click", function (e) {
         e.preventDefault();
-        const set = function (id, v) { const el = document.getElementById(id); if (el) el.value = v; };
-        const chk = function (id) { const el = document.getElementById(id); if (el) el.checked = true; };
-        set("fn", "Sample");
-        set("ln", "Leader");
-        set("cc", "+254");
-        set("ph", "700000000");
-        set("em", "sample.leader@example.test");
-        chk("c-privacy");
-        chk("c-storage");
-        chk("c-age");
-        set("q1", "Integrity, humility, and steady accountability to the people I serve.");
-        set("q2", "Facilitating a local leadership reading group and mentoring emerging volunteers.");
-        set("q3", "Balancing daily responsibilities while investing consistent time in developing others.");
-        set("q4", "Self-awareness, listening well, and structured personal planning.");
-        set("q5", "I want guided reading, peer accountability, and practical leadership habits.");
-        set("q6", "A clearer Personal Development Plan and stronger mentoring relationships.");
-        set("rn", "Sample Referee");
-        set("rr", "Mentor");
-        set("re", "sample.referee@example.test");
-        set("rcc", "+254");
-        set("rph", "711000000");
-        set("mpesa-date", new Date().toISOString().slice(0, 10));
-        set("mpesa-code", "DEMO12345");
-        set("mpesa-amount", "120");
-        panels.forEach(function (_, idx) { clearStepErrors(idx); });
-        state.maxVisited = 5;
-        pills.forEach(function (p, idx) {
-          if (idx > state.step) p.classList.add("is-done");
-        });
-        showAlert("");
+        if (!state.demoMode) return;
+        fillSampleAnswers({ paymentMethod: "manual_mpesa" });
+      });
+    }
+
+    // Client sample action 2: Sample: a Pesapal payment fails
+    if (demoFailBtn) {
+      demoFailBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        if (!state.demoMode) return;
+        if (!getVal("fn") || !getVal("em") || !getVal("q1")) {
+          fillSampleAnswers({ paymentMethod: "pesapal", silentStatus: true });
+        } else {
+          setRadio("paymentPlan", getRadio("paymentPlan") || "full");
+          setRadio("paymentMethod", "pesapal");
+        }
+        const plan = PLANS[getRadio("paymentPlan") || "full"] || PLANS.full;
+        if (!state.submittedApp) {
+          state.submittedApp = {
+            reference: makeRef("DEMO-APP"),
+            applicantName: (getVal("fn") + " " + getVal("ln")).trim(),
+            paymentPlanCode: plan.code,
+            paymentPlanName: plan.name,
+            applicationStatus: "submitted (demo)",
+            paymentStatus: "failed",
+          };
+        }
+        showStep(5, false);
         updateSummary();
+        renderInlinePesapalFail(
+          makeRef("DEMO-PAY"),
+          getVal("em"),
+          plan.dueLabel,
+          "Pesapal did not complete your payment of " + plan.dueLabel + ". It may have failed, or the checkout was closed before you finished. Your place is confirmed only after a payment is complete."
+        );
       });
     }
 

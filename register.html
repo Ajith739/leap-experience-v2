@@ -139,8 +139,11 @@
       <div class="leap-notice" id="leap-env-notice" role="status" hidden></div>
 
       <div class="leap-demo-bar" id="leap-demo-bar" hidden>
-        <span><strong>Demonstration mode:</strong> Populate isolated example answers to explore all six steps without submitting real information.</span>
-        <button type="button" class="leap-demo-btn" id="leap-demo-fill-btn">Fill with sample answers</button>
+        <span><strong>Sample data (demo only):</strong> Explore all six steps safely without submitting real details or money.</span>
+        <div class="leap-demo-actions">
+          <button type="button" class="leap-demo-btn" id="leap-demo-fill-btn">Fill with sample answers</button>
+          <button type="button" class="leap-demo-btn leap-demo-btn--danger" id="leap-demo-fail-btn">Sample: a Pesapal payment fails</button>
+        </div>
       </div>
 
       <ol class="leap-hsteps" role="tablist" aria-label="Application steps">
@@ -294,73 +297,103 @@
         <!-- Step 6 -->
         <div class="leap-step-panel" data-panel="5">
           <h2>Payment</h2>
-          <p>Select your payment plan and payment method. Programme fees remain subject to confirmation before enrolment opens.</p>
+          <p>First choose a payment plan. Then choose how you pay. Prices are in US dollars and remain subject to confirmation before enrolment opens.</p>
           <div class="leap-choice-grid" id="plan-group" role="radiogroup" aria-label="Payment plan">
             <label class="leap-choice-card is-selected">
               <input type="radio" name="paymentPlan" value="full" checked>
               <span class="leap-choice-tag">Option 01</span>
               <span class="leap-choice-price">US$120</span>
               <span class="leap-choice-title">Pay in Full</span>
-              <span class="leap-choice-desc">One payment. Lifetime access to readings after completing LEAP.</span>
+              <span class="leap-choice-desc">One payment now. If you pay in full and complete the programme, you keep access to the readings for life.</span>
             </label>
             <label class="leap-choice-card">
               <input type="radio" name="paymentPlan" value="instalments">
               <span class="leap-choice-tag">Option 02</span>
-              <span class="leap-choice-price">3 &times; US$50</span>
-              <span class="leap-choice-title">Pay in Instalments</span>
-              <span class="leap-choice-desc">US$150 total. First payment at application; remaining payments before Modules 2 and 3.</span>
+              <span class="leap-choice-price">US$50 &times; 3</span>
+              <span class="leap-choice-title">Pay in 3 Instalments</span>
+              <span class="leap-choice-desc">US$150 in total. You pay the first US$50 now. The next two are due before Module 2 and Module 3 start.</span>
             </label>
           </div>
           <span class="leap-field-error" id="err-plan-group" aria-live="polite"></span>
 
-          <h3 class="leap-section-subheading">Payment Method</h3>
-          <div class="leap-choice-grid leap-choice-grid--3" id="method-group" role="radiogroup" aria-label="Payment method">
+          <h3 class="leap-section-subheading">How Will You Pay?</h3>
+          <div class="leap-choice-grid" id="method-group" role="radiogroup" aria-label="How will you pay?">
             <label class="leap-choice-card is-selected">
-              <input type="radio" name="paymentMethod" value="pesapal_card" checked>
-              <span class="leap-choice-title">Pesapal Card Payment</span>
-              <span class="leap-choice-desc">Card via Pesapal hosted checkout.</span>
-            </label>
-            <label class="leap-choice-card">
-              <input type="radio" name="paymentMethod" value="pesapal_mobile_money">
-              <span class="leap-choice-title">Pesapal Mobile Money</span>
-              <span class="leap-choice-desc">Mobile money via Pesapal hosted checkout.</span>
+              <input type="radio" name="paymentMethod" value="pesapal" checked>
+              <span class="leap-choice-title">Pay Online Through Pesapal</span>
+              <span class="leap-choice-desc">Card or mobile money. Pesapal verifies your payment automatically.</span>
             </label>
             <label class="leap-choice-card">
               <input type="radio" name="paymentMethod" value="manual_mpesa">
-              <span class="leap-choice-title">Manual M-Pesa Payment</span>
-              <span class="leap-choice-desc">Report a completed till payment for verification.</span>
+              <span class="leap-choice-title">Record an M-Pesa Till Payment</span>
+              <span class="leap-choice-desc">You already paid to the LAN M-Pesa till. LAN’s office verifies your payment confirmation.</span>
             </label>
           </div>
           <span class="leap-field-error" id="err-method-group" aria-live="polite"></span>
 
-          <div id="leap-mpesa-box" hidden style="margin-top:16px;padding:20px;border-radius:14px;background:#F8F7F3;border:1px solid #E1E1DD;">
-            <p id="leap-mpesa-instructions" style="font-size:14.5px;line-height:1.55;margin:0 0 16px;color:#1A1A1A;"></p>
+          <div class="leap-pay-panel" id="leap-pesapal-box">
+            <p style="font-size:14px;font-weight:500;color:#0C0C0C;margin:0;">Pay with</p>
+            <div class="leap-pesapal-channels" role="radiogroup" aria-label="Pesapal payment channel">
+              <label class="leap-pesapal-pill is-selected"><input type="radio" name="pesapalChannel" value="pesapal_card" checked> <span>Card</span></label>
+              <label class="leap-pesapal-pill"><input type="radio" name="pesapalChannel" value="pesapal_mobile_money"> <span>Mobile money</span></label>
+            </div>
+            <p style="font-size:14px;line-height:1.55;color:#4A4A4A;margin:0;">Prices are set in US dollars. At checkout Pesapal adds its transaction fee, which you pay, and shows the total in your local currency before you confirm. LEAP never sees or stores your card or wallet details.</p>
+            <p style="font-size:13.5px;line-height:1.5;color:#595959;margin:10px 0 0;">Continue to Pesapal opens Pesapal’s own secure page. You come back here when you have paid.</p>
+            <div id="leap-pesapal-inline-fail" hidden></div>
+          </div>
+
+          <div class="leap-pay-panel" id="leap-mpesa-box" hidden>
+            <p style="font-size:14.5px;line-height:1.55;margin:0 0 14px;color:#1A1A1A;">Pay with M-Pesa using the till below. Then enter the details from your payment confirmation.</p>
+            <div class="leap-mpesa-card" id="leap-mpesa-card">
+              <div class="leap-mpesa-card__head">
+                <span class="leap-mpesa-badge">M-PESA</span>
+                <span id="leap-mpesa-fixture-tag" class="leap-demo-watermark" hidden>Sample fixture — do not transfer money</span>
+              </div>
+              <h4 class="leap-mpesa-card__title">How to pay</h4>
+              <p class="leap-mpesa-line" id="leap-mpesa-banner">LIPA NA MPESA — Official till details pending confirmation from Lead Africa Network</p>
+              <div class="leap-mpesa-grid">
+                <div>
+                  <span class="leap-mpesa-label">Amount due now</span>
+                  <span class="leap-mpesa-val" id="leap-mpesa-due">US$120 in full</span>
+                </div>
+                <div>
+                  <span class="leap-mpesa-label">Till number</span>
+                  <span class="leap-mpesa-val" id="leap-mpesa-till">Pending confirmation</span>
+                  <div><button type="button" class="leap-copy-btn" id="leap-copy-till-btn" hidden>Copy till number</button></div>
+                </div>
+                <div>
+                  <span class="leap-mpesa-label">M-Pesa shows this name</span>
+                  <span class="leap-mpesa-val" id="leap-mpesa-name">Pending confirmation</span>
+                </div>
+              </div>
+            </div>
             <div class="leap-grid-2">
               <div class="leap-field">
-                <label for="mpesa-date">Payment Date <span class="leap-field-req" aria-hidden="true">*</span></label>
+                <label for="mpesa-date">Date paid <span class="leap-field-req" aria-hidden="true">*</span></label>
                 <input id="mpesa-date" type="date">
                 <span class="leap-field-error" id="err-mpesa-date" aria-live="polite"></span>
               </div>
               <div class="leap-field">
-                <label for="mpesa-code">Confirmation Code <span class="leap-field-req" aria-hidden="true">*</span></label>
-                <input id="mpesa-code" type="text" placeholder="Confirmation code">
+                <label for="mpesa-code">Payment confirmation code <span class="leap-field-req" aria-hidden="true">*</span></label>
+                <input id="mpesa-code" type="text" autocomplete="off" placeholder="e.g. QH71XK2M9P">
                 <span class="leap-field-error" id="err-mpesa-code" aria-live="polite"></span>
               </div>
               <div class="leap-field">
-                <label for="mpesa-amount">Amount Paid <span class="leap-field-req" aria-hidden="true">*</span></label>
-                <input id="mpesa-amount" type="number" step="0.01" min="1" placeholder="Amount paid">
+                <label for="mpesa-amount">Amount paid <span class="leap-field-req" aria-hidden="true">*</span></label>
+                <input id="mpesa-amount" type="text" inputmode="decimal" placeholder="Numbers only, as M-Pesa shows it">
                 <span class="leap-field-error" id="err-mpesa-amount" aria-live="polite"></span>
               </div>
               <div class="leap-field">
                 <label for="mpesa-currency">Currency <span class="leap-field-req" aria-hidden="true">*</span></label>
                 <select id="mpesa-currency">
-                  <option value="KES">KES</option>
-                  <option value="USD">USD</option>
-                  <option value="UGX">UGX</option>
-                  <option value="TZS">TZS</option>
+                  <option value="KES">Kenyan shilling (KES)</option>
+                  <option value="USD">US dollar (USD)</option>
+                  <option value="UGX">Ugandan shilling (UGX)</option>
+                  <option value="TZS">Tanzanian shilling (TZS)</option>
                 </select>
               </div>
             </div>
+            <p class="leap-pay-disclaimer">This payment confirmation stays unverified until LAN’s office checks it. Your place is confirmed only after that check.</p>
           </div>
 
           <div class="leap-summary-box" id="leap-payment-summary" aria-live="polite"></div>
