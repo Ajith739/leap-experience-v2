@@ -517,7 +517,8 @@
       const demoWatermark = isDemo ? '<span class="leap-demo-watermark">Demonstration — not sent to LAN</span>' : '';
       const receiptBtnHtml = opts.receiptNumber
         ? '<button type="button" class="leap-btn btn _primary" id="leap-view-receipt">' + (isDemo ? "View Demonstration Receipt" : "View Verified Receipt") + '</button>'
-        : (paymentType === "mpesa_reported" ? '<button type="button" class="leap-btn btn _primary" id="leap-view-report-ack">Print Payment Report Acknowledgement</button>' : '');
+        : (paymentType === "mpesa_reported" ? '<button type="button" class="leap-btn btn _primary" id="leap-view-report-ack">View Payment Report Acknowledgement</button>' : '');
+      const appAckBtnHtml = '<button type="button" class="leap-btn btn _outline-dark" id="leap-view-app-ack">View Application Acknowledgement</button>';
 
       renderOutcome(
         '<article class="leap-received-card" role="status" aria-live="polite">' +
@@ -562,6 +563,7 @@
           '</div>' +
           '<div class="leap-btn-row leap-no-print" style="margin-top:0;">' +
             receiptBtnHtml +
+            appAckBtnHtml +
             '<button type="button" class="leap-btn btn _outline-dark" onclick="window.print()">Print / Save as PDF</button>' +
             '<a href="sample-week.html" class="leap-btn btn _white">See a Sample Week</a>' +
             '<a href="https://lead-africa.com/" target="_blank" rel="noopener noreferrer" class="leap-btn btn _white">Back to the Lead Africa Website</a>' +
@@ -572,6 +574,12 @@
 
       const rcBtn = document.getElementById("leap-view-receipt");
       if (rcBtn && opts.receiptNumber) rcBtn.addEventListener("click", function () { loadAndRenderReceipt(opts.receiptNumber); });
+      const appAckBtn = document.getElementById("leap-view-app-ack");
+      if (appAckBtn) {
+        appAckBtn.addEventListener("click", function () {
+          renderApplicationAcknowledgement(opts, payStatusTitle, sentAt);
+        });
+      }
       const ackBtn = document.getElementById("leap-view-report-ack");
       if (ackBtn) {
         ackBtn.addEventListener("click", function () {
@@ -585,6 +593,43 @@
           });
         });
       }
+    }
+
+    function renderApplicationAcknowledgement(opts, payStatusTitle, sentAt) {
+      const app = opts.app;
+      const plan = PLANS[app.paymentPlanCode] || PLANS.full;
+      const email = opts.email || getVal("em");
+      renderOutcome(
+        '<article class="leap-receipt-card">' +
+          '<div class="leap-receipt-head">' +
+            '<div class="leap-brand leap-brand--plain">' +
+              '<img class="leap-brand__leap" src="assets/leap/branding/official-leap-wordmark.png" alt="LEAP">' +
+              '<span class="leap-brand__divider" aria-hidden="true"></span>' +
+              '<img class="leap-brand__lan" src="assets/leap/branding/official-lan-emblem.png" alt="Lead Africa Network">' +
+            '</div>' +
+            '<span class="leap-demo-watermark">' + (opts.demo ? "Demo Acknowledgement — Not Proof of Payment" : "Application Acknowledgement") + '</span>' +
+          '</div>' +
+          '<div><h2 style="margin:0 0 4px;font-size:26px;font-weight:500;">Application Acknowledgement</h2><p style="margin:0;color:#595959;font-size:14.5px;">Lead Africa Network (LEAP Experience) · leap@lead-africa.com</p></div>' +
+          '<div class="leap-kv-grid">' +
+            '<div class="leap-kv-item"><span class="leap-kv-label">Application Reference</span><span class="leap-kv-value">' + esc(app.reference) + '</span></div>' +
+            '<div class="leap-kv-item"><span class="leap-kv-label">Applicant</span><span class="leap-kv-value">' + esc(app.applicantName) + '</span></div>' +
+            '<div class="leap-kv-item"><span class="leap-kv-label">Email</span><span class="leap-kv-value">' + esc(email || "—") + '</span></div>' +
+            '<div class="leap-kv-item"><span class="leap-kv-label">Submission Date</span><span class="leap-kv-value">' + esc(formatLocalTimestamp(sentAt || new Date())) + '</span></div>' +
+            '<div class="leap-kv-item"><span class="leap-kv-label">Programme Plan</span><span class="leap-kv-value">' + esc(plan.name + " · " + plan.dueLabel) + '</span></div>' +
+            '<div class="leap-kv-item"><span class="leap-kv-label">Application Status</span><span class="leap-kv-value">Received</span></div>' +
+            '<div class="leap-kv-item"><span class="leap-kv-label">Payment Status</span><span class="leap-kv-value">' + esc(payStatusTitle) + '</span></div>' +
+            '<div class="leap-kv-item"><span class="leap-kv-label">Cohort Status</span><span class="leap-kv-value">Not yet decided</span></div>' +
+          '</div>' +
+          '<p style="margin:0;font-size:14px;line-height:1.55;color:#4A4A4A;">' + (opts.demo ? "This is a demonstration acknowledgement only. No details were submitted to Lead Africa Network and this document is not proof of payment." : "Lead Africa Network reviews every application separately from payment verification. Keep your reference code for future enquiries.") + '</p>' +
+          '<div class="leap-btn-row leap-no-print" style="margin-top:0;">' +
+            '<button type="button" class="leap-btn btn _primary" onclick="window.print()">Print / Save as PDF</button>' +
+            '<button type="button" class="leap-btn btn _outline-dark" id="leap-back-from-app-ack">Back to Application Received</button>' +
+          '</div>' +
+        '</article>',
+        true
+      );
+      const back = document.getElementById("leap-back-from-app-ack");
+      if (back) back.addEventListener("click", function () { renderApplicationReceived(opts); });
     }
 
     function renderReportAcknowledgement(opts) {
