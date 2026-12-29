@@ -43,25 +43,6 @@
     return window.LEAP_DEMO_MODE === true || envDemoFlag();
   }
 
-  function mountPreviewPill() {
-    if (!isLocalDemoFlag()) return;
-    const render = function () {
-      if (document.getElementById("leap-preview-pill") || !document.body) return;
-      const pill = document.createElement("div");
-      pill.id = "leap-preview-pill";
-      pill.className = "leap-preview-pill leap-no-print";
-      pill.setAttribute("role", "status");
-      pill.setAttribute("aria-label", "Client Preview mode active — sample data only");
-      pill.innerHTML = '<span class="leap-preview-pill__dot" aria-hidden="true"></span><span>Client Preview &middot; Sample Data</span>';
-      document.body.appendChild(pill);
-    };
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", render, { once: true });
-    } else {
-      render();
-    }
-  }
-
   function getConfig() {
     if (cachedPromise) return cachedPromise;
     const demoActive = isLocalDemoFlag();
@@ -69,7 +50,6 @@
     // When Client Preview / Demo is explicitly enabled (via leap-env.js or ?demo=1),
     // resolve immediately without hitting unavailable /api/config (zero 404 console noise).
     if (demoActive) {
-      mountPreviewPill();
       cachedPromise = Promise.resolve({
         mode: "preview",
         demoMode: true,
@@ -89,7 +69,6 @@
       .then(function (cfg) {
         if (cfg && typeof cfg === "object") {
           const serverDemo = Boolean(cfg.demoMode);
-          if (serverDemo) mountPreviewPill();
           return {
             mode: serverDemo ? "preview" : "production",
             demoMode: serverDemo,
@@ -138,9 +117,6 @@
     const sep = base.indexOf("?") !== -1 ? "&" : "?";
     return base + sep + "demo=1" + (hash ? "#" + hash : "");
   }
-
-  // Mount indicator immediately across every page when preview mode is active
-  mountPreviewPill();
 
   window.LEAP_MODE = { isLocalDemoFlag: isLocalDemoFlag, envDemoFlag: envDemoFlag, getConfig: getConfig, demoUrl: demoUrl };
 })();

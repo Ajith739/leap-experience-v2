@@ -4218,7 +4218,6 @@ body.page-home .leap-header:not(.is-scrolled) .leap-signin-link:hover {
   .leap-utility-hero,
   .leap-no-print,
   .leap-skip-link,
-  .leap-preview-pill,
   .leap-form-nav,
   .preloader,
   .page-transition {
@@ -4263,43 +4262,4 @@ body.page-home .leap-header:not(.is-scrolled) .leap-signin-link:hover {
   }
 }
 
-/* ---------- Consistent Client Preview Pill (preview mode only) ---------- */
-.leap-preview-pill {
-  position: fixed;
-  left: 16px;
-  bottom: 16px;
-  z-index: 9000;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 14px;
-  border-radius: 999px;
-  background: rgba(12, 12, 12, 0.92);
-  color: #FFFFFF;
-  font-family: "Montreal", sans-serif;
-  font-size: 12.5px;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
-  pointer-events: none;
-  backdrop-filter: blur(8px);
-}
-
-.leap-preview-pill__dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #F44A27;
-  flex-shrink: 0;
-}
-
-@media (max-width: 640px) {
-  .leap-preview-pill {
-    left: 10px;
-    bottom: 10px;
-    font-size: 11.5px;
-    padding: 6px 11px;
-  }
-}
 
