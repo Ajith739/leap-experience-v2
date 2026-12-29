@@ -5,7 +5,7 @@
   "description": "LEAP Experience V2 — Leadership Enrichment Accelerated Program (Lead Africa Network)",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": "22.x"
   },
   "scripts": {
     "dev": "node server/dev-server.mjs",
