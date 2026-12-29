@@ -1,5 +1,5 @@
-import { sendJson, getQuery, handleError } from '../../lib/http.js';
-import { listPublicResources } from '../../lib/store.js';
+import { sendJson, getQuery, handleError } from '../../../lib/http.js';
+import { listPublicResources } from '../../../lib/store.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') return sendJson(res, 405, { error: 'Method not allowed.' });

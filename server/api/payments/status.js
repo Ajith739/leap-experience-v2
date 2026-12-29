@@ -1,7 +1,7 @@
-import { sendJson, getQuery, handleError } from '../../lib/http.js';
-import { getPaymentByReference, getApplicationAuthorized, applyVerifiedPaymentStatus } from '../../lib/store.js';
-import { getPesapalTransactionStatus } from '../../lib/pesapal.js';
-import { getEnvConfig } from '../../lib/config.js';
+import { sendJson, getQuery, handleError } from '../../../lib/http.js';
+import { getPaymentByReference, getApplicationAuthorized, applyVerifiedPaymentStatus } from '../../../lib/store.js';
+import { getPesapalTransactionStatus } from '../../../lib/pesapal.js';
+import { getEnvConfig } from '../../../lib/config.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') return sendJson(res, 405, { error: 'Method not allowed.' });

@@ -1,7 +1,7 @@
-import { sendJson, readJsonBody, handleError } from '../../lib/http.js';
-import { validateApplicationPayload } from '../../lib/validation.js';
-import { createApplication } from '../../lib/store.js';
-import { checkRateLimit, getClientIp, hashSecret } from '../../lib/security.js';
+import { sendJson, readJsonBody, handleError } from '../../../lib/http.js';
+import { validateApplicationPayload } from '../../../lib/validation.js';
+import { createApplication } from '../../../lib/store.js';
+import { checkRateLimit, getClientIp, hashSecret } from '../../../lib/security.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return sendJson(res, 405, { error: 'Method not allowed.' });

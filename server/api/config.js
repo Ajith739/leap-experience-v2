@@ -1,6 +1,6 @@
-import { getEnvConfig, PAYMENT_PLANS, RESOURCE_CATEGORIES } from '../lib/config.js';
-import { getStoreMode } from '../lib/store.js';
-import { sendJson } from '../lib/http.js';
+import { getEnvConfig, PAYMENT_PLANS, RESOURCE_CATEGORIES } from '../../lib/config.js';
+import { getStoreMode } from '../../lib/store.js';
+import { sendJson } from '../../lib/http.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') return sendJson(res, 405, { error: 'Method not allowed.' });

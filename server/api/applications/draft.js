@@ -1,6 +1,6 @@
-import { sendJson, getQuery, readJsonBody, handleError } from '../../lib/http.js';
-import { getApplicationAuthorized } from '../../lib/store.js';
-import { PAYMENT_PLANS } from '../../lib/config.js';
+import { sendJson, getQuery, readJsonBody, handleError } from '../../../lib/http.js';
+import { getApplicationAuthorized } from '../../../lib/store.js';
+import { PAYMENT_PLANS } from '../../../lib/config.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'PATCH') return sendJson(res, 405, { error: 'Method not allowed.' });

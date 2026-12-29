@@ -1,9 +1,9 @@
-import { sendJson, readJsonBody, handleError } from '../../lib/http.js';
-import { validatePaymentInitiation } from '../../lib/validation.js';
-import { getApplicationAuthorized, createOrReusePaymentAttempt, attachPesapalOrder } from '../../lib/store.js';
-import { submitPesapalOrder } from '../../lib/pesapal.js';
-import { getEnvConfig, PAYMENT_PLANS } from '../../lib/config.js';
-import { checkRateLimit, getClientIp } from '../../lib/security.js';
+import { sendJson, readJsonBody, handleError } from '../../../lib/http.js';
+import { validatePaymentInitiation } from '../../../lib/validation.js';
+import { getApplicationAuthorized, createOrReusePaymentAttempt, attachPesapalOrder } from '../../../lib/store.js';
+import { submitPesapalOrder } from '../../../lib/pesapal.js';
+import { getEnvConfig, PAYMENT_PLANS } from '../../../lib/config.js';
+import { checkRateLimit, getClientIp } from '../../../lib/security.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return sendJson(res, 405, { error: 'Method not allowed.' });

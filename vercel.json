@@ -1,6 +1,5 @@
 {
   "version": 2,
-  "installCommand": "env -u npm_config_cache_dir -u NPM_CONFIG_CACHE_DIR npm install",
   "cleanUrls": false,
   "headers": [
     {
@@ -11,20 +10,6 @@
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
         { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
       ]
-    },
-    {
-      "source": "/api/(.*)",
-      "headers": [
-        { "key": "Cache-Control", "value": "no-store, max-age=0" }
-      ]
     }
-  ],
-  "rewrites": [
-    { "source": "/api/applications/:reference/draft", "destination": "/api/applications/draft?reference=:reference" },
-    { "source": "/api/applications/:reference", "destination": "/api/applications/detail?reference=:reference" },
-    { "source": "/api/payments/:reference/status", "destination": "/api/payments/status?reference=:reference" },
-    { "source": "/api/receipts/:reference", "destination": "/api/receipts/detail?reference=:reference" },
-    { "source": "/api/certificates/share/:token", "destination": "/api/certificates/share?token=:token" },
-    { "source": "/api/resources/:id/download", "destination": "/api/resources/download?id=:id" }
   ]
 }

@@ -1,6 +1,6 @@
-import { sendJson, readJsonBody, handleError } from '../../lib/http.js';
-import { requireStaffAuth } from '../../lib/security.js';
-import { reviewManualMpesaReport } from '../../lib/store.js';
+import { sendJson, readJsonBody, handleError } from '../../../lib/http.js';
+import { requireStaffAuth } from '../../../lib/security.js';
+import { reviewManualMpesaReport } from '../../../lib/store.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return sendJson(res, 405, { error: 'Method not allowed.' });

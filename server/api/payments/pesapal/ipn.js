@@ -1,6 +1,6 @@
-import { sendJson, readJsonBody, getQuery, handleError } from '../../../lib/http.js';
-import { getPesapalTransactionStatus } from '../../../lib/pesapal.js';
-import { applyVerifiedPaymentStatus } from '../../../lib/store.js';
+import { sendJson, readJsonBody, getQuery, handleError } from '../../../../lib/http.js';
+import { getPesapalTransactionStatus } from '../../../../lib/pesapal.js';
+import { applyVerifiedPaymentStatus } from '../../../../lib/store.js';
 
 /**
  * Pesapal IPN Endpoint (POST or GET per registered IPN type).

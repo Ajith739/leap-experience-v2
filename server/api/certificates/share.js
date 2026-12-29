@@ -1,6 +1,6 @@
-import { sendJson, getQuery, handleError } from '../../lib/http.js';
-import { getCertificateByShareToken } from '../../lib/store.js';
-import { checkRateLimit, getClientIp } from '../../lib/security.js';
+import { sendJson, getQuery, handleError } from '../../../lib/http.js';
+import { getCertificateByShareToken } from '../../../lib/store.js';
+import { checkRateLimit, getClientIp } from '../../../lib/security.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') return sendJson(res, 405, { error: 'Method not allowed.' });

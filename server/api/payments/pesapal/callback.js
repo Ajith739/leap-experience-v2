@@ -1,6 +1,6 @@
-import { sendJson, getQuery, handleError } from '../../../lib/http.js';
-import { getPesapalTransactionStatus } from '../../../lib/pesapal.js';
-import { applyVerifiedPaymentStatus } from '../../../lib/store.js';
+import { sendJson, getQuery, handleError } from '../../../../lib/http.js';
+import { getPesapalTransactionStatus } from '../../../../lib/pesapal.js';
+import { applyVerifiedPaymentStatus } from '../../../../lib/store.js';
 
 /**
  * Pesapal Callback Handler — NEVER trusts query string alone as payment confirmation!
