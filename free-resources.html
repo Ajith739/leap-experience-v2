@@ -126,7 +126,7 @@
       <div class="leap-utility-hero__text">
         <p class="leap-eyebrow">Open to everyone</p>
         <h1 class="main__title leap-utility-hero__title main-animated-text">Free <span class="leap-accent-word">Resources</span></h1>
-        <p class="leap-utility-hero__sub">Approved leadership resources published by Lead Africa Network.</p>
+        <p class="leap-utility-hero__sub">Open to everyone. Added and kept up to date by Lead Africa Network.</p>
       </div>
     </div>
   </div>
@@ -134,24 +134,46 @@
 
 <section class="leap-band leap-band--compact">
   <div class="container">
-    <div class="leap-res-toolbar">
-      <div class="leap-res-search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-        <label for="leap-res-search" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Search resources</label>
-        <input id="leap-res-search" type="search" placeholder="Search titles or topics…">
+    <div class="leap-res-shell">
+      <div class="leap-demo-bar" id="leap-res-demo-notice" hidden>
+        <span><strong>Demonstration catalogue:</strong> Showing the nine client example entries. Downloads are disabled until Lead Africa Network publishes approved files.</span>
       </div>
-      <p class="leap-res-count" id="leap-res-count" aria-live="polite">Loading resources…</p>
-    </div>
 
-    <div class="leap-filter-bar" role="group" aria-label="Filter resource categories">
-      <button type="button" class="leap-filter-chip is-active" data-filter="all" aria-pressed="true">All Resources</button>
-      <button type="button" class="leap-filter-chip" data-filter="recorded-talks" aria-pressed="false">Recorded Talks</button>
-      <button type="button" class="leap-filter-chip" data-filter="sermon-notes" aria-pressed="false">Sermon Notes</button>
-      <button type="button" class="leap-filter-chip" data-filter="reading-lists" aria-pressed="false">Reading Lists</button>
-      <button type="button" class="leap-filter-chip" data-filter="devotional-guides" aria-pressed="false">Devotional Guides</button>
-    </div>
+      <div class="leap-res-header">
+        <div class="leap-res-heading-group">
+          <h2>All Resources</h2>
+          <p class="leap-res-count" id="leap-res-count" aria-live="polite">Loading…</p>
+        </div>
+        <div class="leap-res-type-wrap">
+          <label for="leap-res-type">Type</label>
+          <select id="leap-res-type" class="leap-res-type-select">
+            <option value="all">All Types</option>
+            <option value="recorded-talks">Recorded Talks</option>
+            <option value="sermon-notes">Sermon Notes</option>
+            <option value="reading-lists">Reading Lists</option>
+            <option value="devotional-guides">Devotional Guides</option>
+          </select>
+        </div>
+      </div>
 
-    <div class="leap-res-grid" id="leap-resources-grid" aria-live="polite"></div>
+      <ul class="leap-res-list" id="leap-res-list" aria-live="polite"></ul>
+      <div class="leap-res-empty" id="leap-res-empty" hidden></div>
+    </div>
+  </div>
+</section>
+
+<section class="leap-band leap-band--warm">
+  <div class="container">
+    <div class="leap-res-shell" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px;">
+      <div style="max-width:580px;">
+        <h2 class="section__title" style="margin:0 0 12px;">Want the Full Programme?</h2>
+        <p style="font-size:17px;line-height:1.58;color:#595959;margin:0;">LEAP is 12 weeks of readings and reflections, a session every two weeks and a peer group. See what one week asks of you, then apply.</p>
+      </div>
+      <div class="leap-btn-row" style="margin-top:0;">
+        <a href="register.html" class="leap-btn btn text-hover _primary"><span class="text-hover__inner"><span class="text-hover__elem text-hover__elem-1">Apply for LEAP</span><span class="text-hover__elem text-hover__elem-2" aria-hidden="true">Apply for LEAP</span></span></a>
+        <a href="sample-week.html" class="leap-btn btn text-hover _outline-dark"><span class="text-hover__inner"><span class="text-hover__elem text-hover__elem-1">See a Sample Week</span><span class="text-hover__elem text-hover__elem-2" aria-hidden="true">See a Sample Week</span></span></a>
+      </div>
+    </div>
   </div>
 </section>
 </main>
@@ -215,6 +237,7 @@
 </div>
 </div>
 </div>
+<script defer="defer" src="assets/leap/js/leap-mode.js"></script>
 <script defer="defer" src="assets/leap/js/leap-resources.js"></script>
 </body>
 </html>

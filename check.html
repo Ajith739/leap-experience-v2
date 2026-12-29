@@ -126,7 +126,7 @@
       <div class="leap-utility-hero__text">
         <p class="leap-eyebrow">Public verification</p>
         <h1 class="main__title leap-utility-hero__title main-animated-text">Check a <span class="leap-accent-word">Certificate</span></h1>
-        <p class="leap-utility-hero__sub">Verify whether a certificate number was issued by Lead Africa Network for LEAP and whether it remains valid.</p>
+        <p class="leap-utility-hero__sub">Confirm whether a certificate number was issued by Lead Africa Network for LEAP and whether it remains valid.</p>
       </div>
     </div>
   </div>
@@ -134,7 +134,7 @@
 
 <section class="leap-band leap-band--compact">
   <div class="container">
-    <div class="leap-check-wrap">
+    <div class="leap-cert-outer">
       <div class="leap-check-card">
         <form id="leap-check-form" class="leap-check-form" novalidate>
           <div class="leap-field">
@@ -142,14 +142,26 @@
             <input id="leap-cert-input" type="text" autocomplete="off" spellcheck="false" placeholder="Enter certificate number">
             <span class="leap-field-error" id="err-leap-cert-input" aria-live="polite"></span>
           </div>
-          <button type="submit" id="leap-cert-submit" class="leap-form-btn btn _primary">Verify Certificate</button>
+          <button type="submit" id="leap-cert-submit" class="leap-form-btn btn _primary">Check</button>
         </form>
+
+        <div class="leap-demo-bar" id="leap-cert-demo-bar" hidden style="margin-top:18px;margin-bottom:0;">
+          <span><strong>Demo examples:</strong></span>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button type="button" class="leap-demo-btn" data-demo="DEMO-VALID-001">Valid</button>
+            <button type="button" class="leap-demo-btn" data-demo="DEMO-IMPORTED-001">Imported</button>
+            <button type="button" class="leap-demo-btn" data-demo="DEMO-WITHDRAWN-001">Withdrawn</button>
+            <button type="button" class="leap-demo-btn" data-demo="DEMO-UNKNOWN-999">Not Found</button>
+            <button type="button" class="leap-demo-btn" data-share="DEMO-SHARE-LINK">Authorised Link</button>
+          </div>
+        </div>
+
         <div id="leap-check-result" class="leap-check-result" hidden></div>
       </div>
 
       <div class="leap-check-privacy">
-        <p style="margin:0 0 10px;"><strong>Protecting Holder Privacy:</strong> Checking a certificate number confirms only whether the record was issued by Lead Africa Network for LEAP, whether it is valid or withdrawn, and whether it is an imported record. It never reveals assessment scores, reflections, attendance, or the holder’s name on a number-only check.</p>
-        <p style="margin:0;">Personal details appear only via a holder’s authorised sharing link or QR code. Need assistance? Email <a href="mailto:leap@lead-africa.com?subject=Certificate%20Verification" style="color:#0C0C0C;text-decoration:underline;font-weight:500;">leap@lead-africa.com</a>.</p>
+        <p style="margin:0 0 10px;"><strong>Protecting Holder Privacy:</strong> Checking a certificate number confirms only whether it was issued by Lead Africa Network for LEAP, whether it is valid or withdrawn, and whether it is an imported record. It never reveals scores, reflections, attendance, or the holder’s name on a number-only check.</p>
+        <p style="margin:0;">Personal details appear only through a holder’s authorised link or QR code. Questions? Email <a href="mailto:leap@lead-africa.com?subject=Certificate%20Verification" style="color:#0C0C0C;text-decoration:underline;font-weight:500;">leap@lead-africa.com</a>.</p>
       </div>
     </div>
   </div>
@@ -215,6 +227,7 @@
 </div>
 </div>
 </div>
+<script defer="defer" src="assets/leap/js/leap-mode.js"></script>
 <script defer="defer" src="assets/leap/js/leap-check.js"></script>
 </body>
 </html>

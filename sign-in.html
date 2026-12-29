@@ -120,28 +120,58 @@
 <div id="smooth-wrapper">
 <div id="smooth-content">
 <main id="main-content">
-<section class="main leap-utility-hero">
-  <div class="container">
-    <div class="leap-utility-hero__inner">
-      <div class="leap-utility-hero__text">
-        <p class="leap-eyebrow">Participant & alumni access</p>
-        <h1 class="main__title leap-utility-hero__title main-animated-text"><span class="leap-accent-word">Sign In</span> to LEAP</h1>
-        <p class="leap-utility-hero__sub">Use the same method you used when you signed in for the first time.</p>
-      </div>
-      <a href="help.html" class="leap-btn btn text-hover _outline-dark"><span class="text-hover__inner"><span class="text-hover__elem text-hover__elem-1">Get Help</span><span class="text-hover__elem text-hover__elem-2" aria-hidden="true">Get Help</span></span></a>
-    </div>
-  </div>
-</section>
+<section class="leap-auth-shell">
+  <div class="leap-auth-card">
+    <h1 class="leap-auth-title">Sign In to LEAP</h1>
+    <p class="leap-auth-sub">Use the same way you signed in the first time.</p>
 
-<section class="leap-band leap-band--compact">
-  <div class="container">
-    <div class="leap-notice"><strong>Online sign-in is not currently available on this page.</strong> Accepted participants and alumni receive sign-in access directly from Lead Africa Network. For assistance, email <a href="mailto:leap@lead-africa.com">leap@lead-africa.com</a>.</div>
-    <div class="leap-grid-3">
-      <div class="leap-card"><span class="leap-card-meta">Method 01</span><h3 class="leap-card-title">Google (Gmail)</h3><p class="leap-card-text">Sign in using the Google account associated with your LEAP application.</p></div>
-      <div class="leap-card"><span class="leap-card-meta">Method 02</span><h3 class="leap-card-title">Facebook</h3><p class="leap-card-text">Sign in using the Facebook account linked to your LEAP profile.</p></div>
-      <div class="leap-card"><span class="leap-card-meta">Method 03</span><h3 class="leap-card-title">6-Digit Email Code</h3><p class="leap-card-text">Enter your email address to receive a 6-digit code sent from <strong>leap@lead-africa.com</strong>.</p></div>
+    <div class="leap-demo-bar" id="leap-auth-demo-note" hidden>
+      <span><strong>Demo mode:</strong> Enter any email and any 6-digit code (use <code>000000</code> to test the invalid-code state).</span>
     </div>
-    <p class="leap-glance-note" style="margin-top:28px;">Not sure which way you used? Visit <a href="help.html" style="text-decoration:underline;color:#0C0C0C;font-weight:500;">Help &amp; FAQs</a> or write to <a href="mailto:leap@lead-africa.com" style="text-decoration:underline;color:#0C0C0C;font-weight:500;">leap@lead-africa.com</a>.</p>
+
+    <div id="leap-auth-alert" role="alert" hidden></div>
+    <div id="leap-auth-success" hidden></div>
+
+    <form id="leap-signin-email-form" novalidate>
+      <button type="button" class="leap-oauth-btn" id="si-google"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.6-4.9H1.4v3.1C3.3 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.4 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4V6.5H1.4C.5 8.2 0 10 0 12s.5 3.8 1.4 5.5l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.3 2.7 1.4 6.5l4 3.1c.9-2.8 3.5-4.8 6.6-4.8z"/></svg><span>Continue with Google (Gmail)</span></button>
+      <button type="button" class="leap-oauth-btn" id="si-facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.79-4.7 4.53-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.95.93-1.95 1.88v2.27h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg><span>Continue with Facebook</span></button>
+
+      <div class="leap-auth-divider">Or use your email</div>
+      <p style="font-size:14px;color:#595959;margin:0 0 14px;line-height:1.5;">Your email address, then a 6-digit sign-in code.</p>
+
+      <div class="leap-field" style="margin-bottom:16px;">
+        <label for="si-email">Email Address</label>
+        <input id="si-email" type="email" autocomplete="email" placeholder="you@example.com">
+        <span class="leap-field-error" id="err-si-email" aria-live="polite"></span>
+      </div>
+
+      <button type="submit" class="leap-form-btn btn _primary leap-btn--block">Email Me a Sign-In Code</button>
+      <p style="font-size:13.5px;color:#595959;margin:14px 0 0;line-height:1.5;">We send the code from <strong>leap@lead-africa.com</strong>. You type it here, so it works even if your email opens in another app.</p>
+      <p style="font-size:13.5px;color:#595959;margin:12px 0 0;">Not sure which way you used? <a href="help.html#sign-in-help" style="color:#0C0C0C;text-decoration:underline;font-weight:500;">Get help signing in.</a></p>
+    </form>
+
+    <form id="leap-signin-otp-form" novalidate hidden>
+      <p style="font-size:15px;color:#1A1A1A;margin:0 0 16px;line-height:1.5;">Enter the 6-digit code sent to <strong id="si-email-display"></strong>.</p>
+      <div class="leap-field" style="margin-bottom:16px;">
+        <label for="si-code">6-Digit Sign-In Code</label>
+        <input id="si-code" class="leap-otp-input" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="------">
+        <span class="leap-field-error" id="err-si-code" aria-live="polite"></span>
+      </div>
+      <button type="submit" class="leap-form-btn btn _primary leap-btn--block">Sign In</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:12px;flex-wrap:wrap;">
+        <button type="button" class="leap-text-btn" id="si-resend">Resend code</button>
+        <button type="button" class="leap-text-btn" id="si-change-email">Change email address</button>
+      </div>
+      <p style="font-size:13.5px;color:#595959;margin:14px 0 0;">Code did not arrive? <a href="help.html#sign-in-help" style="color:#0C0C0C;text-decoration:underline;font-weight:500;">Get help signing in.</a></p>
+    </form>
+
+    <div class="leap-auth-foot">
+      <a href="help.html">Help</a>
+      <span aria-hidden="true">&middot;</span>
+      <a href="privacy-policy.html">Privacy</a>
+      <span aria-hidden="true">&middot;</span>
+      <a href="mailto:leap@lead-africa.com">leap@lead-africa.com</a>
+    </div>
   </div>
 </section>
 </main>
@@ -205,5 +235,7 @@
 </div>
 </div>
 </div>
+<script defer="defer" src="assets/leap/js/leap-mode.js"></script>
+<script defer="defer" src="assets/leap/js/leap-signin.js"></script>
 </body>
 </html>

@@ -135,268 +135,244 @@
 
 <section class="leap-band leap-band--compact">
   <div class="container">
-    <div class="leap-notice" id="leap-env-notice" role="status">
-      <strong>Application review notice:</strong> Submitting an application does not automatically guarantee a place. Lead Africa Network reviews every application separately from payment confirmation and sends an email with the decision.
-    </div>
+    <div class="leap-application">
+      <div class="leap-notice" id="leap-env-notice" role="status" hidden></div>
 
-    <div class="leap-demo-bar" id="leap-demo-bar" hidden>
-      <span><strong>Isolated preview mode:</strong> Use synthetic sample answers to test the six-step workflow safely without sending real applicant data.</span>
-      <button type="button" class="leap-demo-btn" id="leap-demo-fill-btn">Fill with sample answers</button>
-    </div>
-
-    <div class="leap-reg-layout">
-      <aside class="leap-reg-rail" aria-label="Application progress">
-        <div class="leap-reg-rail-card">
-          <p class="leap-reg-rail-title">Application Steps</p>
-          <div class="leap-progress-track" aria-hidden="true" style="margin:0 0 14px;"><div class="leap-progress-fill" id="leap-progress-fill"></div></div>
-          <p id="leap-step-status" style="font-size:13.5px;font-weight:600;color:#595959;margin:0 0 14px;">Step 1 of 6 &middot; Personal Details</p>
-          <ol class="leap-vsteps" role="tablist" aria-label="Application steps">
-            <li><button type="button" class="leap-vstep is-active" data-step="0" role="tab" aria-selected="true"><span class="leap-vstep__num">1</span>Personal Details</button></li>
-            <li><button type="button" class="leap-vstep" data-step="1" role="tab" aria-selected="false"><span class="leap-vstep__num">2</span>Background</button></li>
-            <li><button type="button" class="leap-vstep" data-step="2" role="tab" aria-selected="false"><span class="leap-vstep__num">3</span>Ministry Context</button></li>
-            <li><button type="button" class="leap-vstep" data-step="3" role="tab" aria-selected="false"><span class="leap-vstep__num">4</span>Leadership Goals</button></li>
-            <li><button type="button" class="leap-vstep" data-step="4" role="tab" aria-selected="false"><span class="leap-vstep__num">5</span>Referee Details</button></li>
-            <li><button type="button" class="leap-vstep" data-step="5" role="tab" aria-selected="false"><span class="leap-vstep__num">6</span>Payment</button></li>
-          </ol>
-        </div>
-        <div class="leap-reg-rail-card">
-          <p class="leap-reg-rail-title">Programme Summary</p>
-          <p class="leap-reg-meta"><strong>12 weeks</strong> &middot; 3 modules &middot; 6 biweekly live sessions &middot; 3 chapters per week.<br><br>Need help? Email <a href="mailto:leap@lead-africa.com">leap@lead-africa.com</a> or visit <a href="help.html">Help &amp; FAQs</a>.</p>
-        </div>
-      </aside>
-
-      <div>
-        <div id="leap-outcome-view" hidden></div>
-
-        <form id="leap-apply-form" novalidate>
-          <div class="leap-form-alert" id="leap-form-alert" role="alert" hidden></div>
-
-          <!-- STEP 1 -->
-          <div class="leap-step-panel is-active" data-panel="0">
-            <h2>Personal Details</h2>
-            <p>Applying does not guarantee a place yet. Lead Africa Network reviews every application and emails you when a decision is made.</p>
-            <div class="leap-grid-2">
-              <div class="leap-field">
-                <label for="fn">First Name <span class="leap-field-req" aria-hidden="true">*</span></label>
-                <input id="fn" name="firstName" type="text" autocomplete="given-name" required placeholder="Your first name">
-                <span class="leap-field-error" id="err-fn" aria-live="polite"></span>
-              </div>
-              <div class="leap-field">
-                <label for="ln">Last Name <span class="leap-field-req" aria-hidden="true">*</span></label>
-                <input id="ln" name="lastName" type="text" autocomplete="family-name" required placeholder="Your last name">
-                <span class="leap-field-error" id="err-ln" aria-live="polite"></span>
-              </div>
-            </div>
-            <div class="leap-phone-row">
-              <div class="leap-field">
-                <label for="cc">Country Code <span class="leap-field-req" aria-hidden="true">*</span></label>
-                <select id="cc" name="countryCode" required><option value="">Choose</option><option value="+254">Kenya (+254)</option><option value="+256">Uganda (+256)</option><option value="+255">Tanzania (+255)</option><option value="+250">Rwanda (+250)</option><option value="+257">Burundi (+257)</option><option value="+211">South Sudan (+211)</option><option value="+251">Ethiopia (+251)</option><option value="+234">Nigeria (+234)</option><option value="+233">Ghana (+233)</option><option value="+260">Zambia (+260)</option><option value="+265">Malawi (+265)</option><option value="+263">Zimbabwe (+263)</option><option value="+27">South Africa (+27)</option><option value="+44">United Kingdom (+44)</option><option value="+1">United States / Canada (+1)</option><option value="+91">India (+91)</option><option value="custom">Other country code…</option></select>
-                <span class="leap-field-error" id="err-cc" aria-live="polite"></span>
-              </div>
-              <div class="leap-field">
-                <label for="ph">Phone Number <span class="leap-field-req" aria-hidden="true">*</span></label>
-                <input id="ph" name="phoneNumber" type="tel" autocomplete="tel-national" required placeholder="Number without country code">
-                <span class="leap-field-error" id="err-ph" aria-live="polite"></span>
-              </div>
-            </div>
-            <div class="leap-field" id="cc-custom-wrap" hidden>
-              <label for="cc-custom">Enter Country Calling Code <span class="leap-field-req" aria-hidden="true">*</span></label>
-              <input id="cc-custom" type="text" inputmode="tel" placeholder="e.g. +237">
-              <span class="leap-field-error" id="err-cc-custom" aria-live="polite"></span>
-            </div>
-            <div class="leap-field">
-              <label for="em">Email Address <span class="leap-field-req" aria-hidden="true">*</span></label>
-              <input id="em" name="email" type="email" autocomplete="email" required placeholder="Updates are sent to this address">
-              <span class="leap-field-error" id="err-em" aria-live="polite"></span>
-            </div>
-            <div class="leap-check-group">
-              <div class="leap-check-wrap">
-                <label class="leap-check-row" style="margin-bottom:0;"><input id="c-privacy" type="checkbox" required> <span>I have read the <a href="privacy-policy.html" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;color:#0C0C0C;">Privacy Notice (Draft)</a> and agree that Lead Africa Network may use my details as described.</span></label>
-                <span class="leap-field-error" id="err-c-privacy" aria-live="polite"></span>
-              </div>
-              <div class="leap-check-wrap">
-                <label class="leap-check-row" style="margin-bottom:0;"><input id="c-storage" type="checkbox" required> <span>I consent to Lead Africa Network securely storing and processing my application information, including my ministry context, for admission review and programme administration.</span></label>
-                <span class="leap-field-error" id="err-c-storage" aria-live="polite"></span>
-              </div>
-              <div class="leap-check-wrap">
-                <label class="leap-check-row" style="margin-bottom:0;"><input id="c-age" type="checkbox" required> <span>I confirm that I am 18 years old or over.</span></label>
-                <span class="leap-field-error" id="err-c-age" aria-live="polite"></span>
-              </div>
-            </div>
-          </div>
-
-          <!-- STEP 2 -->
-          <div class="leap-step-panel" data-panel="1">
-            <h2>Background</h2>
-            <p>Six questions about your leadership are spread over steps 2 to 4. Answer in your own words — there are no right or wrong answers.</p>
-            <div class="leap-field">
-              <label for="q1">1. What are the most important values you demonstrate as a leader? <span class="leap-field-req" aria-hidden="true">*</span></label>
-              <textarea id="q1" name="q1" required placeholder="Share your answer in your own words"></textarea>
-              <span class="leap-field-error" id="err-q1" aria-live="polite"></span>
-            </div>
-            <div class="leap-field">
-              <label for="q2">2. What are some accomplishments as a leader that you are proud of? <span class="leap-field-req" aria-hidden="true">*</span></label>
-              <textarea id="q2" name="q2" required placeholder="Share your answer in your own words"></textarea>
-              <span class="leap-field-error" id="err-q2" aria-live="polite"></span>
-            </div>
-          </div>
-
-          <!-- STEP 3 -->
-          <div class="leap-step-panel" data-panel="2">
-            <h2>Ministry Context</h2>
-            <p>The setting where you lead, and what makes it challenging. Answer in your own words.</p>
-            <div class="leap-field">
-              <label for="q3">3. What is the most difficult part of being a leader? <span class="leap-field-req" aria-hidden="true">*</span></label>
-              <textarea id="q3" name="q3" required placeholder="Share your answer in your own words"></textarea>
-              <span class="leap-field-error" id="err-q3" aria-live="polite"></span>
-            </div>
-          </div>
-
-          <!-- STEP 4 -->
-          <div class="leap-step-panel" data-panel="3">
-            <h2>Leadership Goals</h2>
-            <p>What you want to grow into, and what you hope to gain from LEAP.</p>
-            <div class="leap-field">
-              <label for="q4">4. In which areas would you like to grow and develop? <span class="leap-field-req" aria-hidden="true">*</span></label>
-              <textarea id="q4" name="q4" required placeholder="Share your answer in your own words"></textarea>
-              <span class="leap-field-error" id="err-q4" aria-live="polite"></span>
-            </div>
-            <div class="leap-field">
-              <label for="q5">5. Why are you interested in this program? <span class="leap-field-req" aria-hidden="true">*</span></label>
-              <textarea id="q5" name="q5" required placeholder="Share your answer in your own words"></textarea>
-              <span class="leap-field-error" id="err-q5" aria-live="polite"></span>
-            </div>
-            <div class="leap-field">
-              <label for="q6">6. What outcomes would you like to achieve as a result of participating in it? <span class="leap-field-req" aria-hidden="true">*</span></label>
-              <textarea id="q6" name="q6" required placeholder="Share your answer in your own words"></textarea>
-              <span class="leap-field-error" id="err-q6" aria-live="polite"></span>
-            </div>
-          </div>
-
-          <!-- STEP 5 -->
-          <div class="leap-step-panel" data-panel="4">
-            <h2>Referee Details</h2>
-            <p>One person who knows your leadership well. Lead Africa Network uses these details only to contact them and never displays them publicly.</p>
-            <div class="leap-grid-2">
-              <div class="leap-field">
-                <label for="rn">Referee’s Full Name <span class="leap-field-req" aria-hidden="true">*</span></label>
-                <input id="rn" name="refereeName" type="text" required placeholder="Full name">
-                <span class="leap-field-error" id="err-rn" aria-live="polite"></span>
-              </div>
-              <div class="leap-field">
-                <label for="rr">Role or Relationship to You <span class="leap-field-req" aria-hidden="true">*</span></label>
-                <input id="rr" name="refereeRole" type="text" required placeholder="e.g. pastor, mentor, employer or teacher">
-                <span class="leap-field-error" id="err-rr" aria-live="polite"></span>
-              </div>
-            </div>
-            <div class="leap-field">
-              <label for="re">Referee’s Email Address <span class="leap-field-req" aria-hidden="true">*</span></label>
-              <input id="re" name="refereeEmail" type="email" required placeholder="Email address">
-              <span class="leap-field-error" id="err-re" aria-live="polite"></span>
-            </div>
-            <div class="leap-phone-row">
-              <div class="leap-field">
-                <label for="rcc">Country Code <span class="leap-field-req" aria-hidden="true">*</span></label>
-                <select id="rcc" name="refereeCountryCode" required><option value="">Choose</option><option value="+254">Kenya (+254)</option><option value="+256">Uganda (+256)</option><option value="+255">Tanzania (+255)</option><option value="+250">Rwanda (+250)</option><option value="+257">Burundi (+257)</option><option value="+211">South Sudan (+211)</option><option value="+251">Ethiopia (+251)</option><option value="+234">Nigeria (+234)</option><option value="+233">Ghana (+233)</option><option value="+260">Zambia (+260)</option><option value="+265">Malawi (+265)</option><option value="+263">Zimbabwe (+263)</option><option value="+27">South Africa (+27)</option><option value="+44">United Kingdom (+44)</option><option value="+1">United States / Canada (+1)</option><option value="+91">India (+91)</option><option value="custom">Other country code…</option></select>
-                <span class="leap-field-error" id="err-rcc" aria-live="polite"></span>
-              </div>
-              <div class="leap-field">
-                <label for="rph">Referee’s Phone Number <span class="leap-field-req" aria-hidden="true">*</span></label>
-                <input id="rph" name="refereePhone" type="tel" required placeholder="Number without country code">
-                <span class="leap-field-error" id="err-rph" aria-live="polite"></span>
-              </div>
-            </div>
-            <div class="leap-field" id="rcc-custom-wrap" hidden>
-              <label for="rcc-custom">Enter Referee Country Calling Code <span class="leap-field-req" aria-hidden="true">*</span></label>
-              <input id="rcc-custom" type="text" inputmode="tel" placeholder="e.g. +237">
-              <span class="leap-field-error" id="err-rcc-custom" aria-live="polite"></span>
-            </div>
-          </div>
-
-          <!-- STEP 6 -->
-          <div class="leap-step-panel" data-panel="5">
-            <h2>Payment Plan &amp; Method</h2>
-            <p>Select your preferred payment plan and method. Final fee amounts remain subject to confirmation by Lead Africa Network before live enrolment opens.</p>
-
-            <h3 class="leap-section-subheading">1. Choose Payment Plan</h3>
-            <div class="leap-choice-grid" id="plan-group" role="radiogroup" aria-label="Payment plan">
-              <label class="leap-choice-card is-selected">
-                <input type="radio" name="paymentPlan" value="full" checked>
-                <span class="leap-choice-tag">Option 01</span>
-                <span class="leap-choice-price">US$120</span>
-                <span class="leap-choice-title">Pay in Full</span>
-                <span class="leap-choice-desc">One payment. Lifetime access to programme readings after completing LEAP.</span>
-              </label>
-              <label class="leap-choice-card">
-                <input type="radio" name="paymentPlan" value="instalments">
-                <span class="leap-choice-tag">Option 02</span>
-                <span class="leap-choice-price">3 &times; US$50</span>
-                <span class="leap-choice-title">Pay in Instalments</span>
-                <span class="leap-choice-desc">US$150 total. First instalment at application; second before Module 2; third before Module 3.</span>
-              </label>
-            </div>
-            <span class="leap-field-error" id="err-plan-group" aria-live="polite"></span>
-
-            <h3 class="leap-section-subheading">2. Choose Payment Method</h3>
-            <div class="leap-choice-grid leap-choice-grid--3" id="method-group" role="radiogroup" aria-label="Payment method">
-              <label class="leap-choice-card is-selected">
-                <input type="radio" name="paymentMethod" value="pesapal_card" checked>
-                <span class="leap-choice-title">Pesapal Card</span>
-                <span class="leap-choice-desc">Visa / Mastercard via Pesapal hosted checkout.</span>
-              </label>
-              <label class="leap-choice-card">
-                <input type="radio" name="paymentMethod" value="pesapal_mobile_money">
-                <span class="leap-choice-title">Pesapal Mobile Money</span>
-                <span class="leap-choice-desc">Mobile money via Pesapal hosted checkout.</span>
-              </label>
-              <label class="leap-choice-card">
-                <input type="radio" name="paymentMethod" value="manual_mpesa">
-                <span class="leap-choice-title">Manual M-Pesa Till</span>
-                <span class="leap-choice-desc">Report a completed till payment for LAN verification.</span>
-              </label>
-            </div>
-            <span class="leap-field-error" id="err-method-group" aria-live="polite"></span>
-
-            <div id="leap-mpesa-box" hidden style="margin-top:16px;padding:20px;border-radius:14px;background:#F8F7F3;border:1px solid #E1E1DD;">
-              <p id="leap-mpesa-instructions" style="font-size:14.5px;line-height:1.55;margin:0 0 16px;color:#1A1A1A;"></p>
-              <div class="leap-grid-2">
-                <div class="leap-field">
-                  <label for="mpesa-date">Payment Date <span class="leap-field-req" aria-hidden="true">*</span></label>
-                  <input id="mpesa-date" type="date">
-                  <span class="leap-field-error" id="err-mpesa-date" aria-live="polite"></span>
-                </div>
-                <div class="leap-field">
-                  <label for="mpesa-code">M-Pesa Confirmation Code <span class="leap-field-req" aria-hidden="true">*</span></label>
-                  <input id="mpesa-code" type="text" placeholder="Actual confirmation code">
-                  <span class="leap-field-error" id="err-mpesa-code" aria-live="polite"></span>
-                </div>
-                <div class="leap-field">
-                  <label for="mpesa-amount">Amount Paid <span class="leap-field-req" aria-hidden="true">*</span></label>
-                  <input id="mpesa-amount" type="number" step="0.01" min="1" placeholder="Amount paid">
-                  <span class="leap-field-error" id="err-mpesa-amount" aria-live="polite"></span>
-                </div>
-                <div class="leap-field">
-                  <label for="mpesa-currency">Currency <span class="leap-field-req" aria-hidden="true">*</span></label>
-                  <select id="mpesa-currency">
-                    <option value="KES">KES (Kenyan Shilling)</option>
-                    <option value="USD">USD (US Dollar)</option>
-                    <option value="UGX">UGX</option>
-                    <option value="TZS">TZS</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <div class="leap-summary-box" id="leap-payment-summary" aria-live="polite"></div>
-          </div>
-
-          <div class="leap-form-nav">
-            <button type="button" id="leap-prev-step" class="leap-form-btn btn _secondary" disabled>Back</button>
-            <button type="button" id="leap-next-step" class="leap-form-btn btn _primary">Continue</button>
-            <button type="button" id="leap-submit-pay" class="leap-form-btn btn _primary" style="display:none;">Submit Application &amp; Continue to Payment</button>
-          </div>
-        </form>
+      <div class="leap-demo-bar" id="leap-demo-bar" hidden>
+        <span><strong>Demonstration mode:</strong> Populate isolated example answers to explore all six steps without submitting real information.</span>
+        <button type="button" class="leap-demo-btn" id="leap-demo-fill-btn">Fill with sample answers</button>
       </div>
+
+      <ol class="leap-hsteps" role="tablist" aria-label="Application steps">
+        <li><button type="button" class="leap-hstep is-active" data-step="0" role="tab" aria-selected="true">1. Personal Details</button></li>
+        <li><button type="button" class="leap-hstep" data-step="1" role="tab" aria-selected="false">2. Background</button></li>
+        <li><button type="button" class="leap-hstep" data-step="2" role="tab" aria-selected="false">3. Ministry Context</button></li>
+        <li><button type="button" class="leap-hstep" data-step="3" role="tab" aria-selected="false">4. Leadership Goals</button></li>
+        <li><button type="button" class="leap-hstep" data-step="4" role="tab" aria-selected="false">5. Referee Details</button></li>
+        <li><button type="button" class="leap-hstep" data-step="5" role="tab" aria-selected="false">6. Payment</button></li>
+      </ol>
+      <div class="leap-progress-track" aria-hidden="true"><div class="leap-progress-fill" id="leap-progress-fill"></div></div>
+      <p id="leap-step-status" style="font-size:14px;font-weight:500;color:#595959;margin:0 0 18px;">Step 1 of 6 &middot; Personal Details</p>
+
+      <div id="leap-outcome-view" hidden></div>
+
+      <form id="leap-apply-form" novalidate>
+        <div class="leap-form-alert" id="leap-form-alert" role="alert" hidden></div>
+
+        <!-- Step 1 -->
+        <div class="leap-step-panel is-active" data-panel="0">
+          <h2>Personal Details</h2>
+          <p>Applying does not give you a place yet. Lead Africa Network reviews every application and sends an email when a decision is made.</p>
+          <div class="leap-grid-2">
+            <div class="leap-field">
+              <label for="fn">First Name <span class="leap-field-req" aria-hidden="true">*</span></label>
+              <input id="fn" name="firstName" type="text" autocomplete="given-name" required placeholder="Your first name">
+              <span class="leap-field-error" id="err-fn" aria-live="polite"></span>
+            </div>
+            <div class="leap-field">
+              <label for="ln">Last Name <span class="leap-field-req" aria-hidden="true">*</span></label>
+              <input id="ln" name="lastName" type="text" autocomplete="family-name" required placeholder="Your last name">
+              <span class="leap-field-error" id="err-ln" aria-live="polite"></span>
+            </div>
+          </div>
+          <div class="leap-phone-row">
+            <div class="leap-field">
+              <label for="cc">Country Code <span class="leap-field-req" aria-hidden="true">*</span></label>
+              <select id="cc" name="countryCode" required><option value="">Choose</option><option value="+254">Kenya (+254)</option><option value="+256">Uganda (+256)</option><option value="+255">Tanzania (+255)</option><option value="+250">Rwanda (+250)</option><option value="+257">Burundi (+257)</option><option value="+211">South Sudan (+211)</option><option value="+251">Ethiopia (+251)</option><option value="+252">Somalia (+252)</option><option value="+249">Sudan (+249)</option><option value="+234">Nigeria (+234)</option><option value="+233">Ghana (+233)</option><option value="+237">Cameroon (+237)</option><option value="+225">Côte d’Ivoire (+225)</option><option value="+221">Senegal (+221)</option><option value="+231">Liberia (+231)</option><option value="+232">Sierra Leone (+232)</option><option value="+260">Zambia (+260)</option><option value="+265">Malawi (+265)</option><option value="+263">Zimbabwe (+263)</option><option value="+267">Botswana (+267)</option><option value="+264">Namibia (+264)</option><option value="+258">Mozambique (+258)</option><option value="+244">Angola (+244)</option><option value="+243">DR Congo (+243)</option><option value="+242">Republic of the Congo (+242)</option><option value="+27">South Africa (+27)</option><option value="+20">Egypt (+20)</option><option value="+212">Morocco (+212)</option><option value="+44">United Kingdom (+44)</option><option value="+353">Ireland (+353)</option><option value="+33">France (+33)</option><option value="+49">Germany (+49)</option><option value="+31">Netherlands (+31)</option><option value="+41">Switzerland (+41)</option><option value="+46">Sweden (+46)</option><option value="+1">United States / Canada (+1)</option><option value="+91">India (+91)</option><option value="+61">Australia (+61)</option><option value="+64">New Zealand (+64)</option><option value="+971">United Arab Emirates (+971)</option><option value="+65">Singapore (+65)</option><option value="+63">Philippines (+63)</option><option value="+55">Brazil (+55)</option></select>
+              <span class="leap-field-error" id="err-cc" aria-live="polite"></span>
+            </div>
+            <div class="leap-field">
+              <label for="ph">Phone Number <span class="leap-field-req" aria-hidden="true">*</span></label>
+              <input id="ph" name="phoneNumber" type="tel" autocomplete="tel-national" required placeholder="Number without country code">
+              <span class="leap-field-error" id="err-ph" aria-live="polite"></span>
+            </div>
+          </div>
+          <div class="leap-field">
+            <label for="em">Email Address <span class="leap-field-req" aria-hidden="true">*</span></label>
+            <input id="em" name="email" type="email" autocomplete="email" required placeholder="Updates are sent to this address">
+            <span class="leap-field-error" id="err-em" aria-live="polite"></span>
+          </div>
+          <div class="leap-check-group">
+            <div class="leap-consent-item">
+              <label class="leap-check-row" style="margin-bottom:0;"><input id="c-privacy" type="checkbox" required> <span>I have read the <a href="privacy-policy.html" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;color:#0C0C0C;">Privacy Notice (Draft)</a> and agree that Lead Africa Network may use my details as it describes.</span></label>
+              <span class="leap-field-error" id="err-c-privacy" aria-live="polite"></span>
+            </div>
+            <div class="leap-consent-item">
+              <label class="leap-check-row" style="margin-bottom:0;"><input id="c-storage" type="checkbox" required> <span>I agree that Lead Africa Network may securely store and process my application information, including my ministry context, for admission review.</span></label>
+              <span class="leap-field-error" id="err-c-storage" aria-live="polite"></span>
+            </div>
+            <div class="leap-consent-item">
+              <label class="leap-check-row" style="margin-bottom:0;"><input id="c-age" type="checkbox" required> <span>I am 18 or over.</span></label>
+              <span class="leap-field-error" id="err-c-age" aria-live="polite"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="leap-step-panel" data-panel="1">
+          <h2>Background</h2>
+          <p>Six questions about your leadership are spread over steps 2 to 4. Answer in your own words — there are no right or wrong answers.</p>
+          <div class="leap-field">
+            <label for="q1">1. What are the most important values you demonstrate as a leader? <span class="leap-field-req" aria-hidden="true">*</span></label>
+            <textarea id="q1" name="q1" required placeholder="Your answer in your own words"></textarea>
+            <span class="leap-field-error" id="err-q1" aria-live="polite"></span>
+          </div>
+          <div class="leap-field">
+            <label for="q2">2. What are some accomplishments as a leader that you are proud of? <span class="leap-field-req" aria-hidden="true">*</span></label>
+            <textarea id="q2" name="q2" required placeholder="Your answer in your own words"></textarea>
+            <span class="leap-field-error" id="err-q2" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="leap-step-panel" data-panel="2">
+          <h2>Ministry Context</h2>
+          <p>The setting where you lead, and what makes it hard. Answer in your own words.</p>
+          <div class="leap-field">
+            <label for="q3">3. What is the most difficult part of being a leader? <span class="leap-field-req" aria-hidden="true">*</span></label>
+            <textarea id="q3" name="q3" required placeholder="Your answer in your own words"></textarea>
+            <span class="leap-field-error" id="err-q3" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="leap-step-panel" data-panel="3">
+          <h2>Leadership Goals</h2>
+          <p>What you want to grow into, and what you want from LEAP.</p>
+          <div class="leap-field">
+            <label for="q4">4. In which areas would you like to grow and develop? <span class="leap-field-req" aria-hidden="true">*</span></label>
+            <textarea id="q4" name="q4" required placeholder="Your answer in your own words"></textarea>
+            <span class="leap-field-error" id="err-q4" aria-live="polite"></span>
+          </div>
+          <div class="leap-field">
+            <label for="q5">5. Why are you interested in this program? <span class="leap-field-req" aria-hidden="true">*</span></label>
+            <textarea id="q5" name="q5" required placeholder="Your answer in your own words"></textarea>
+            <span class="leap-field-error" id="err-q5" aria-live="polite"></span>
+          </div>
+          <div class="leap-field">
+            <label for="q6">6. What outcomes would you like to achieve as a result of participating in it? <span class="leap-field-req" aria-hidden="true">*</span></label>
+            <textarea id="q6" name="q6" required placeholder="Your answer in your own words"></textarea>
+            <span class="leap-field-error" id="err-q6" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <!-- Step 5 -->
+        <div class="leap-step-panel" data-panel="4">
+          <h2>Referee Details</h2>
+          <p>One person who knows your leadership well. Lead Africa Network uses these details to contact them.</p>
+          <div class="leap-grid-2">
+            <div class="leap-field">
+              <label for="rn">Referee’s Full Name <span class="leap-field-req" aria-hidden="true">*</span></label>
+              <input id="rn" name="refereeName" type="text" required placeholder="Full name">
+              <span class="leap-field-error" id="err-rn" aria-live="polite"></span>
+            </div>
+            <div class="leap-field">
+              <label for="rr">Role or Relationship to You <span class="leap-field-req" aria-hidden="true">*</span></label>
+              <input id="rr" name="refereeRole" type="text" required placeholder="e.g. pastor, mentor, employer or teacher">
+              <span class="leap-field-error" id="err-rr" aria-live="polite"></span>
+            </div>
+          </div>
+          <div class="leap-field">
+            <label for="re">Referee’s Email Address <span class="leap-field-req" aria-hidden="true">*</span></label>
+            <input id="re" name="refereeEmail" type="email" required placeholder="Email address">
+            <span class="leap-field-error" id="err-re" aria-live="polite"></span>
+          </div>
+          <div class="leap-phone-row">
+            <div class="leap-field">
+              <label for="rcc">Country Code <span class="leap-field-req" aria-hidden="true">*</span></label>
+              <select id="rcc" name="refereeCountryCode" required><option value="">Choose</option><option value="+254">Kenya (+254)</option><option value="+256">Uganda (+256)</option><option value="+255">Tanzania (+255)</option><option value="+250">Rwanda (+250)</option><option value="+257">Burundi (+257)</option><option value="+211">South Sudan (+211)</option><option value="+251">Ethiopia (+251)</option><option value="+252">Somalia (+252)</option><option value="+249">Sudan (+249)</option><option value="+234">Nigeria (+234)</option><option value="+233">Ghana (+233)</option><option value="+237">Cameroon (+237)</option><option value="+225">Côte d’Ivoire (+225)</option><option value="+221">Senegal (+221)</option><option value="+231">Liberia (+231)</option><option value="+232">Sierra Leone (+232)</option><option value="+260">Zambia (+260)</option><option value="+265">Malawi (+265)</option><option value="+263">Zimbabwe (+263)</option><option value="+267">Botswana (+267)</option><option value="+264">Namibia (+264)</option><option value="+258">Mozambique (+258)</option><option value="+244">Angola (+244)</option><option value="+243">DR Congo (+243)</option><option value="+242">Republic of the Congo (+242)</option><option value="+27">South Africa (+27)</option><option value="+20">Egypt (+20)</option><option value="+212">Morocco (+212)</option><option value="+44">United Kingdom (+44)</option><option value="+353">Ireland (+353)</option><option value="+33">France (+33)</option><option value="+49">Germany (+49)</option><option value="+31">Netherlands (+31)</option><option value="+41">Switzerland (+41)</option><option value="+46">Sweden (+46)</option><option value="+1">United States / Canada (+1)</option><option value="+91">India (+91)</option><option value="+61">Australia (+61)</option><option value="+64">New Zealand (+64)</option><option value="+971">United Arab Emirates (+971)</option><option value="+65">Singapore (+65)</option><option value="+63">Philippines (+63)</option><option value="+55">Brazil (+55)</option></select>
+              <span class="leap-field-error" id="err-rcc" aria-live="polite"></span>
+            </div>
+            <div class="leap-field">
+              <label for="rph">Referee’s Phone Number <span class="leap-field-req" aria-hidden="true">*</span></label>
+              <input id="rph" name="refereePhone" type="tel" required placeholder="Number without country code">
+              <span class="leap-field-error" id="err-rph" aria-live="polite"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 6 -->
+        <div class="leap-step-panel" data-panel="5">
+          <h2>Payment</h2>
+          <p>Select your payment plan and payment method. Programme fees remain subject to confirmation before enrolment opens.</p>
+          <div class="leap-choice-grid" id="plan-group" role="radiogroup" aria-label="Payment plan">
+            <label class="leap-choice-card is-selected">
+              <input type="radio" name="paymentPlan" value="full" checked>
+              <span class="leap-choice-tag">Option 01</span>
+              <span class="leap-choice-price">US$120</span>
+              <span class="leap-choice-title">Pay in Full</span>
+              <span class="leap-choice-desc">One payment. Lifetime access to readings after completing LEAP.</span>
+            </label>
+            <label class="leap-choice-card">
+              <input type="radio" name="paymentPlan" value="instalments">
+              <span class="leap-choice-tag">Option 02</span>
+              <span class="leap-choice-price">3 &times; US$50</span>
+              <span class="leap-choice-title">Pay in Instalments</span>
+              <span class="leap-choice-desc">US$150 total. First payment at application; remaining payments before Modules 2 and 3.</span>
+            </label>
+          </div>
+          <span class="leap-field-error" id="err-plan-group" aria-live="polite"></span>
+
+          <h3 class="leap-section-subheading">Payment Method</h3>
+          <div class="leap-choice-grid leap-choice-grid--3" id="method-group" role="radiogroup" aria-label="Payment method">
+            <label class="leap-choice-card is-selected">
+              <input type="radio" name="paymentMethod" value="pesapal_card" checked>
+              <span class="leap-choice-title">Pesapal Card Payment</span>
+              <span class="leap-choice-desc">Card via Pesapal hosted checkout.</span>
+            </label>
+            <label class="leap-choice-card">
+              <input type="radio" name="paymentMethod" value="pesapal_mobile_money">
+              <span class="leap-choice-title">Pesapal Mobile Money</span>
+              <span class="leap-choice-desc">Mobile money via Pesapal hosted checkout.</span>
+            </label>
+            <label class="leap-choice-card">
+              <input type="radio" name="paymentMethod" value="manual_mpesa">
+              <span class="leap-choice-title">Manual M-Pesa Payment</span>
+              <span class="leap-choice-desc">Report a completed till payment for verification.</span>
+            </label>
+          </div>
+          <span class="leap-field-error" id="err-method-group" aria-live="polite"></span>
+
+          <div id="leap-mpesa-box" hidden style="margin-top:16px;padding:20px;border-radius:14px;background:#F8F7F3;border:1px solid #E1E1DD;">
+            <p id="leap-mpesa-instructions" style="font-size:14.5px;line-height:1.55;margin:0 0 16px;color:#1A1A1A;"></p>
+            <div class="leap-grid-2">
+              <div class="leap-field">
+                <label for="mpesa-date">Payment Date <span class="leap-field-req" aria-hidden="true">*</span></label>
+                <input id="mpesa-date" type="date">
+                <span class="leap-field-error" id="err-mpesa-date" aria-live="polite"></span>
+              </div>
+              <div class="leap-field">
+                <label for="mpesa-code">Confirmation Code <span class="leap-field-req" aria-hidden="true">*</span></label>
+                <input id="mpesa-code" type="text" placeholder="Confirmation code">
+                <span class="leap-field-error" id="err-mpesa-code" aria-live="polite"></span>
+              </div>
+              <div class="leap-field">
+                <label for="mpesa-amount">Amount Paid <span class="leap-field-req" aria-hidden="true">*</span></label>
+                <input id="mpesa-amount" type="number" step="0.01" min="1" placeholder="Amount paid">
+                <span class="leap-field-error" id="err-mpesa-amount" aria-live="polite"></span>
+              </div>
+              <div class="leap-field">
+                <label for="mpesa-currency">Currency <span class="leap-field-req" aria-hidden="true">*</span></label>
+                <select id="mpesa-currency">
+                  <option value="KES">KES</option>
+                  <option value="USD">USD</option>
+                  <option value="UGX">UGX</option>
+                  <option value="TZS">TZS</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="leap-summary-box" id="leap-payment-summary" aria-live="polite"></div>
+        </div>
+
+        <div class="leap-form-nav">
+          <button type="button" id="leap-prev-step" class="leap-form-btn btn _secondary" disabled>Back</button>
+          <button type="button" id="leap-next-step" class="leap-form-btn btn _primary">Continue</button>
+          <button type="button" id="leap-submit-pay" class="leap-form-btn btn _primary" style="display:none;">Submit Application &amp; Continue to Payment</button>
+          <a href="mailto:leap@lead-africa.com?subject=LEAP%20Application%20Enquiry" class="leap-form-btn btn _secondary leap-form-nav__right">Email LEAP Team</a>
+        </div>
+      </form>
     </div>
   </div>
 </section>
@@ -461,6 +437,7 @@
 </div>
 </div>
 </div>
+<script defer="defer" src="assets/leap/js/leap-mode.js"></script>
 <script defer="defer" src="assets/leap/js/leap-register.js"></script>
 </body>
 </html>

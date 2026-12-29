@@ -1,25 +1,36 @@
 /* ==========================================================================
    LEAP Experience V2 — Free Resources Library Controller
-   - Loads real approved public records from GET /api/resources when connected.
-   - When no backend database is configured, displays clearly labelled Preview
-     Resource Examples so search, category filters, and card UI can be tested.
+   - Exact 9 client prototype catalogue entries shown strictly in Demo mode
+     (?demo=1 or server ENABLE_DEMO_MODE=true), sorted newest first.
+     Expected counts: All Types = 9 | Recorded Talks = 3 | Sermon Notes = 2
+                      Reading Lists = 2 | Devotional Guides = 2.
+   - Production mode: reads strictly from GET /api/resources. Never silently
+     falls back to example catalogue entries on errors or unconfigured DB.
    ========================================================================== */
 (function () {
   "use strict";
 
   const CATEGORY_LABELS = {
-    "recorded-talks": "Recorded Talks",
-    "sermon-notes": "Sermon Notes",
-    "reading-lists": "Reading Lists",
-    "devotional-guides": "Devotional Guides",
+    "recorded-talks": "Recorded talk",
+    "sermon-notes": "Sermon notes",
+    "reading-lists": "Reading list",
+    "devotional-guides": "Devotional guide",
   };
 
-  const PREVIEW_RESOURCES = [
-    { id: "preview-1", title: "Foundations of Servant Leadership (Preview)", description: "Example recorded talk entry illustrating how spoken teachings from Lead Africa Network appear.", categorySlug: "recorded-talks", fileType: "AUDIO", durationSeconds: 1680 },
-    { id: "preview-2", title: "Leading With Integrity — Study Notes (Preview)", description: "Example sermon notes entry showing written biblical reflections for leaders.", categorySlug: "sermon-notes", fileType: "PDF", fileSizeBytes: 840000 },
-    { id: "preview-3", title: "Core Leadership Reading List (Preview)", description: "Example reading list entry highlighting recommended books for personal development.", categorySlug: "reading-lists", fileType: "PDF", fileSizeBytes: 420000 },
-    { id: "preview-4", title: "Character & Courage Devotional (Preview)", description: "Example devotional guide entry showing structured weekly reflection prompts.", categorySlug: "devotional-guides", fileType: "PDF", fileSizeBytes: 615000 },
+  // Exact 9 client-supplied catalogue examples (demonstration mode ONLY)
+  const CLIENT_DEMO_CATALOGUE = [
+    { id: "ex-01", title: "Recorded talk: Integrity when nobody is watching", categorySlug: "recorded-talks", fileType: "MP3", sizeLabel: "17.1 MB", extra: "36:20", publishedDate: "2026-03-18", largeFile: true },
+    { id: "ex-02", title: "Sermon notes: Servant leadership in Mark 10", categorySlug: "sermon-notes", fileType: "PDF", sizeLabel: "310 KB", extra: "", publishedDate: "2026-03-11", largeFile: false },
+    { id: "ex-03", title: "Recorded talk: Leading when resources are few", categorySlug: "recorded-talks", fileType: "MP3", sizeLabel: "22.4 MB", extra: "47:10", publishedDate: "2026-02-26", largeFile: true },
+    { id: "ex-04", title: "A leadership reading list", categorySlug: "reading-lists", fileType: "PDF", sizeLabel: "120 KB", extra: "24 books", publishedDate: "2026-02-14", largeFile: false },
+    { id: "ex-05", title: "Devotional guide: 30 days in Nehemiah", categorySlug: "devotional-guides", fileType: "PDF", sizeLabel: "650 KB", extra: "", publishedDate: "2026-02-02", largeFile: false },
+    { id: "ex-06", title: "Recorded talk: Raising the next leaders", categorySlug: "recorded-talks", fileType: "MP3", sizeLabel: "19.8 MB", extra: "41:05", publishedDate: "2026-01-20", largeFile: true },
+    { id: "ex-07", title: "Sermon notes: Faithful in small things, Genesis 39", categorySlug: "sermon-notes", fileType: "PDF", sizeLabel: "280 KB", extra: "", publishedDate: "2026-01-08", largeFile: false },
+    { id: "ex-08", title: "Reading list: Leading in church and at work", categorySlug: "reading-lists", fileType: "PDF", sizeLabel: "95 KB", extra: "15 books", publishedDate: "2025-12-19", largeFile: false },
+    { id: "ex-09", title: "Devotional guide: 14 days in the Psalms for leaders under pressure", categorySlug: "devotional-guides", fileType: "PDF", sizeLabel: "410 KB", extra: "", publishedDate: "2025-12-04", largeFile: false },
   ];
+
+  const DL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M4 19h16"/></svg>';
 
   function esc(str) {
     return String(str == null ? "" : str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -35,117 +46,102 @@
 
   function formatDuration(sec) {
     if (!sec || !Number.isFinite(Number(sec))) return "";
-    const mins = Math.round(Number(sec) / 60);
-    return mins > 0 ? mins + " min" : "";
+    const m = Math.floor(Number(sec) / 60);
+    const s = Math.floor(Number(sec) % 60);
+    return m + ":" + String(s).padStart(2, "0");
   }
 
   function init() {
-    const grid = document.getElementById("leap-resources-grid");
+    const listEl = document.getElementById("leap-res-list");
     const countEl = document.getElementById("leap-res-count");
-    const searchInput = document.getElementById("leap-res-search");
-    const chips = Array.from(document.querySelectorAll(".leap-filter-chip"));
-    if (!grid) return;
+    const typeSelect = document.getElementById("leap-res-type");
+    const demoNotice = document.getElementById("leap-res-demo-notice");
+    const emptyEl = document.getElementById("leap-res-empty");
+    if (!listEl || !typeSelect) return;
 
-    let activeCategory = "all";
-    let searchTerm = "";
-    let debounceTimer = null;
+    let demoMode = false;
 
-    function filterLocal(list) {
-      const t = searchTerm.trim().toLowerCase();
-      return list.filter(function (item) {
-        if (activeCategory !== "all" && item.categorySlug !== activeCategory) return false;
-        if (t && !(item.title + " " + item.description + " " + (CATEGORY_LABELS[item.categorySlug] || "")).toLowerCase().includes(t)) return false;
-        return true;
-      });
-    }
-
-    function renderItems(items, isPreview) {
+    function renderRows(items, isDemo) {
       if (countEl) {
-        countEl.textContent = (items.length === 1 ? "1 resource" : items.length + " resources") + (isPreview ? " (preview examples)" : "");
+        countEl.textContent = (items.length === 1 ? "1 file" : items.length + " files") + (isDemo ? " (demo catalogue)" : "");
       }
-
       if (items.length === 0) {
-        grid.innerHTML =
-          '<div class="leap-res-empty" style="grid-column:1/-1;">' +
-            '<h2>No matching resources found</h2>' +
-            '<p>Try clearing your search or selecting All Resources.</p>' +
-            '<button type="button" class="leap-btn btn _outline-dark" id="leap-res-reset">Clear Filters</button>' +
-          '</div>';
-        const resetBtn = document.getElementById("leap-res-reset");
-        if (resetBtn) resetBtn.addEventListener("click", function () {
-          activeCategory = "all"; searchTerm = ""; if (searchInput) searchInput.value = "";
-          chips.forEach(function (c) { const on = c.dataset.filter === "all"; c.classList.toggle("is-active", on); c.setAttribute("aria-pressed", String(on)); });
-          load();
-        });
+        listEl.innerHTML = "";
+        if (emptyEl) {
+          emptyEl.hidden = false;
+          emptyEl.innerHTML = '<h2>No published resources yet</h2><p>Approved files from Lead Africa Network will appear here once released. Questions? Email <a href="mailto:leap@lead-africa.com">leap@lead-africa.com</a>.</p>';
+        }
         return;
       }
+      if (emptyEl) emptyEl.hidden = true;
 
-      const banner = isPreview
-        ? '<div class="leap-demo-bar" style="grid-column:1/-1;margin-bottom:4px;"><span><strong>Preview examples:</strong> Search and category filters are active below. Approved downloadable files from Lead Africa Network will replace these preview entries once published.</span></div>'
-        : '';
-
-      grid.innerHTML = banner + items.map(function (item) {
-        const catLabel = CATEGORY_LABELS[item.categorySlug] || item.categorySlug;
-        const metaParts = [item.fileType];
-        const sz = formatSize(item.fileSizeBytes);
-        const dur = formatDuration(item.durationSeconds);
-        if (sz) metaParts.push(sz);
-        if (dur) metaParts.push(dur);
-        if (item.publishedDate) metaParts.push(item.publishedDate);
-        const actionHtml = !isPreview && item.id && item.externalUrl
-          ? '<a href="/api/resources/' + encodeURIComponent(item.id) + '/download" class="leap-btn btn _outline-dark" target="_blank" rel="noopener noreferrer">' + ((item.fileType || "").toUpperCase() === "MP3" || item.categorySlug === "recorded-talks" ? "Open Recording" : "Download Resource") + '</a>'
-          : '<button type="button" class="leap-btn btn _outline-dark" disabled style="opacity:0.65;cursor:default;">Preview Only</button>';
+      listEl.innerHTML = items.map(function (item) {
+        const typeLabel = CATEGORY_LABELS[item.categorySlug] || item.categorySlug;
+        const sizeStr = item.sizeLabel || formatSize(item.fileSizeBytes);
+        const extraStr = item.extra || formatDuration(item.durationSeconds);
+        const isLarge = Boolean(item.largeFile || (item.fileSizeBytes && Number(item.fileSizeBytes) >= 15 * 1024 * 1024));
+        const metaParts = [typeLabel, item.fileType, sizeStr, extraStr, item.publishedDate].filter(Boolean);
+        const btnHtml = !isDemo && item.id && item.externalUrl
+          ? '<a href="/api/resources/' + encodeURIComponent(item.id) + '/download" class="leap-res-dl-btn" target="_blank" rel="noopener noreferrer">' + DL_ICON + '<span>Download</span></a>'
+          : '<button type="button" class="leap-res-dl-btn" disabled title="Example catalogue item — downloads are disabled in demonstration">' + DL_ICON + '<span>Demo Only</span></button>';
 
         return (
-          '<article class="leap-res-card">' +
+          '<li class="leap-res-row">' +
             '<div>' +
-              '<div class="leap-res-meta-row" style="margin-bottom:10px;">' +
-                '<span class="leap-res-pill">' + esc(catLabel) + '</span>' +
-                '<span>' + esc(metaParts.filter(Boolean).join(" · ")) + '</span>' +
+              '<h3 class="leap-res-row__title">' + esc(item.title) + '</h3>' +
+              '<div class="leap-res-row__meta">' +
+                '<span>' + esc(metaParts.join(" · ")) + '</span>' +
+                (isLarge ? '<span class="leap-res-row__advisory">Large file</span>' : '') +
               '</div>' +
-              '<h3 class="leap-card-title" style="margin-bottom:8px;">' + esc(item.title) + '</h3>' +
-              '<p class="leap-card-text">' + esc(item.description) + '</p>' +
-              (item.speakerOrAuthor ? '<p style="font-size:13.5px;color:#595959;margin:10px 0 0;">By ' + esc(item.speakerOrAuthor) + '</p>' : '') +
             '</div>' +
-            '<div>' + actionHtml + '</div>' +
-          '</article>'
+            '<div>' + btnHtml + '</div>' +
+          '</li>'
         );
       }).join("");
     }
 
     async function load() {
-      const url = "/api/resources?category=" + encodeURIComponent(activeCategory) + "&q=" + encodeURIComponent(searchTerm);
+      const cat = typeSelect.value || "all";
+      if (demoMode) {
+        const sorted = CLIENT_DEMO_CATALOGUE.slice().sort(function (a, b) {
+          return (b.publishedDate || "").localeCompare(a.publishedDate || "");
+        });
+        const filtered = cat === "all" ? sorted : sorted.filter(function (i) { return i.categorySlug === cat; });
+        renderRows(filtered, true);
+        return;
+      }
+
       try {
-        const res = await fetch(url, { headers: { Accept: "application/json" } });
-        if (!res.ok) throw new Error("fallback");
+        const res = await fetch("/api/resources?category=" + encodeURIComponent(cat), { headers: { Accept: "application/json" } });
+        if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
         if (!data.configured) {
-          renderItems(filterLocal(PREVIEW_RESOURCES), true);
+          listEl.innerHTML = "";
+          if (countEl) countEl.textContent = "0 files";
+          if (emptyEl) {
+            emptyEl.hidden = false;
+            emptyEl.innerHTML = '<h2>No published resources yet</h2><p>Approved files from Lead Africa Network will appear here once released. For assistance, email <a href="mailto:leap@lead-africa.com">leap@lead-africa.com</a>.</p>';
+          }
           return;
         }
-        renderItems(Array.isArray(data.resources) ? data.resources : [], false);
+        renderRows(Array.isArray(data.resources) ? data.resources : [], false);
       } catch {
-        renderItems(filterLocal(PREVIEW_RESOURCES), true);
+        listEl.innerHTML = "";
+        if (countEl) countEl.textContent = "Unavailable";
+        if (emptyEl) {
+          emptyEl.hidden = false;
+          emptyEl.innerHTML = '<h2>Resources temporarily unavailable</h2><p>We could not load the resource library right now. Please try again later or email <a href="mailto:leap@lead-africa.com">leap@lead-africa.com</a>.</p>';
+        }
       }
     }
 
-    chips.forEach(function (ch) {
-      ch.addEventListener("click", function () {
-        activeCategory = ch.dataset.filter || "all";
-        chips.forEach(function (c) { const on = c === ch; c.classList.toggle("is-active", on); c.setAttribute("aria-pressed", String(on)); });
-        load();
-      });
+    typeSelect.addEventListener("change", load);
+
+    (window.LEAP_MODE ? window.LEAP_MODE.getConfig() : Promise.resolve({ demoMode: false })).then(function (cfg) {
+      demoMode = Boolean(cfg.demoMode);
+      if (demoNotice) demoNotice.hidden = !demoMode;
+      load();
     });
-
-    if (searchInput) {
-      searchInput.addEventListener("input", function () {
-        searchTerm = searchInput.value || "";
-        clearTimeout(debounceTimer);
-        debounceTimer = setTimeout(load, 180);
-      });
-    }
-
-    load();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

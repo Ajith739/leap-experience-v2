@@ -2921,8 +2921,350 @@ body.page-home .leap-header:not(.is-scrolled) .leap-signin-link:hover {
   gap: 12px;
 }
 
-.leap-check-wrap .leap-field-error {
+.leap-consent-item .leap-field-error {
   margin: 4px 0 0 30px;
+}
+
+/* Scoped [hidden] guarantee so display:flex/grid never overrides HTML hidden */
+.leap-application [hidden],
+.leap-cert-outer [hidden],
+.leap-auth-card [hidden],
+.leap-res-shell [hidden] {
+  display: none !important;
+}
+
+/* Horizontal 6-step registration stepper (restored approved design) */
+.leap-application {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.leap-hsteps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.leap-hstep {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--leap-border-strong);
+  background: var(--leap-white);
+  color: var(--leap-dark);
+  font-family: "Montreal", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.leap-hstep:hover {
+  border-color: var(--leap-dark);
+}
+
+.leap-hstep.is-active {
+  background: var(--leap-orange);
+  border-color: var(--leap-orange);
+  color: var(--leap-dark);
+  font-weight: 600;
+}
+
+.leap-hstep.is-done {
+  background: var(--leap-dark);
+  border-color: var(--leap-dark);
+  color: var(--leap-white);
+}
+
+@media only screen and (max-width: 640px) {
+  .leap-hstep {
+    font-size: 13px;
+    padding: 0 12px;
+  }
+}
+
+/* Sign In & Auth Card (compact centered 480-520px container) */
+.leap-auth-shell {
+  min-height: calc(100vh - var(--leap-header-h) - 180px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--leap-header-h) + 40px) var(--leap-gutter) 64px;
+  background: var(--leap-warm);
+}
+
+.leap-auth-card {
+  width: 100%;
+  max-width: 500px;
+  background: var(--leap-white);
+  border: 1px solid var(--leap-border);
+  border-radius: var(--radius-lg);
+  padding: clamp(28px, 4vw, 40px);
+  box-shadow: 0 12px 36px rgba(12, 12, 12, 0.05);
+}
+
+.leap-auth-title {
+  font-size: clamp(28px, 3vw, 34px);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--leap-dark);
+  margin: 0 0 8px;
+}
+
+.leap-auth-sub {
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--leap-muted);
+  margin: 0 0 24px;
+}
+
+.leap-oauth-btn {
+  width: 100%;
+  min-height: 50px;
+  padding: 0 18px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--leap-border-strong);
+  background: var(--leap-white);
+  color: var(--leap-dark);
+  font-family: "Montreal", sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.leap-oauth-btn:hover {
+  background: var(--leap-warm);
+  border-color: var(--leap-dark);
+}
+
+.leap-oauth-btn + .leap-oauth-btn {
+  margin-top: 10px;
+}
+
+.leap-oauth-btn svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.leap-auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0 16px;
+  color: var(--leap-muted);
+  font-size: 13.5px;
+}
+
+.leap-auth-divider::before,
+.leap-auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--leap-border);
+}
+
+.leap-otp-input {
+  text-align: center;
+  letter-spacing: 0.36em;
+  font-size: 24px !important;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.leap-auth-foot {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--leap-border);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 16px;
+  font-size: 13.5px;
+  color: var(--leap-muted);
+}
+
+.leap-auth-foot a {
+  color: var(--leap-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.leap-text-btn {
+  background: none;
+  border: none;
+  padding: 4px 0;
+  color: var(--leap-dark);
+  font-family: "Montreal", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.leap-text-btn:disabled {
+  color: var(--leap-muted);
+  text-decoration: none;
+  cursor: not-allowed;
+}
+
+/* Free Resources vertical catalogue list (client functional hierarchy) */
+.leap-res-shell {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.leap-res-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--leap-border);
+  margin-bottom: 4px;
+}
+
+.leap-res-heading-group h2 {
+  font-size: clamp(22px, 2.2vw, 28px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--leap-dark);
+  margin: 0 0 4px;
+}
+
+.leap-res-type-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.leap-res-type-wrap label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--leap-muted);
+}
+
+.leap-res-type-select {
+  min-height: 44px;
+  padding: 0 34px 0 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--leap-border-strong);
+  background: var(--leap-white);
+  font-family: "Montreal", sans-serif;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--leap-dark);
+  cursor: pointer;
+}
+
+.leap-res-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.leap-res-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 20px;
+  align-items: center;
+  padding: 20px 4px;
+  border-bottom: 1px solid var(--leap-border);
+}
+
+.leap-res-row__title {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--leap-dark);
+  margin: 0 0 6px;
+}
+
+.leap-res-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 13.5px;
+  color: var(--leap-muted);
+}
+
+.leap-res-row__advisory {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--status-warn-fg);
+  background: var(--status-warn-bg);
+  border: 1px solid var(--status-warn-bd);
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+}
+
+.leap-res-dl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--leap-border-strong);
+  background: var(--leap-white);
+  color: var(--leap-dark);
+  font-family: "Montreal", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.leap-res-dl-btn:hover:not(:disabled) {
+  background: var(--leap-dark);
+  border-color: var(--leap-dark);
+  color: var(--leap-white);
+}
+
+.leap-res-dl-btn:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.leap-res-dl-btn svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+@media only screen and (max-width: 640px) {
+  .leap-res-row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .leap-res-dl-btn {
+    width: fit-content;
+  }
+}
+
+/* Certificate Checker outer container (separated from consent checkbox wrapper) */
+.leap-cert-outer {
+  max-width: 720px;
+  margin: 0 auto;
 }
 
 .leap-phone-row {
