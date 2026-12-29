@@ -3,55 +3,95 @@ html,body,div,span,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,abbr,address
 .swiper-fade.swiper-free-mode .swiper-slide{transition-timing-function:ease-out}.swiper-fade .swiper-slide{pointer-events:none;transition-property:opacity}.swiper-fade .swiper-slide .swiper-slide{pointer-events:none}.swiper-fade .swiper-slide-active{pointer-events:auto}.swiper-fade .swiper-slide-active .swiper-slide-active{pointer-events:auto}
 .swiper-flip{overflow:visible}.swiper-flip .swiper-slide{pointer-events:none;backface-visibility:hidden;z-index:1}.swiper-flip .swiper-slide .swiper-slide{pointer-events:none}.swiper-flip .swiper-slide-active,.swiper-flip .swiper-slide-active .swiper-slide-active{pointer-events:auto}.swiper-flip .swiper-slide-shadow-flip.swiper-slide-shadow-top,.swiper-flip .swiper-slide-shadow-flip.swiper-slide-shadow-bottom,.swiper-flip .swiper-slide-shadow-flip.swiper-slide-shadow-left,.swiper-flip .swiper-slide-shadow-flip.swiper-slide-shadow-right{z-index:0;backface-visibility:hidden}
 
-/* === LEAP EXPERIENCE VISITOR CLEANUP OVERRIDES === */
-/* Preserves Montreal font, original palette (#F44A27, #0C0C0C, #8F8F8F, #EFEFEF, #FFFFFF), 960/961px breakpoints, GSAP & hover wipe animations */
+/* === LEAP EXPERIENCE V2 — FINAL PREMIUM UI/UX & ACCESSIBILITY REFINEMENTS === */
+/* Preserves Montreal font, original palette (#F44A27, #0C0C0C, #EFEFEF, #FFFFFF),
+   960/961px breakpoints, GSAP/ScrollTrigger/ScrollSmoother/SplitText/Swiper & hover animations.
+   Refines WCAG AA contrast (#595959 secondary, #C93618 small accent on light, #0C0C0C on #F44A27,
+   #B3B3B3 secondary on #0C0C0C), directional hero scrim, active nav, skip link, focus rings,
+   card proportions, utility heroes, timeline, anchor pills & reduced-motion support. */
 
-/* 1. Header navigation casing, alignment, spacing & dropdown */
-.header__menu-item{text-transform:none !important;white-space:nowrap}
+/* 0. Accessibility: skip link, visible focus rings & reduced motion */
+.leap-skip-link{position:fixed;left:16px;top:16px;z-index:9999;background:#0C0C0C;color:#FFFFFF;padding:12px 20px;border-radius:999px;font-size:14px;font-weight:500;text-decoration:none;border:2px solid #FFFFFF;transform:translateY(-160%);transition:transform .2s}
+.leap-skip-link:focus{transform:translateY(0);outline:2px solid #F44A27;outline-offset:3px}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #0C0C0C;outline-offset:3px;border-radius:6px}
+.page-home .main a:focus-visible,.page-home .main button:focus-visible,.footer a:focus-visible,.footer button:focus-visible,.leap-utility .main a:focus-visible,.leap-utility .main button:focus-visible,.header a:focus-visible,.header button:focus-visible{outline-color:#FFFFFF}
+.leap-fee-card._accent a:focus-visible{outline-color:#FFFFFF}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}
+  .footer__ticker .swiper-wrapper{transform:none !important}
+}
+
+/* 1. Hero video directional scrim (keeps video/poster vivid while ensuring AAA text readability) */
+.page-home .main__video-container::before{background:linear-gradient(90deg,rgba(12,12,12,0.74) 0%,rgba(12,12,12,0.44) 54%,rgba(12,12,12,0.12) 100%) !important;z-index:1}
+@media only screen and (max-width: 960px){
+  .page-home .main__video-container::before{background:linear-gradient(180deg,rgba(12,12,12,0.52) 0%,rgba(12,12,12,0.68) 60%,rgba(12,12,12,0.82) 100%) !important}
+}
+.page-home .main__container{position:relative;z-index:2}
+.page-home .main__subtitle{max-width:580px;line-height:1.5 !important;font-weight:400}
+.page-home .main__subtitle-lead{display:block;margin-bottom:8px;font-weight:500;color:#FFFFFF}
+.page-home .main__subtitle-sub{display:block;color:rgba(255,255,255,0.92);font-size:0.94em}
+.page-home .main__title{max-width:16ch}
+.main__overtitle{text-transform:none !important;letter-spacing:0.02em}
+
+/* 2. Header navigation: casing, spacing, vertical alignment, active state & keyboard dropdown */
+.header__menu-item{text-transform:none !important;white-space:nowrap;position:relative}
 .header__container{align-items:center}
+.header__logo{transition:transform .2s,box-shadow .2s}
+.header__logo:hover{box-shadow:0 4px 14px rgba(12,12,12,0.14)}
 @media only screen and (min-width: 961px){
-  .header .header__container-inner{width:auto !important;display:flex;align-items:center;gap:clamp(16px,2vw,32px);justify-content:flex-end}
+  .header .header__container-inner{width:auto !important;display:flex;align-items:center;gap:clamp(16px,2vw,30px);justify-content:flex-end}
   .header.active .header__container-inner{width:auto !important}
-  .header__menu{gap:clamp(14px,1.5vw,26px) !important;align-items:center}
-  .header__menu-item{font-size:clamp(13px,0.95vw,15px) !important;line-height:1.1 !important}
-  .header .dropdown__heading{font-size:clamp(13px,0.95vw,15px) !important;line-height:1.1 !important;white-space:nowrap}
-  .header .dropdown__container{min-width:210px}
-  .header .dropdown__container-inner{min-width:210px}
-  .header .dropdown__item{font-size:14px !important;line-height:1.25 !important;padding:11px 16px !important;white-space:nowrap;text-transform:none !important}
+  .header__menu{gap:clamp(16px,1.6vw,26px) !important;align-items:center}
+  .header__menu-item{font-size:clamp(13.5px,0.95vw,15px) !important;line-height:1.15 !important;padding:4px 0}
+  .header__menu-item[aria-current="page"]::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:#FFFFFF;border-radius:2px}
+  .header.active .header__menu-item[aria-current="page"]::after{background:#F44A27}
+  .header .dropdown__heading{font-size:clamp(13.5px,0.95vw,15px) !important;line-height:1.15 !important;white-space:nowrap;padding:4px 0}
+  .header .dropdown__container{min-width:220px}
+  .header .dropdown__container-inner{min-width:220px;box-shadow:0 12px 32px rgba(12,12,12,0.14);border-radius:12px;overflow:hidden}
+  .header .dropdown__item{font-size:14px !important;line-height:1.3 !important;padding:12px 18px !important;white-space:nowrap;text-transform:none !important;color:#0C0C0C !important}
+  .header .dropdown__item:hover,.header .dropdown__item[aria-current="page"]{background:#EFEFEF !important;color:#0C0C0C !important}
+  .header .dropdown:focus-within .dropdown__container{opacity:1;visibility:visible;pointer-events:auto}
 }
 @media only screen and (max-width: 960px){
-  .header__menu-item{text-transform:none !important;font-size:clamp(26px,7vw,38px) !important;line-height:1.1 !important;white-space:normal}
-  .header__menu{gap:18px !important;align-items:flex-start}
+  .header__menu-item{text-transform:none !important;font-size:clamp(26px,7vw,36px) !important;line-height:1.15 !important;white-space:normal}
+  .header__menu-item[aria-current="page"]{color:#F44A27 !important}
+  .header__menu{gap:16px !important;align-items:flex-start}
+  .header__logo{padding:4px 10px !important}
   .header__logo img:first-of-type{height:22px !important}
   .header__logo img:last-of-type{height:20px !important;width:20px !important}
+  .header__hamburger{width:44px !important;height:44px !important;min-width:44px !important;min-height:44px !important;flex-shrink:0}
 }
 
-/* 2. Consistent button sizing by context (preserves .btn::after wipe & .text-hover kinetic animation) */
-.btn{align-items:center;justify-content:center;text-align:center;line-height:1;box-sizing:border-box}
-.btn .text-hover__inner{display:inline-block;overflow-y:clip;position:relative;z-index:2;line-height:1.15}
-.btn .text-hover__elem{display:block;line-height:1.15}
+/* 3. Consistent button sizing & WCAG AA contrast (#0C0C0C on #F44A27 = 5.45:1!) */
+.btn{align-items:center;justify-content:center;text-align:center;line-height:1;box-sizing:border-box;background-color:#F44A27;color:#0C0C0C}
+.btn::after{background-color:#0C0C0C}
+.btn:hover{color:#FFFFFF}
+.btn .text-hover__inner{display:inline-block;overflow-y:clip;position:relative;z-index:2;line-height:1.18}
+.btn .text-hover__elem{display:block;line-height:1.18}
 .btn .text-hover__elem-2{position:absolute;left:0;right:0;top:100%}
 
-/* Header CTA button: 44-48px height, 20-24px horiz pad, ~14px font, content width */
-.header__btn.btn{height:44px !important;min-height:44px !important;padding:0 22px !important;font-size:14px !important;width:auto !important;border-radius:999px !important;white-space:nowrap;flex-shrink:0}
+/* Header CTA: 44px height */
+.header__btn.btn{height:44px !important;min-height:44px !important;padding:0 22px !important;font-size:14px !important;width:auto !important;border-radius:999px !important;white-space:nowrap;flex-shrink:0;color:#0C0C0C;background-color:#FFFFFF}
+.header__btn.btn::after{background-color:#0C0C0C}
+.header__btn.btn:hover{color:#FFFFFF}
+.header.active .header__btn.btn{background-color:#0C0C0C !important;color:#FFFFFF !important}
+.header.active .header__btn.btn::after{background-color:#F44A27 !important}
+.header.active .header__btn.btn:hover{color:#0C0C0C !important}
 @media only screen and (max-width: 960px){
   .header__btn.btn{height:44px !important;min-height:44px !important;padding:0 16px !important;font-size:13px !important;width:auto !important}
 }
 
-/* Fixed bottom pill bar button: consistent 44px */
-.fixed-nav__btn.btn{height:44px !important;min-height:44px !important;padding:0 20px !important;font-size:14px !important;width:auto !important;border-radius:999px !important;margin-left:0 !important;white-space:nowrap}
-@media only screen and (max-width: 960px){
-  .fixed-nav__btn.btn{height:44px !important;min-height:44px !important;padding:0 18px !important;font-size:14px !important;width:auto !important}
-}
-
-/* Hero CTAs: 54px equal height, 24-28px horiz pad, 15px font */
-.leap-hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px;align-items:center}
-.leap-btn-hero.btn{height:54px !important;min-height:54px !important;padding:0 28px !important;font-size:15px !important;width:auto !important;border-radius:999px !important;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
-.leap-btn-hero.btn._outline-white{background:transparent !important;color:#FFFFFF !important;border:1px solid #FFFFFF !important}
+/* Hero CTAs: 54px equal height */
+.leap-hero-cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px;align-items:center}
+.leap-btn-hero.btn{height:54px !important;min-height:54px !important;padding:0 28px !important;font-size:15px !important;font-weight:500;width:auto !important;border-radius:999px !important;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
+.leap-btn-hero.btn._white{background-color:#FFFFFF !important;color:#0C0C0C !important;border:1px solid #FFFFFF !important}
+.leap-btn-hero.btn._white::after{background-color:#F44A27 !important}
+.leap-btn-hero.btn._white:hover{color:#0C0C0C !important}
+.leap-btn-hero.btn._outline-white{background:rgba(12,12,12,0.28) !important;color:#FFFFFF !important;border:1px solid rgba(255,255,255,0.88) !important;backdrop-filter:blur(4px)}
 .leap-btn-hero.btn._outline-white::after{background-color:#FFFFFF !important}
 .leap-btn-hero.btn._outline-white:hover{color:#0C0C0C !important}
 @media only screen and (max-width: 960px){
-  .leap-hero-cta{gap:10px;margin-top:22px}
+  .leap-hero-cta{gap:10px;margin-top:24px}
   .leap-btn-hero.btn{height:48px !important;min-height:48px !important;padding:0 22px !important;font-size:14px !important}
 }
 @media only screen and (max-width: 480px){
@@ -59,7 +99,7 @@ html,body,div,span,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,abbr,address
   .leap-btn-hero.btn{width:100% !important}
 }
 
-/* Standard section buttons (replaces oversized 146px / 340px viewport-scaled buttons) */
+/* Standard section buttons: 48px height, dark text on #F44A27 (5.45:1 AA) */
 .section__btn-big.btn,
 .course__btn.btn,
 .products .product__btn.btn,
@@ -69,6 +109,7 @@ html,body,div,span,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,abbr,address
   min-height:44px !important;
   padding:0 24px !important;
   font-size:15px !important;
+  font-weight:500;
   width:auto !important;
   max-width:100%;
   border-radius:999px !important;
@@ -77,173 +118,237 @@ html,body,div,span,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,abbr,address
   display:inline-flex !important;
   align-items:center;
   justify-content:center;
+  background-color:#F44A27;
+  color:#0C0C0C;
 }
-.section__btn-big.btn._outline-dark,
-.leap-btn.btn._outline-dark{
-  background:transparent !important;
-  color:#0C0C0C !important;
-  border:1px solid #0C0C0C !important;
-}
-.section__btn-big.btn._outline-dark::after,
+.leap-btn.btn::after{background-color:#0C0C0C}
+.leap-btn.btn:hover{color:#FFFFFF}
+.leap-btn.btn._outline-dark{background:transparent !important;color:#0C0C0C !important;border:1px solid #0C0C0C !important}
 .leap-btn.btn._outline-dark::after{background-color:#0C0C0C !important}
-.section__btn-big.btn._outline-dark:hover,
 .leap-btn.btn._outline-dark:hover{color:#FFFFFF !important}
-.leap-btn.btn._white{background:#FFFFFF !important;color:#0C0C0C !important}
+.leap-btn.btn._white{background:#FFFFFF !important;color:#0C0C0C !important;border:1px solid #FFFFFF !important}
 .leap-btn.btn._white::after{background:#0C0C0C !important}
 .leap-btn.btn._white:hover{color:#FFFFFF !important}
-.leap-btn.btn._black{background:#0C0C0C !important;color:#FFFFFF !important}
+.leap-btn.btn._black{background:#0C0C0C !important;color:#FFFFFF !important;border:1px solid #0C0C0C !important}
 .leap-btn.btn._black::after{background:#F44A27 !important}
-.leap-btn.btn._black:hover{color:#FFFFFF !important}
+.leap-btn.btn._black:hover{color:#0C0C0C !important}
 @media only screen and (max-width: 960px){
   .section__btn-big.btn,
   .course__btn.btn,
   .products .product__btn.btn,
   .leap-btn.btn,
-  .modal__form-submit.btn{
-    height:46px !important;
-    min-height:44px !important;
-    padding:0 22px !important;
-    font-size:14px !important;
-    white-space:nowrap;
-  }
+  .modal__form-submit.btn{height:46px !important;min-height:44px !important;padding:0 22px !important;font-size:14px !important}
 }
 
-/* Text link arrows (.section__btn, .review__link) stay crisp */
-.section__btn{font-size:clamp(18px,1.5vw,24px) !important;line-height:1.2 !important;display:inline-flex;align-items:center}
-
-/* Form buttons: equal height & clear hierarchy */
-.leap-form-nav{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px;align-items:center}
-.leap-form-btn.btn{height:46px !important;min-height:44px !important;padding:0 24px !important;font-size:14px !important;border-radius:999px !important;width:auto !important;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
-.leap-form-btn.btn._secondary{background:#EFEFEF !important;color:#0C0C0C !important;border:1px solid #0C0C0C !important}
+/* Form buttons: 48px equal height */
+.leap-form-nav{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;align-items:center}
+.leap-form-btn.btn{height:48px !important;min-height:44px !important;padding:0 26px !important;font-size:14px !important;font-weight:500;border-radius:999px !important;width:auto !important;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;background:#F44A27 !important;color:#0C0C0C !important;border:1px solid #F44A27 !important}
+.leap-form-btn.btn::after{background:#0C0C0C !important}
+.leap-form-btn.btn:hover{color:#FFFFFF !important}
+.leap-form-btn.btn._secondary{background:#FFFFFF !important;color:#0C0C0C !important;border:1px solid #0C0C0C !important}
 .leap-form-btn.btn._secondary::after{background:#0C0C0C !important}
 .leap-form-btn.btn._secondary:hover{color:#FFFFFF !important}
 .leap-form-btn.btn:disabled{opacity:0.45;cursor:not-allowed;pointer-events:none}
 
-/* Footer pills & 3-column layout */
-.footer__social-item.btn{height:44px !important;min-height:44px !important;padding:0 20px !important;width:auto !important;border-radius:999px !important;font-size:14px !important;white-space:nowrap}
-.leap-footer-grid{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:32px;width:100%}
-.leap-footer-col-title{font-size:13px;font-weight:500;letter-spacing:0.04em;text-transform:uppercase;color:#8F8F8F;margin-bottom:14px}
-.leap-footer-links{display:flex;flex-direction:column;gap:10px}
-.leap-footer-link{font-size:15px;color:#FFFFFF;text-decoration:none;line-height:1.35;transition:color .25s;width:fit-content}
-.leap-footer-link:hover{color:#F44A27}
-.leap-footer-brand-desc{font-size:14px;color:#8F8F8F;line-height:1.5;margin-top:14px;max-width:300px}
-.footer__contacts-data{font-size:15px !important}
-@media only screen and (max-width: 960px){
-  .leap-footer-grid{grid-template-columns:1fr;gap:28px}
-  .footer__container-inner{padding-top:40px !important;padding-bottom:32px !important}
-}
+/* 4. Inner heroes: expressive (#F44A27) vs compact utility (#0C0C0C dark) */
+.page-inner .main__title{position:relative;z-index:3}
+.page-inner .main__subtitle{position:relative;z-index:3;line-height:1.5 !important;max-width:560px}
+.page-inner .main__images{z-index:1}
+.page-inner .main__image-1 .pixel-container img,.page-inner .main__image-2 .pixel-container img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center top}
+/* On expressive orange heroes keep small overtitle/subtitle dark (#0C0C0C) for 5.45:1 WCAG AA */
+.page-inner:not(.leap-utility) .main__overtitle{color:#0C0C0C !important;font-weight:500}
+.page-inner:not(.leap-utility) .main__subtitle{color:#0C0C0C !important;font-weight:400}
 
-/* Clean visitor-friendly components using ONLY original palette */
-.leap-notice{background:#FFFFFF;color:#0C0C0C;border:1px solid rgba(12,12,12,0.12);border-left:4px solid #F44A27;padding:16px 22px;border-radius:12px;font-size:15px;line-height:1.55;margin:24px 0}
-.leap-notice a{color:#0C0C0C;text-decoration:underline;font-weight:500}
-.leap-notice._dark{background:rgba(255,255,255,0.08);color:#FFFFFF;border-left-color:#F44A27}
-.leap-notice._dark a{color:#FFFFFF}
+/* Compact dark utility hero for Register, Resources, Check, Help, Privacy, Sign In */
+.page-inner.leap-utility .main{background-color:#0C0C0C !important;min-height:auto !important;height:auto !important;padding-top:clamp(108px,10vw,136px) !important;padding-bottom:clamp(36px,4vw,52px) !important;margin-bottom:0 !important}
+.page-inner.leap-utility .main__container{min-height:auto !important;height:auto !important;padding:0 !important;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px}
+.page-inner.leap-utility .main__container-inner{margin:0 !important;max-width:700px}
+.page-inner.leap-utility .main__overtitle{color:#B3B3B3 !important;margin-bottom:10px}
+.page-inner.leap-utility .main__title{color:#FFFFFF !important;font-style:normal !important;font-weight:500 !important;font-size:clamp(36px,5vw,64px) !important;line-height:1.05 !important}
+.page-inner.leap-utility .main__title .focus{color:#F44A27 !important;font-style:italic;font-weight:700}
+.page-inner.leap-utility .main__subtitle{color:#D4D4D4 !important;margin-top:14px;font-size:clamp(15px,1.2vw,18px) !important;line-height:1.5 !important;max-width:600px}
+.page-inner.leap-utility .main__line{display:none}
+.page-inner.leap-utility > .overflow-hidden .section:first-of-type,
+.page-inner.leap-utility .section:first-of-type{padding-top:clamp(40px,4.5vw,64px) !important}
 
-.leap-glance-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:32px}
-.leap-glance-card{background:#EFEFEF;color:#0C0C0C;border-radius:16px;padding:28px 24px;display:flex;flex-direction:column;gap:8px;border:1px solid rgba(12,12,12,0.08)}
-.leap-glance-num{font-size:clamp(30px,3vw,44px);font-weight:500;letter-spacing:-0.04em;line-height:1;color:#F44A27}
-.leap-glance-label{font-size:16px;font-weight:500;line-height:1.3;color:#0C0C0C}
+/* 5. Refined section spacing & line lengths */
+.section{padding-top:clamp(56px,6.5vw,104px);padding-bottom:clamp(56px,6.5vw,104px)}
+.section__top{margin-bottom:clamp(24px,2.8vw,40px)}
+.section__overtitle{color:#595959 !important;font-size:14px !important;font-weight:500}
+.section__content{gap:clamp(18px,3vw,40px)}
+.section__content-text{line-height:1.6 !important;max-width:62ch}
+.scroll-target{scroll-margin-top:100px}
+
+/* 6. Section 02: Programme at a Glance (4 coordinated numeral cards) */
+.leap-glance-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:24px}
+.leap-glance-card{background:#FFFFFF;color:#0C0C0C;border-radius:16px;padding:30px 24px;display:flex;flex-direction:column;gap:10px;border:1px solid rgba(12,12,12,0.1);transition:border-color .25s,transform .25s}
+.leap-glance-card:hover{border-color:#0C0C0C;transform:translateY(-2px)}
+.leap-glance-num{font-size:clamp(36px,3.6vw,52px);font-weight:500;letter-spacing:-0.04em;line-height:1;color:#F44A27}
+.leap-glance-label{font-size:16px;font-weight:500;line-height:1.35;color:#0C0C0C}
+.leap-glance-sub{font-size:14px;line-height:1.45;color:#595959;margin-top:auto}
 @media only screen and (max-width: 960px){
   .leap-glance-grid{grid-template-columns:repeat(2,1fr);gap:12px}
-  .leap-glance-card{padding:20px 16px}
+  .leap-glance-card{padding:22px 18px}
 }
 @media only screen and (max-width: 480px){
   .leap-glance-grid{grid-template-columns:1fr}
 }
 
+/* 7. Section 03: Three-stage Journey cards WITH coordinated photography */
+.leap-journey-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:28px}
+.leap-journey-card{background:#FFFFFF;border:1px solid rgba(12,12,12,0.1);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .25s,transform .25s}
+.leap-journey-card:hover{border-color:#0C0C0C;transform:translateY(-3px)}
+.leap-journey-media{position:relative;overflow:hidden;aspect-ratio:16/10;background:#EFEFEF}
+.leap-journey-media img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block;transition:transform .5s ease}
+.leap-journey-card:hover .leap-journey-media img{transform:scale(1.04)}
+.leap-journey-body{padding:24px;display:flex;flex-direction:column;gap:8px;flex:1}
+.leap-journey-num{font-size:13px;font-weight:600;color:#C93618;letter-spacing:0.04em}
+.leap-journey-title{font-size:clamp(22px,2vw,28px);font-weight:500;letter-spacing:-0.03em;color:#0C0C0C;line-height:1.15}
+.leap-journey-text{font-size:15px;line-height:1.55;color:#595959}
+@media only screen and (max-width: 960px){
+  .leap-journey-grid{grid-template-columns:1fr;gap:16px}
+}
+
+/* 8. Section 04: Sample Week 4 action chips */
 .leap-pillars-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:28px 0 32px}
-.leap-pillar-chip{background:#FFFFFF;border:1px solid rgba(12,12,12,0.12);border-radius:16px;padding:22px 20px;color:#0C0C0C}
-.leap-pillar-chip-num{font-size:13px;color:#8F8F8F;margin-bottom:8px;display:block}
+.leap-pillar-chip{background:#FFFFFF;border:1px solid rgba(12,12,12,0.12);border-radius:16px;padding:24px 20px;color:#0C0C0C;transition:border-color .25s,transform .25s}
+.leap-pillar-chip:hover{border-color:#F44A27;transform:translateY(-2px)}
+.leap-pillar-chip-num{font-size:13px;font-weight:500;color:#595959;margin-bottom:8px;display:block}
 .leap-pillar-chip-title{font-size:clamp(22px,2vw,30px);font-weight:500;letter-spacing:-0.03em;color:#0C0C0C}
 @media only screen and (max-width: 960px){
   .leap-pillars-row{grid-template-columns:repeat(2,1fr);gap:12px}
 }
 
+/* 9. Section 05: Certification 3×80% independent threshold bars (clearly labelled as requirements) */
 .leap-cert-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0 28px}
-.leap-cert-card{background:rgba(12,12,12,0.12);border:1px solid rgba(12,12,12,0.2);border-radius:16px;padding:24px;color:#0C0C0C}
-.leap-cert-pct{font-size:clamp(34px,3.4vw,48px);font-weight:700;letter-spacing:-0.04em;line-height:1;margin-bottom:8px}
-.leap-cert-label{font-size:16px;font-weight:500;line-height:1.35}
+.leap-cert-card{background:rgba(12,12,12,0.10);border:1px solid rgba(12,12,12,0.22);border-radius:16px;padding:24px;color:#0C0C0C;display:flex;flex-direction:column;gap:10px}
+.leap-cert-card._light{background:#FFFFFF;border-color:rgba(12,12,12,0.12)}
+.leap-cert-req-tag{font-size:12px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;color:#0C0C0C;opacity:0.85}
+.leap-cert-card._light .leap-cert-req-tag{color:#595959}
+.leap-cert-pct{font-size:clamp(34px,3.4vw,48px);font-weight:700;letter-spacing:-0.04em;line-height:1;color:#0C0C0C}
+.leap-cert-card._light .leap-cert-pct{color:#F44A27}
+.leap-cert-bar{width:100%;height:8px;border-radius:999px;background:rgba(12,12,12,0.16);overflow:hidden}
+.leap-cert-card._light .leap-cert-bar{background:#EFEFEF}
+.leap-cert-bar-fill{height:100%;width:80%;border-radius:999px;background:#0C0C0C}
+.leap-cert-card._light .leap-cert-bar-fill{background:#F44A27}
+.leap-cert-label{font-size:16px;font-weight:500;line-height:1.35;color:#0C0C0C}
+.section__container._bg-accent .section__heading,.section__container._bg-accent .section__text{color:#0C0C0C !important}
 @media only screen and (max-width: 960px){
   .leap-cert-grid{grid-template-columns:1fr;gap:12px}
 }
 
-.leap-fees-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:28px}
-.leap-fee-card{background:#EFEFEF;border:1px solid rgba(12,12,12,0.1);border-radius:20px;padding:32px;display:flex;flex-direction:column;justify-content:space-between;gap:20px;color:#0C0C0C}
-.leap-fee-card._accent{background:#0C0C0C;color:#FFFFFF;border-color:#0C0C0C}
-.leap-fee-label{font-size:13px;font-weight:500;letter-spacing:0.04em;text-transform:uppercase;color:#8F8F8F;margin-bottom:8px}
-.leap-fee-price{font-size:clamp(36px,4vw,56px);font-weight:500;letter-spacing:-0.04em;line-height:1.05}
-.leap-fee-card._accent .leap-fee-price{color:#F44A27}
-.leap-fee-desc{font-size:16px;line-height:1.5;opacity:0.88}
+/* 10. Section 06: Equal-height aligned Pricing Cards */
+.leap-fees-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:28px;align-items:stretch}
+.leap-fee-card{background:#FFFFFF;border:1px solid rgba(12,12,12,0.14);border-radius:20px;padding:34px;display:flex;flex-direction:column;justify-content:space-between;gap:24px;color:#0C0C0C;height:100%}
+.leap-fee-card._dark{background:#0C0C0C;color:#FFFFFF;border-color:#0C0C0C}
+.leap-fee-top{display:flex;flex-direction:column}
+.leap-fee-label{font-size:13px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;color:#C93618;margin-bottom:10px}
+.leap-fee-card._dark .leap-fee-label{color:#B3B3B3}
+.leap-fee-price{font-size:clamp(38px,4vw,56px);font-weight:500;letter-spacing:-0.04em;line-height:1.05;color:#0C0C0C}
+.leap-fee-card._dark .leap-fee-price{color:#F44A27}
+.leap-fee-name{font-size:20px;font-weight:500;margin:10px 0 12px;line-height:1.25}
+.leap-fee-desc{font-size:16px;line-height:1.55;color:#595959}
+.leap-fee-card._dark .leap-fee-desc{color:#D4D4D4}
 @media only screen and (max-width: 960px){
   .leap-fees-grid{grid-template-columns:1fr;gap:16px}
-  .leap-fee-card{padding:24px}
+  .leap-fee-card{padding:26px}
 }
 
-/* Compact inner card & list grids */
-.leap-grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
-.leap-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+/* 11. Reusable accessible components */
+.leap-notice{background:#FFFFFF;color:#0C0C0C;border:1px solid rgba(12,12,12,0.14);border-left:4px solid #F44A27;padding:16px 22px;border-radius:12px;font-size:15px;line-height:1.6;margin:0 0 28px}
+.leap-notice a{color:#0C0C0C;text-decoration:underline;font-weight:500}
+
+.leap-grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;align-items:stretch}
+.leap-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch}
 @media only screen and (max-width: 960px){
   .leap-grid-2,.leap-grid-3{grid-template-columns:1fr;gap:14px}
 }
-.leap-card{background:#EFEFEF;border:1px solid rgba(12,12,12,0.1);border-radius:16px;padding:24px;color:#0C0C0C}
+.leap-card{background:#FFFFFF;border:1px solid rgba(12,12,12,0.12);border-radius:16px;padding:24px;color:#0C0C0C;display:flex;flex-direction:column}
 .leap-card-title{font-size:20px;font-weight:500;letter-spacing:-0.02em;margin-bottom:8px;line-height:1.25;color:#0C0C0C}
-.leap-card-text{font-size:15px;line-height:1.55;color:#0C0C0C;opacity:0.85}
-.leap-card-meta{font-size:13px;font-weight:500;color:#F44A27;margin-bottom:6px;display:block}
+.leap-card-text{font-size:15px;line-height:1.6;color:#595959}
+.leap-card-meta{font-size:13px;font-weight:600;color:#C93618;margin-bottom:8px;display:block}
+
+/* Sample Week clean 7-activity timeline */
+.leap-timeline{position:relative;display:flex;flex-direction:column;gap:16px;margin-top:20px;padding-left:28px;border-left:2px solid rgba(12,12,12,0.14)}
+.leap-tl-item{position:relative;background:#FFFFFF;border:1px solid rgba(12,12,12,0.12);border-radius:16px;padding:22px 24px}
+.leap-tl-node{position:absolute;left:-41px;top:24px;width:24px;height:24px;border-radius:50%;background:#0C0C0C;color:#FFFFFF;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;border:3px solid #EFEFEF}
+.leap-tl-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.leap-tl-cat{font-size:13px;font-weight:600;color:#C93618}
+.leap-tl-due{font-size:13px;font-weight:500;color:#595959;background:#EFEFEF;padding:4px 12px;border-radius:999px}
+.leap-tl-title{font-size:19px;font-weight:500;color:#0C0C0C;line-height:1.3;margin-bottom:6px}
+.leap-tl-text{font-size:15px;line-height:1.55;color:#595959}
+
+/* Programme compact in-page anchor bar */
+.leap-anchor-bar{display:flex;flex-wrap:wrap;gap:8px;padding:20px 0 0;border-top:1px solid rgba(12,12,12,0.1)}
+.leap-anchor-pill{height:38px;padding:0 16px;border-radius:999px;border:1px solid rgba(12,12,12,0.2);background:#FFFFFF;color:#0C0C0C;font-size:14px;font-weight:500;text-decoration:none;display:inline-flex;align-items:center;transition:all .2s}
+.leap-anchor-pill:hover{background:#0C0C0C;color:#FFFFFF;border-color:#0C0C0C}
 
 /* Accessible accordion (<details>) */
 .leap-accordion{display:flex;flex-direction:column;gap:12px;margin-top:20px}
-.leap-accordion details{background:#EFEFEF;border:1px solid rgba(12,12,12,0.1);border-radius:14px;padding:0;overflow:hidden;color:#0C0C0C}
-.leap-accordion summary{list-style:none;cursor:pointer;padding:20px 24px;font-size:18px;font-weight:500;letter-spacing:-0.02em;display:flex;justify-content:space-between;align-items:center;gap:16px;line-height:1.3}
+.leap-accordion details{background:#FFFFFF;border:1px solid rgba(12,12,12,0.12);border-radius:14px;overflow:hidden;color:#0C0C0C}
+.leap-accordion summary{list-style:none;cursor:pointer;padding:20px 24px;font-size:17px;font-weight:500;letter-spacing:-0.015em;display:flex;justify-content:space-between;align-items:center;gap:16px;line-height:1.35;color:#0C0C0C;min-height:48px}
 .leap-accordion summary::-webkit-details-marker{display:none}
-.leap-accordion summary::after{content:'+';font-size:22px;font-weight:400;color:#F44A27;flex-shrink:0;transition:transform .25s}
+.leap-accordion summary:hover{background:#FAFAFA}
+.leap-accordion summary::after{content:'+';font-size:22px;font-weight:400;color:#C93618;flex-shrink:0}
 .leap-accordion details[open] summary::after{content:'−'}
-.leap-accordion .leap-acc-body{padding:0 24px 22px;font-size:15px;line-height:1.65;color:#0C0C0C;opacity:0.9}
+.leap-accordion .leap-acc-body{padding:0 24px 22px;font-size:15px;line-height:1.65;color:#595959;max-width:72ch}
+.leap-accordion .leap-acc-body a{color:#0C0C0C;text-decoration:underline;font-weight:500}
 
-/* Clean prose container for Privacy Notice & About */
-.leap-prose{max-width:780px}
-.leap-prose h2{font-size:clamp(22px,2.2vw,30px);font-weight:500;letter-spacing:-0.02em;margin:36px 0 12px;color:#0C0C0C;line-height:1.2}
+/* Comfortable Privacy Notice prose & responsive tables */
+.leap-prose{max-width:72ch}
+.leap-prose h2{font-size:clamp(22px,2.2vw,28px);font-weight:500;letter-spacing:-0.02em;margin:40px 0 12px;color:#0C0C0C;line-height:1.25}
 .leap-prose h2:first-child{margin-top:0}
-.leap-prose p{font-size:16px;line-height:1.65;color:#0C0C0C;margin-bottom:14px;opacity:0.9}
-.leap-prose ul{margin:8px 0 18px 20px;list-style:disc;display:flex;flex-direction:column;gap:8px}
-.leap-prose li{font-size:16px;line-height:1.6;color:#0C0C0C;opacity:0.9}
-.leap-table-wrap{overflow-x:auto;margin:16px 0 24px;border:1px solid rgba(12,12,12,0.12);border-radius:14px}
+.leap-prose p{font-size:16px;line-height:1.7;color:#262626;margin-bottom:14px}
+.leap-prose ul{margin:8px 0 18px 22px;list-style:disc;display:flex;flex-direction:column;gap:10px}
+.leap-prose li{font-size:16px;line-height:1.65;color:#262626}
+.leap-prose a{color:#0C0C0C;text-decoration:underline;font-weight:500}
+.leap-table-wrap{overflow-x:auto;margin:18px 0 26px;border:1px solid rgba(12,12,12,0.14);border-radius:14px;background:#FFFFFF}
 .leap-table{width:100%;border-collapse:collapse;font-size:15px;min-width:520px;background:#FFFFFF}
-.leap-table th,.leap-table td{padding:14px 16px;text-align:left;border-bottom:1px solid rgba(12,12,12,0.08);vertical-align:top;line-height:1.45}
-.leap-table th{background:#EFEFEF;font-weight:500;color:#0C0C0C}
+.leap-table th,.leap-table td{padding:14px 18px;text-align:left;border-bottom:1px solid rgba(12,12,12,0.08);vertical-align:top;line-height:1.5;color:#0C0C0C}
+.leap-table th{background:#EFEFEF;font-weight:600;font-size:14px}
 .leap-table tr:last-child td{border-bottom:none}
 
 /* Register 6-step wizard */
-.leap-steps-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
-.leap-step-pill{height:40px;padding:0 16px;border-radius:999px;border:1px solid #0C0C0C;background:#FFFFFF;color:#0C0C0C;font-size:14px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .2s,color .2s}
-.leap-step-pill.is-active{background:#F44A27;border-color:#F44A27;color:#FFFFFF}
+.leap-progress-track{width:100%;height:6px;background:rgba(12,12,12,0.12);border-radius:999px;overflow:hidden;margin:14px 0 18px}
+.leap-progress-fill{height:100%;width:16.66%;background:#F44A27;border-radius:999px;transition:width .3s ease}
+.leap-steps-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.leap-step-pill{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(12,12,12,0.28);background:#FFFFFF;color:#0C0C0C;font-size:14px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-family:Montreal,sans-serif;transition:background .2s,color .2s,border-color .2s}
+.leap-step-pill:hover{border-color:#0C0C0C}
+.leap-step-pill.is-active{background:#F44A27;border-color:#F44A27;color:#0C0C0C;font-weight:600}
 .leap-step-pill.is-done{background:#0C0C0C;border-color:#0C0C0C;color:#FFFFFF}
-.leap-step-panel{display:none;background:#EFEFEF;border:1px solid rgba(12,12,12,0.1);border-radius:20px;padding:32px}
+.leap-step-panel{display:none;background:#FFFFFF;border:1px solid rgba(12,12,12,0.14);border-radius:20px;padding:34px}
 .leap-step-panel.is-active{display:block}
-.leap-field{display:flex;flex-direction:column;gap:6px;margin-bottom:18px}
-.leap-field label{font-size:14px;font-weight:500;color:#0C0C0C}
-.leap-field input,.leap-field select,.leap-field textarea{width:100%;box-sizing:border-box;min-height:46px;padding:10px 14px;border-radius:10px;border:1px solid rgba(12,12,12,0.22);background:#FFFFFF;color:#0C0C0C;font-family:Montreal,sans-serif;font-size:15px}
-.leap-field textarea{min-height:110px;resize:vertical}
-.leap-field-hint{font-size:13px;color:#8F8F8F;line-height:1.4}
-.leap-check-row{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px;font-size:14px;line-height:1.5;color:#0C0C0C}
-.leap-check-row input[type="checkbox"]{width:18px;height:18px;min-height:18px;margin-top:2px;accent-color:#F44A27;flex-shrink:0}
+.leap-field{display:flex;flex-direction:column;gap:6px;margin-bottom:20px}
+.leap-field label{font-size:14px;font-weight:500;color:#0C0C0C;line-height:1.4}
+.leap-field input,.leap-field select,.leap-field textarea{width:100%;box-sizing:border-box;min-height:48px;padding:12px 14px;border-radius:10px;border:1px solid rgba(12,12,12,0.24);background:#FAFAFA;color:#0C0C0C;font-family:Montreal,sans-serif;font-size:15px}
+.leap-field input:disabled,.leap-field select:disabled,.leap-field textarea:disabled{color:#595959;background:#F4F4F4;cursor:not-allowed}
+.leap-field textarea{min-height:112px;resize:vertical}
+.leap-check-row{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px;font-size:14px;line-height:1.55;color:#262626}
+.leap-check-row input[type="checkbox"]{width:18px;height:18px;min-height:18px;margin-top:3px;accent-color:#0C0C0C;flex-shrink:0}
 @media only screen and (max-width: 960px){
-  .leap-step-panel{padding:20px}
-  .leap-step-pill{font-size:13px;padding:0 12px;height:38px}
+  .leap-step-panel{padding:22px 18px}
+  .leap-step-pill{font-size:13px;padding:0 12px;min-height:44px}
 }
 
 /* Filter chips (Free Resources) */
 .leap-filter-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
-.leap-filter-chip{height:40px;padding:0 18px;border-radius:999px;border:1px solid #0C0C0C;background:#FFFFFF;color:#0C0C0C;font-size:14px;font-weight:500;cursor:pointer;font-family:Montreal,sans-serif;transition:all .2s}
-.leap-filter-chip.is-active{background:#0C0C0C;color:#FFFFFF}
+.leap-filter-chip{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(12,12,12,0.28);background:#FFFFFF;color:#0C0C0C;font-size:14px;font-weight:500;cursor:pointer;font-family:Montreal,sans-serif;transition:all .2s}
+.leap-filter-chip.is-active{background:#0C0C0C;color:#FFFFFF;border-color:#0C0C0C}
 
-/* Fix inner hero text overlap & compact padding */
-.page-inner .main__subtitle{line-height:1.45 !important;max-width:560px}
-.main__overtitle{text-transform:none !important}
-.page-inner .section__content-text,.page-home .section__content-text{line-height:1.55}
-
-/* Inner hero image framing & text layering (prevents tall portrait overlap with nav/title) */
-.page-inner .main__title{position:relative;z-index:3}
-.page-inner .main__subtitle{position:relative;z-index:3}
-.page-inner .main__images{z-index:1}
-.page-inner .main__image-1 .pixel-container img,.page-inner .main__image-2 .pixel-container img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center top}
-@media only screen and (max-width: 960px){.header__hamburger{width:44px !important;height:44px !important;min-width:44px !important;min-height:44px !important;flex-shrink:0}}
+/* 12. Footer refined 3-column layout with AAA contrast (#B3B3B3 & #FFFFFF on #0C0C0C) */
+.footer__social-item.btn{height:44px !important;min-height:44px !important;padding:0 20px !important;width:auto !important;border-radius:999px !important;font-size:14px !important;white-space:nowrap}
+.leap-footer-grid{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:36px;width:100%}
+.leap-footer-col-title{font-size:13px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#B3B3B3;margin-bottom:16px}
+.leap-footer-links{display:flex;flex-direction:column;gap:12px}
+.leap-footer-link{font-size:15px;color:#FFFFFF;text-decoration:none;line-height:1.35;transition:color .25s;width:fit-content}
+.leap-footer-link:hover{color:#F44A27}
+.leap-footer-brand-desc{font-size:14px;color:#B3B3B3;line-height:1.55;margin-top:16px;max-width:300px}
+.leap-footer-brand-desc strong{color:#FFFFFF}
+.footer__copyrights,.footer__privacy{color:#B3B3B3 !important;font-size:14px !important}
+.footer__privacy:hover{color:#FFFFFF !important}
+.footer__contacts-data{font-size:15px !important}
+@media only screen and (max-width: 960px){
+  .leap-footer-grid{grid-template-columns:1fr;gap:28px}
+  .footer__container-inner{padding-top:40px !important;padding-bottom:32px !important}
+}
+.section__container-bottom .leap-btn.btn{flex-shrink:0 !important}
