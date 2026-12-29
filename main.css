@@ -828,16 +828,32 @@ body.page-home .leap-header:not(.is-scrolled) .leap-signin-link:hover {
   flex-shrink: 0;
   position: relative;
   overflow: hidden;
+  isolation: isolate;
+  z-index: 0;
   transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease, transform 0.2s ease;
 }
 
-.btn::after {
+.btn::after,
+.leap-btn::after {
   background-color: var(--leap-dark);
+  z-index: -1;
 }
 
-.btn:hover {
+.btn > *,
+.leap-btn > * {
+  position: relative;
+  z-index: 1;
+}
+
+.btn:hover,
+.leap-btn:hover {
   color: var(--leap-white);
   border-color: var(--leap-dark);
+}
+
+.btn:hover > *,
+.leap-btn:hover > * {
+  color: inherit;
 }
 
 /* Ensure SplitText hover animation never reveals duplicate text simultaneously */
@@ -3568,18 +3584,100 @@ body.page-home .leap-header:not(.is-scrolled) .leap-signin-link:hover {
   letter-spacing: 0.05em;
 }
 
+/* Print layout — completely neutralise ScrollSmoother fixed wrapper & transforms */
 @media print {
-  .leap-header, .footer, .leap-reg-rail, .leap-utility-hero, .leap-no-print, .leap-skip-link {
-    display: none !important;
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
   }
-  body, .leap-band, .container {
+
+  html,
+  body,
+  .overflow-hidden,
+  #smooth-wrapper,
+  #smooth-content,
+  main,
+  section.leap-band,
+  section.leap-band--compact,
+  .container,
+  .leap-application {
+    position: static !important;
+    transform: none !important;
+    -webkit-transform: none !important;
+    overflow: visible !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    width: auto !important;
+    max-width: none !important;
     background: #FFFFFF !important;
     padding: 0 !important;
     margin: 0 !important;
+    inset: auto !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    color: #0C0C0C !important;
   }
+
+  .leap-header,
+  .leap-mob-drawer,
+  .footer,
+  .leap-reg-rail,
+  .leap-hsteps,
+  .leap-progress-track,
+  #leap-step-status,
+  .leap-demo-bar,
+  .leap-utility-hero,
+  .leap-no-print,
+  .leap-preview-pill,
+  .leap-skip-link,
+  .leap-form-nav,
+  #leap-env-notice {
+    display: none !important;
+  }
+
+  #leap-outcome-view:not([hidden]) {
+    display: block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  .leap-received-card,
+  .leap-next-card,
   .leap-receipt-card {
-    border: 1px solid #0C0C0C !important;
+    border: 1px solid #999999 !important;
     box-shadow: none !important;
+    background: #FFFFFF !important;
+    padding: 20px 22px !important;
+    margin: 0 0 14px !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .leap-received-status,
+  .leap-kv-grid,
+  .leap-consent-record,
+  .leap-demo-watermark,
+  .leap-receipt-badge {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .leap-received-title {
+    font-size: 24px !important;
+  }
+
+  .leap-brand__leap,
+  .leap-brand__lan {
+    display: inline-block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
   }
 }
 
@@ -4162,13 +4260,5 @@ body.page-home .leap-header:not(.is-scrolled) .leap-signin-link:hover {
   text-transform: uppercase;
 }
 
-@media print {
-  .leap-header, .footer, .leap-hsteps, .leap-progress-track, #leap-step-status, .leap-demo-bar, .leap-utility-hero, .leap-no-print {
-    display: none !important;
-  }
-  .leap-received-card, .leap-next-card, .leap-receipt-card {
-    border: 1px solid #999 !important;
-    box-shadow: none !important;
-  }
-}
+/* (duplicate @media print consolidated above) */
 

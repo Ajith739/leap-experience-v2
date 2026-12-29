@@ -1,48 +1,77 @@
 /* ==========================================================================
    LEAP Experience V2 — Shared Environment Mode Helper
-   Separates explicit Client Demonstration mode from Production mode.
-   Production NEVER silently falls back to mock/demo data on API failure.
-   Demo mode activates ONLY when:
-     1) URL contains ?demo=1 (remembered for the current tab via sessionStorage)
-     2) window.LEAP_DEMO_MODE === true
-     3) Server GET /api/config explicitly returns { demoMode: true }
-   Passing ?demo=0 explicitly clears the tab demo flag.
+   Separates explicit Client Preview / Demonstration mode from Production.
+
+   Priority order (strictly explicit — NEVER falls back to demo on errors):
+     1) URL ?demo=0 / ?demo=false explicitly disables demo for this tab.
+     2) URL ?demo=1 / ?demo=true explicitly enables demo for this tab.
+     3) window.LEAP_ENV.demoMode === true (set on the client-preview branch)
+        enables Client Preview across EVERY page with NO query param needed
+        and NO calls to unavailable /api/* endpoints.
+     4) Tab sessionStorage (remembered only when user passed ?demo=1).
+     5) Server GET /api/config { demoMode: true } (when running npm run dev:demo).
    ========================================================================== */
 (function () {
   "use strict";
   const KEY = "leap_demo_mode_tab";
   let cachedPromise = null;
 
-  function readQueryFlag() {
+  function envDemoFlag() {
+    return Boolean(window.LEAP_ENV && window.LEAP_ENV.demoMode === true);
+  }
+
+  function readQueryOverride() {
     try {
       const p = new URLSearchParams(window.location.search).get("demo");
-      if (p === "1" || p === "true") {
-        sessionStorage.setItem(KEY, "1");
-        return true;
-      }
       if (p === "0" || p === "false") {
         sessionStorage.removeItem(KEY);
         return false;
       }
-      return sessionStorage.getItem(KEY) === "1";
-    } catch {
-      return false;
-    }
+      if (p === "1" || p === "true") {
+        sessionStorage.setItem(KEY, "1");
+        return true;
+      }
+      if (sessionStorage.getItem(KEY) === "1") return true;
+    } catch {}
+    return null;
   }
 
   function isLocalDemoFlag() {
-    return window.LEAP_DEMO_MODE === true || readQueryFlag();
+    const q = readQueryOverride();
+    if (q === false) return false;
+    if (q === true) return true;
+    return window.LEAP_DEMO_MODE === true || envDemoFlag();
   }
 
   function getConfig() {
     if (cachedPromise) return cachedPromise;
-    const localDemo = isLocalDemoFlag();
+    const demoActive = isLocalDemoFlag();
+
+    // When Client Preview / Demo is explicitly enabled (via leap-env.js or ?demo=1),
+    // resolve immediately without hitting unavailable /api/config (zero 404 console noise).
+    if (demoActive) {
+      cachedPromise = Promise.resolve({
+        mode: "preview",
+        demoMode: true,
+        databaseConfigured: false,
+        pesapalConfigured: false,
+        mpesaConfirmed: false,
+        mpesaTillNumber: null,
+        mpesaTillName: null,
+        emailConfigured: false,
+        apiReachable: false,
+      });
+      return cachedPromise;
+    }
+
     cachedPromise = fetch("/api/config", { headers: { Accept: "application/json" } })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (cfg) {
         if (cfg && typeof cfg === "object") {
+          const serverDemo = Boolean(cfg.demoMode);
           return {
-            demoMode: Boolean(cfg.demoMode) || localDemo,
+            mode: serverDemo ? "preview" : "production",
+            demoMode: serverDemo,
             databaseConfigured: Boolean(cfg.databaseConfigured),
             pesapalConfigured: Boolean(cfg.pesapalConfigured),
             mpesaConfirmed: Boolean(cfg.mpesaConfirmed),
@@ -53,7 +82,8 @@
           };
         }
         return {
-          demoMode: localDemo,
+          mode: "production",
+          demoMode: false,
           databaseConfigured: false,
           pesapalConfigured: false,
           mpesaConfirmed: false,
@@ -65,7 +95,8 @@
       })
       .catch(function () {
         return {
-          demoMode: localDemo,
+          mode: "production",
+          demoMode: false,
           databaseConfigured: false,
           pesapalConfigured: false,
           mpesaConfirmed: false,
@@ -79,11 +110,13 @@
   }
 
   function demoUrl(path) {
-    if (!isLocalDemoFlag()) return path;
-    const [base, hash] = path.split("#");
-    const sep = base.includes("?") ? "&" : "?";
+    if (!isLocalDemoFlag() || envDemoFlag()) return path;
+    const parts = path.split("#");
+    const base = parts[0];
+    const hash = parts[1];
+    const sep = base.indexOf("?") !== -1 ? "&" : "?";
     return base + sep + "demo=1" + (hash ? "#" + hash : "");
   }
 
-  window.LEAP_MODE = { isLocalDemoFlag, getConfig, demoUrl };
+  window.LEAP_MODE = { isLocalDemoFlag: isLocalDemoFlag, envDemoFlag: envDemoFlag, getConfig: getConfig, demoUrl: demoUrl };
 })();
