@@ -507,16 +507,14 @@
 }
 
 .leap-pledge-flag {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
+  display: block;
+  padding: 10px 14px;
   border-radius: var(--radius-sm);
   background: #FFF9EF;
   border: 1px solid #ECD3A6;
   color: #6B4100;
   font-size: 13.5px;
-  line-height: 1.45;
+  line-height: 1.5;
   margin: 0 0 22px;
 }
 
@@ -837,6 +835,28 @@
 }
 
 /* ---------- Small helper for mobile button wrap ---------- */
+.leap-code-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--leap-warm);
+  border: 1px solid var(--leap-border);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--leap-muted);
+  letter-spacing: 0.02em;
+  vertical-align: middle;
+}
+
+.leap-code-row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-left: 4px;
+}
+
 @media (max-width: 520px) {
   .leap-demo-bar {
     flex-direction: column;

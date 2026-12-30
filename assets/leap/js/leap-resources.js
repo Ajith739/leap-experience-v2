@@ -99,7 +99,9 @@
     const typeSelect = document.getElementById("leap-res-type");
     const demoNotice = document.getElementById("leap-res-demo-notice");
     const demoFoot = document.getElementById("leap-res-demo-foot");
+    const qaActions = document.getElementById("leap-res-qa-actions");
     const demoErrorBtn = document.getElementById("leap-res-demo-error-btn");
+    const qaEnabled = new URLSearchParams(window.location.search).get("qa") === "1";
     const emptyEl = document.getElementById("leap-res-empty");
     const dialog = document.getElementById("leap-res-dialog");
     const dialogTitle = document.getElementById("leap-res-dialog-title");
@@ -270,8 +272,7 @@
         };
         if (firstLoad) {
           firstLoad = false;
-          showSkeleton();
-          setTimeout(applyDemo, 220);
+          applyDemo();
         } else {
           applyDemo();
         }
@@ -312,6 +313,7 @@
       demoMode = Boolean(cfg.demoMode);
       if (demoNotice) demoNotice.hidden = !demoMode;
       if (demoFoot) demoFoot.hidden = !demoMode;
+      if (qaActions) qaActions.hidden = !(demoMode && qaEnabled);
       load();
     });
   }

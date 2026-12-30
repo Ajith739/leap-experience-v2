@@ -416,6 +416,10 @@ try {
     assert.equal(init.certCards, 3);
     assert.ok(init.hasApply && init.hasResources && init.hasExplore);
     assert.match(init.pledgeText, /whether in person or online/);
+    const swBody = await cdp.eval(`return document.getElementById('main-content').textContent;`);
+    for (const code of ['LP3-RD1', 'LP3-RF1', 'LP3-RD2', 'LP3-RF2', 'LP3-RD3', 'LP3-RF3', 'LP3-S2', 'LP3-PD']) {
+      assert.ok(swBody.includes(code), `Sample Week missing activity code ${code}`);
+    }
 
     // Verify ALL 8 expected progress percentages (0/7 through 7/7)
     const expectedPcts = ['0%', '14%', '29%', '43%', '57%', '71%', '86%', '100%'];
@@ -503,7 +507,12 @@ try {
     await shot('free-resources_dialog_desktop.png');
     await cdp.eval(`document.getElementById('leap-res-dialog').close();`);
 
-    // Error state & recovery
+    // Ensure developer error-preview button is hidden for ordinary visitors
+    const qaHiddenOnNormal = await cdp.eval(`return document.getElementById('leap-res-qa-actions').hidden;`);
+    assert.equal(qaHiddenOnNormal, true, 'Dev error-preview button must stay hidden without ?qa=1');
+
+    // Error state & recovery (verified via ?qa=1)
+    await goto('/free-resources.html?qa=1');
     await cdp.eval(`document.getElementById('leap-res-demo-error-btn').click();`);
     assert.match(await cdp.eval(`return document.getElementById('leap-res-empty').textContent;`), /temporarily unavailable/i);
     await cdp.eval(`document.getElementById('leap-res-retry-btn').click();`);
@@ -640,15 +649,27 @@ try {
     }
   });
 
-  // 7. Homepage sanity check (untouched)
-  await test('index.html loads cleanly with zero errors and no /api/ calls', async () => {
+  // 7. Homepage & marketing LMS pages sanity check
+  await test('index.html, about-us.html, programme.html, help.html load cleanly with zero errors and accurate LMS copy', async () => {
     await goto('/index.html', 1440, 900);
     const home = await cdp.eval(`return {
-      title: document.title,
       hasHeader: Boolean(document.querySelector('header.leap-header')),
       hasFooter: Boolean(document.querySelector('footer.footer')),
+      body: document.getElementById('main-content').textContent,
     };`);
     assert.ok(home.hasHeader && home.hasFooter);
+    assert.match(home.body, /LEAP Experience/);
+    assert.match(home.body, /Lead Africa Network/);
+
+    for (const p of ['/about-us.html', '/programme.html', '/help.html']) {
+      await goto(p, 1440, 900);
+      const ok = await cdp.eval(`return {
+        h1: Boolean(document.querySelector('h1')),
+        overflow: document.documentElement.scrollWidth <= window.innerWidth + 1,
+        brokenImgs: Array.from(document.querySelectorAll('img')).filter(i => i.offsetParent !== null && i.loading !== 'lazy' && (!i.complete || i.naturalWidth === 0)).length,
+      };`);
+      assert.ok(ok.h1 && ok.overflow && ok.brokenImgs === 0, `${p} failed sanity check: ${JSON.stringify(ok)}`);
+    }
   });
 
   await test('Zero unhandled JS errors, zero console errors, zero failed requests, zero /api/ calls in demo mode', async () => {

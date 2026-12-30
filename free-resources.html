@@ -138,7 +138,7 @@
     <div class="leap-res-shell">
       <div class="leap-demo-bar" id="leap-res-demo-notice" hidden>
         <span><strong>Demonstration catalogue:</strong> Showing the nine client example entries. Official files are awaiting publication from Lead Africa Network.</span>
-        <div class="leap-demo-actions">
+        <div class="leap-demo-actions" id="leap-res-qa-actions" hidden>
           <button type="button" class="leap-demo-btn" id="leap-res-demo-error-btn">Preview error state</button>
         </div>
       </div>
@@ -146,21 +146,31 @@
       <div class="leap-res-header">
         <div class="leap-res-heading-group">
           <h2>All Resources</h2>
-          <p class="leap-res-count" id="leap-res-count" aria-live="polite">Loading…</p>
+          <p class="leap-res-count" id="leap-res-count" aria-live="polite">Showing all 9 files, newest first.</p>
         </div>
         <div class="leap-res-type-wrap">
           <label for="leap-res-type">Type</label>
           <select id="leap-res-type" class="leap-res-type-select">
-            <option value="all">All types</option>
-            <option value="reading-lists">Reading lists</option>
-            <option value="recorded-talks">Recorded talks</option>
-            <option value="devotional-guides">Devotional guides</option>
-            <option value="sermon-notes">Sermon notes</option>
+            <option value="all">All types (9)</option>
+            <option value="reading-lists">Reading lists (2)</option>
+            <option value="recorded-talks">Recorded talks (3)</option>
+            <option value="devotional-guides">Devotional guides (2)</option>
+            <option value="sermon-notes">Sermon notes (2)</option>
           </select>
         </div>
       </div>
 
-      <ul class="leap-res-list" id="leap-res-list" aria-live="polite"></ul>
+      <ul class="leap-res-list" id="leap-res-list" aria-live="polite">
+        <li class="leap-res-row"><div><h3 class="leap-res-row__title">Recorded talk: Integrity when nobody is watching</h3><div class="leap-res-row__meta"><span>Recorded talk · MP3 · 17.1 MB · 36:20 · added Fri 18 Sep</span><span class="leap-res-row__advisory">Large file. Use Wi-Fi if you can.</span></div></div><div><button type="button" class="leap-res-dl-btn" data-res-preview="ex-01"><span>View availability</span></button></div></li>
+        <li class="leap-res-row"><div><h3 class="leap-res-row__title">Sermon notes: Servant leadership in Mark 10</h3><div class="leap-res-row__meta"><span>Sermon notes · PDF · 310 KB · added Mon 14 Sep</span></div></div><div><button type="button" class="leap-res-dl-btn" data-res-preview="ex-02"><span>View availability</span></button></div></li>
+        <li class="leap-res-row"><div><h3 class="leap-res-row__title">Recorded talk: Leading when resources are few</h3><div class="leap-res-row__meta"><span>Recorded talk · MP3 · 22.4 MB · 47:10 · added Wed 9 Sep</span><span class="leap-res-row__advisory">Large file. Use Wi-Fi if you can.</span></div></div><div><button type="button" class="leap-res-dl-btn" data-res-preview="ex-03"><span>View availability</span></button></div></li>
+        <li class="leap-res-row"><div><h3 class="leap-res-row__title">A leadership reading list</h3><div class="leap-res-row__meta"><span>Reading list · PDF · 120 KB · 24 books · added Thu 3 Sep</span></div></div><div><button type="button" class="leap-res-dl-btn" data-res-preview="ex-04"><span>View availability</span></button></div></li>
+        <li class="leap-res-row"><div><h3 class="leap-res-row__title">Devotional guide: 30 days in Nehemiah</h3><div class="leap-res-row__meta"><span>Devotional guide · PDF · 650 KB · added Thu 27 Aug</span></div></div><div><button type="button" class="leap-res-dl-btn" data-res-preview="ex-05"><span>View availability</span></button></div></li>
+        <li class="leap-res-row"><div><h3 class="leap-res-row__title">Recorded talk: Raising the next leaders</h3><div class="leap-res-row__meta"><span>Recorded talk · MP3 · 19.8 MB · 41:05 · added Wed 12 Aug</span><span class="leap-res-row__advisory">Large file. Use Wi-Fi if you can.</span></div></div><div><button type="button" class="leap-res-dl-btn" data-res-preview="ex-06"><span>View availability</span></button></div></li>
+        <li class="leap-res-row"><div><h3 class="leap-res-row__title">Sermon notes: Faithful in small things, Genesis 39</h3><div class="leap-res-row__meta"><span>Sermon notes · PDF · 280 KB · added Thu 30 Jul</span></div></div><div><button type="button" class="leap-res-dl-btn" data-res-preview="ex-07"><span>View availability</span></button></div></li>
+        <li class="leap-res-row"><div><h3 class="leap-res-row__title">Reading list: Leading in church and at work</h3><div class="leap-res-row__meta"><span>Reading list · PDF · 95 KB · 15 books · added Wed 15 Jul</span></div></div><div><button type="button" class="leap-res-dl-btn" data-res-preview="ex-08"><span>View availability</span></button></div></li>
+        <li class="leap-res-row"><div><h3 class="leap-res-row__title">Devotional guide: 14 days in the Psalms for leaders under pressure</h3><div class="leap-res-row__meta"><span>Devotional guide · PDF · 410 KB · added Wed 24 Jun</span></div></div><div><button type="button" class="leap-res-dl-btn" data-res-preview="ex-09"><span>View availability</span></button></div></li>
+      </ul>
       <div class="leap-res-empty" id="leap-res-empty" hidden></div>
       <p class="leap-res-demo-foot" id="leap-res-demo-foot" hidden>Demonstration preview: official resource files have not been supplied yet, so no files are downloaded.</p>
 
