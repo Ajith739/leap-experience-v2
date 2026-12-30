@@ -829,7 +829,7 @@
             '<div class="leap-received-status">' +
               '<span class="leap-received-status__num">03</span>' +
               '<div><h3 class="leap-received-status__title">Place in a cohort — not yet decided</h3>' +
-              '<p class="leap-received-status__copy">LAN shortlists applications and then decides. Accepted applicants are named to a cohort and given a participant ID.</p></div>' +
+              '<p class="leap-received-status__copy">Payment verification and application admission are separate decisions. LAN shortlists applications and then decides. Accepted applicants are named to a cohort and given a participant ID.</p></div>' +
             '</div>' +
             instalmentsNoteHtml +
           '</div>' +
