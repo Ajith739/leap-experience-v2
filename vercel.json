@@ -1,6 +1,14 @@
 {
   "version": 2,
   "cleanUrls": false,
+  "rewrites": [
+    { "source": "/register", "destination": "/register.html" },
+    { "source": "/sample-week", "destination": "/sample-week.html" },
+    { "source": "/free-resources", "destination": "/free-resources.html" },
+    { "source": "/check", "destination": "/check.html" },
+    { "source": "/privacy", "destination": "/privacy-policy.html" },
+    { "source": "/privacy-policy", "destination": "/privacy-policy.html" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

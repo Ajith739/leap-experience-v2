@@ -66,6 +66,14 @@
     return Number.isFinite(num) ? num : NaN;
   }
 
+  function formatTodayLocal() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + day;
+  }
+
   function formatYesterdayLocal() {
     const d = new Date();
     d.setDate(d.getDate() - 1);
@@ -74,6 +82,8 @@
     const day = String(d.getDate()).padStart(2, "0");
     return y + "-" + m + "-" + day;
   }
+
+  const CHECK_SVG = '<span class="leap-hstep__check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span>';
 
   function formatLocalTimestamp(dateObj) {
     const d = dateObj || new Date();
@@ -110,6 +120,9 @@
     const panels = Array.from(form.querySelectorAll(".leap-step-panel"));
     const pills = Array.from(document.querySelectorAll(".leap-hstep[data-step]"));
     const statusEl = document.getElementById("leap-step-status");
+    const countsEl = document.getElementById("leap-step-counts");
+    const pctEl = document.getElementById("leap-step-pct");
+    const trackEl = document.getElementById("leap-progress-track");
     const fillEl = document.getElementById("leap-progress-fill");
     const prevBtn = document.getElementById("leap-prev-step");
     const nextBtn = document.getElementById("leap-next-step");
@@ -136,6 +149,7 @@
       maxVisited: 0,
       demoMode: false,
       completed: false,
+      completedSteps: new Set(),
       consentAt: null,
       config: { demoMode: false, databaseConfigured: false, pesapalConfigured: false, mpesaConfirmed: false },
       idempotencyKey: genIdem(),
@@ -145,6 +159,9 @@
       activeTillValue: "",
       busy: false,
     };
+
+    const mpesaDateEl = document.getElementById("mpesa-date");
+    if (mpesaDateEl) mpesaDateEl.setAttribute("max", formatTodayLocal());
 
     const modePromise = window.LEAP_MODE ? window.LEAP_MODE.getConfig() : Promise.resolve({ demoMode: false, databaseConfigured: false });
     modePromise.then(function (cfg) {
@@ -228,6 +245,107 @@
       }
     }
 
+    function isStepValid(stepIdx) {
+      if (stepIdx === 0) {
+        return (
+          getVal("fn").length >= 2 &&
+          getVal("ln").length >= 2 &&
+          CC_RE.test(getVal("cc")) &&
+          phoneValid(getVal("ph")) &&
+          EMAIL_RE.test(getVal("em")) &&
+          getChecked("c-privacy") &&
+          getChecked("c-storage") &&
+          getChecked("c-age")
+        );
+      }
+      if (stepIdx === 1) {
+        return getVal("q1").length >= 10 && getVal("q2").length >= 10;
+      }
+      if (stepIdx === 2) {
+        return getVal("q3").length >= 10;
+      }
+      if (stepIdx === 3) {
+        return getVal("q4").length >= 10 && getVal("q5").length >= 10 && getVal("q6").length >= 10;
+      }
+      if (stepIdx === 4) {
+        return (
+          getVal("rn").length >= 2 &&
+          getVal("rr").length >= 2 &&
+          EMAIL_RE.test(getVal("re")) &&
+          CC_RE.test(getVal("rcc")) &&
+          phoneValid(getVal("rph"))
+        );
+      }
+      if (stepIdx === 5) {
+        if (!PLANS[getRadio("paymentPlan")]) return false;
+        const method = getRadio("paymentMethod");
+        if (!method) return false;
+        if (method === "manual_mpesa") {
+          const pd = getVal("mpesa-date");
+          const code = getVal("mpesa-code").toUpperCase().replace(/\s+/g, "");
+          const amt = parseAmount(getVal("mpesa-amount"));
+          const cur = getVal("mpesa-currency");
+          const today = formatTodayLocal();
+          return Boolean(
+            pd && !Number.isNaN(Date.parse(pd)) && pd <= today &&
+            MPESA_RE.test(code) &&
+            Number.isFinite(amt) && amt > 0 &&
+            cur
+          );
+        }
+        return Boolean(getRadio("pesapalChannel"));
+      }
+      return false;
+    }
+
+    function recalculateProgress() {
+      const doneSet = new Set();
+      for (let i = 0; i <= 5; i += 1) {
+        if (i === 5) {
+          // Step 6 radios have defaults, so only count it complete once reached/reviewed or completed
+          if (state.maxVisited >= 5 && isStepValid(5)) doneSet.add(5);
+        } else if (isStepValid(i)) {
+          doneSet.add(i);
+        }
+      }
+      state.completedSteps = doneSet;
+      const doneCount = state.completed ? 6 : doneSet.size;
+      const remainingCount = 6 - doneCount;
+      const pct = Math.round((doneCount / 6) * 100);
+
+      if (fillEl) fillEl.style.width = pct + "%";
+      if (trackEl) trackEl.setAttribute("aria-valuenow", String(pct));
+      if (statusEl) {
+        if (state.completed) {
+          statusEl.innerHTML = "<strong>Application received</strong> &middot; All 6 steps completed";
+        } else {
+          statusEl.innerHTML = "<strong>Step " + (state.step + 1) + " of 6</strong> &middot; " + esc(STEP_NAMES[state.step]);
+        }
+      }
+      if (countsEl) {
+        countsEl.textContent = doneCount + " completed · " + remainingCount + " remaining";
+      }
+      if (pctEl) {
+        pctEl.textContent = pct + "% complete";
+        pctEl.classList.toggle("is-complete", pct === 100);
+      }
+
+      pills.forEach(function (el) {
+        const s = parseInt(el.dataset.step, 10);
+        const isDone = state.completed || doneSet.has(s);
+        const isActive = !state.completed && s === state.step;
+        el.classList.toggle("is-active", isActive);
+        el.classList.toggle("is-done", isDone && !isActive);
+        el.setAttribute("aria-selected", isActive ? "true" : "false");
+        const baseLabel = (s + 1) + ". " + STEP_NAMES[s];
+        el.innerHTML = (isDone ? CHECK_SVG : "") + "<span>" + esc(baseLabel) + "</span>";
+        el.setAttribute(
+          "aria-label",
+          baseLabel + (isActive ? ", current step" : "") + (isDone ? ", completed" : ", remaining")
+        );
+      });
+    }
+
     function validateStep(stepIdx) {
       clearStepErrors(stepIdx);
       const errs = [];
@@ -237,7 +355,7 @@
         if (getVal("fn").length < 2) fail("fn", "Please enter your first name.");
         if (getVal("ln").length < 2) fail("ln", "Please enter your last name.");
         if (!CC_RE.test(getVal("cc"))) fail("cc", "Please choose a country code.");
-        if (!phoneValid(getVal("ph"))) fail("ph", "Please enter a valid phone number.");
+        if (!phoneValid(getVal("ph"))) fail("ph", "Please enter a valid phone number (6–15 digits).");
         if (!EMAIL_RE.test(getVal("em"))) fail("em", "Please enter a valid email address.");
         if (!getChecked("c-privacy")) fail("c-privacy", "Please acknowledge the Privacy Notice.");
         if (!getChecked("c-storage")) fail("c-storage", "Please confirm consent to store and process your application.");
@@ -256,7 +374,7 @@
         if (getVal("rr").length < 2) fail("rr", "Please enter your referee’s role or relationship to you.");
         if (!EMAIL_RE.test(getVal("re"))) fail("re", "Please enter a valid referee email address.");
         if (!CC_RE.test(getVal("rcc"))) fail("rcc", "Please choose a country code.");
-        if (!phoneValid(getVal("rph"))) fail("rph", "Please enter a valid referee phone number.");
+        if (!phoneValid(getVal("rph"))) fail("rph", "Please enter a valid referee phone number (6–15 digits).");
       } else if (stepIdx === 5) {
         if (!PLANS[getRadio("paymentPlan")]) fail("plan-group", "Please choose a payment plan.");
         const method = getRadio("paymentMethod");
@@ -265,11 +383,17 @@
           const pd = getVal("mpesa-date");
           const code = getVal("mpesa-code").toUpperCase().replace(/\s+/g, "");
           const amt = parseAmount(getVal("mpesa-amount"));
+          const cur = getVal("mpesa-currency");
+          const today = formatTodayLocal();
           if (!pd || Number.isNaN(Date.parse(pd))) fail("mpesa-date", "Please enter the date you paid.");
-          if (!MPESA_RE.test(code)) fail("mpesa-code", "Please enter a valid payment confirmation code.");
+          else if (pd > today) fail("mpesa-date", "Payment date cannot be in the future.");
+          if (!MPESA_RE.test(code)) fail("mpesa-code", "Please enter a valid confirmation code (6–20 letters/numbers).");
           if (!Number.isFinite(amt) || amt <= 0) fail("mpesa-amount", "Please enter a valid positive amount.");
+          if (!cur) fail("mpesa-currency", "Please choose a currency.");
         }
       }
+
+      recalculateProgress();
 
       if (errs.length > 0) {
         showAlert("Please correct the highlighted field" + (errs.length > 1 ? "s" : "") + " before continuing.");
@@ -304,9 +428,12 @@
         if (copyTillBtn) copyTillBtn.hidden = false;
       } else if (state.demoMode) {
         state.activeTillValue = DEMO_MPESA.tillNumber;
-        if (mpesaFixtureTag) mpesaFixtureTag.hidden = false;
-        if (mpesaBannerEl) mpesaBannerEl.textContent = "LIPA NA MPESA TILL NO. " + DEMO_MPESA.tillNumber + " - " + DEMO_MPESA.displayName;
-        if (mpesaTillEl) mpesaTillEl.textContent = DEMO_MPESA.tillNumber;
+        if (mpesaFixtureTag) {
+          mpesaFixtureTag.hidden = false;
+          mpesaFixtureTag.textContent = "Unconfirmed prototype till details — do not transfer money";
+        }
+        if (mpesaBannerEl) mpesaBannerEl.textContent = "LIPA NA MPESA TILL NO. " + DEMO_MPESA.tillNumber + " - " + DEMO_MPESA.displayName + " (Unconfirmed — awaiting LAN confirmation)";
+        if (mpesaTillEl) mpesaTillEl.textContent = DEMO_MPESA.tillNumber + " (unconfirmed)";
         if (mpesaNameEl) mpesaNameEl.textContent = DEMO_MPESA.displayName;
         if (copyTillBtn) copyTillBtn.hidden = false;
       } else {
@@ -364,13 +491,7 @@
 
     function markAllStepsComplete() {
       state.completed = true;
-      pills.forEach(function (el) {
-        el.classList.remove("is-active");
-        el.classList.add("is-done");
-        el.setAttribute("aria-selected", "false");
-      });
-      if (statusEl) statusEl.textContent = "Application received · All 6 steps completed";
-      if (fillEl) fillEl.style.width = "100%";
+      recalculateProgress();
     }
 
     function showStep(idx, shouldScroll) {
@@ -379,15 +500,7 @@
       if (state.step > state.maxVisited) state.maxVisited = state.step;
 
       panels.forEach(function (el, i) { el.classList.toggle("is-active", i === state.step); });
-      pills.forEach(function (el) {
-        const s = parseInt(el.dataset.step, 10);
-        el.classList.toggle("is-active", s === state.step);
-        el.classList.toggle("is-done", s < state.step);
-        el.setAttribute("aria-selected", s === state.step ? "true" : "false");
-      });
-
-      if (statusEl) statusEl.textContent = "Step " + (state.step + 1) + " of 6 · " + STEP_NAMES[state.step];
-      if (fillEl) fillEl.style.width = (((state.step + 1) / 6) * 100).toFixed(2) + "%";
+      recalculateProgress();
       if (prevBtn) prevBtn.disabled = state.step === 0;
       if (nextBtn) nextBtn.style.display = state.step === 5 ? "none" : "inline-flex";
       if (submitBtn) submitBtn.style.display = state.step === 5 ? "inline-flex" : "none";
@@ -517,8 +630,21 @@
       const demoWatermark = isDemo ? '<span class="leap-demo-watermark">Demonstration — not sent to LAN</span>' : '';
       const receiptBtnHtml = opts.receiptNumber
         ? '<button type="button" class="leap-btn btn _primary" id="leap-view-receipt">' + (isDemo ? "View Demonstration Receipt" : "View Verified Receipt") + '</button>'
-        : (paymentType === "mpesa_reported" ? '<button type="button" class="leap-btn btn _primary" id="leap-view-report-ack">View Payment Report Acknowledgement</button>' : '');
+        : (paymentType === "mpesa_reported"
+          ? '<button type="button" class="leap-btn btn _primary" id="leap-view-report-ack">View Payment Report Acknowledgement</button>'
+          : (paymentType === "pesapal_pending" && isDemo
+            ? '<button type="button" class="leap-btn btn _primary" id="leap-retry-from-pending">Retry Payment (Demo)</button>'
+            : ''));
       const appAckBtnHtml = '<button type="button" class="leap-btn btn _outline-dark" id="leap-view-app-ack">View Application Acknowledgement</button>';
+      const instalmentsNoteHtml = plan.code === "instalments"
+        ? '<div class="leap-received-status">' +
+            '<span class="leap-received-status__num">04</span>' +
+            '<div><h3 class="leap-received-status__title">Instalments 2 and 3 — to pay later</h3>' +
+            '<p class="leap-received-status__copy">US$50 each, due before Module 2 and Module 3 start. US$150 in total (subject to client confirmation).</p></div>' +
+          '</div>'
+        : '';
+
+      state.lastReceivedOpts = Object.assign({}, opts, { sentAt: sentAt });
 
       renderOutcome(
         '<article class="leap-received-card" role="status" aria-live="polite">' +
@@ -528,11 +654,16 @@
           '</div>' +
           '<h2 class="leap-received-title">Application Received</h2>' +
           '<p class="leap-received-lead">Thank you, ' + esc(firstName) + '. Your application is with LAN. Here is where each part stands.</p>' +
+          '<div class="leap-received-plan-row">' +
+            '<div><span class="leap-received-plan-label">Application Status</span><span class="leap-received-plan-val">' + (isDemo ? "Received (Demo)" : "Received") + '</span></div>' +
+            '<div><span class="leap-received-plan-label">Selected Payment Plan</span><span class="leap-received-plan-val">' + esc(plan.name + " · " + plan.dueLabel) + '</span></div>' +
+            '<div><span class="leap-received-plan-label">Payment Status</span><span class="leap-received-plan-val">' + esc(paymentType === "pesapal_verified" ? (isDemo ? "Simulated — Verified (Demo)" : "Verified") : (paymentType === "pesapal_pending" ? "Pending confirmation" : "Pending LAN verification")) + '</span></div>' +
+          '</div>' +
           '<div class="leap-received-statuses">' +
             '<div class="leap-received-status leap-received-status--ok">' +
               '<span class="leap-received-status__num">01</span>' +
               '<div><h3 class="leap-received-status__title">Application — received</h3>' +
-              '<p class="leap-received-status__copy">LAN has your personal details, background, goals and referee details.</p></div>' +
+              '<p class="leap-received-status__copy">LAN has your personal details, background, goals and referee details. Submitting an application does not automatically mean admission to LEAP.</p></div>' +
             '</div>' +
             '<div class="leap-received-status ' + payStatusClass + '">' +
               '<span class="leap-received-status__num">02</span>' +
@@ -544,6 +675,7 @@
               '<div><h3 class="leap-received-status__title">Place in a cohort — not yet decided</h3>' +
               '<p class="leap-received-status__copy">LAN shortlists applications and then decides. Accepted applicants are named to a cohort and given a participant ID.</p></div>' +
             '</div>' +
+            instalmentsNoteHtml +
           '</div>' +
           '<div class="leap-received-meta">' +
             '<span>Sent by <strong>' + esc(app.applicantName) + '</strong></span>' +
@@ -565,8 +697,8 @@
             receiptBtnHtml +
             appAckBtnHtml +
             '<button type="button" class="leap-btn btn _outline-dark" onclick="window.print()">Print / Save as PDF</button>' +
+            '<a href="index.html" class="leap-btn btn _white">Return to Homepage</a>' +
             '<a href="sample-week.html" class="leap-btn btn _white">See a Sample Week</a>' +
-            '<a href="https://lead-africa.com/" target="_blank" rel="noopener noreferrer" class="leap-btn btn _white">Back to the Lead Africa Website</a>' +
           '</div>' +
         '</div>',
         true
@@ -574,6 +706,8 @@
 
       const rcBtn = document.getElementById("leap-view-receipt");
       if (rcBtn && opts.receiptNumber) rcBtn.addEventListener("click", function () { loadAndRenderReceipt(opts.receiptNumber); });
+      const retryPendingBtn = document.getElementById("leap-retry-from-pending");
+      if (retryPendingBtn) retryPendingBtn.addEventListener("click", function () { initiatePaymentForSavedApp(); });
       const appAckBtn = document.getElementById("leap-view-app-ack");
       if (appAckBtn) {
         appAckBtn.addEventListener("click", function () {
@@ -789,13 +923,17 @@
           '</div>' +
           '<div class="leap-btn-row leap-no-print" style="margin-top:0;">' +
             '<button type="button" class="leap-btn btn _primary" onclick="window.print()">Print / Save as PDF</button>' +
-            '<button type="button" class="leap-btn btn _outline-dark" id="leap-restart-demo">Start Over</button>' +
+            (state.lastReceivedOpts ? '<button type="button" class="leap-btn btn _outline-dark" id="leap-back-from-rcp">Back to Application Received</button>' : '') +
+            '<a href="index.html" class="leap-btn btn _white">Return to Homepage</a>' +
+            '<button type="button" class="leap-btn btn _white" id="leap-restart-demo">Start Over</button>' +
           '</div>' +
         '</article>',
         true
       );
+      const backRcp = document.getElementById("leap-back-from-rcp");
+      if (backRcp && state.lastReceivedOpts) backRcp.addEventListener("click", function () { renderApplicationReceived(state.lastReceivedOpts); });
       const r = document.getElementById("leap-restart-demo");
-      if (r) r.addEventListener("click", function () { state.submittedApp = null; state.previewReceipt = null; showStep(0, true); });
+      if (r) r.addEventListener("click", function () { state.submittedApp = null; state.previewReceipt = null; state.lastReceivedOpts = null; showStep(0, true); });
     }
 
     async function loadAndRenderReceipt(receiptNumber) {
@@ -909,12 +1047,12 @@
       if (state.busy) return;
       state.busy = true;
       state.consentAt = state.consentAt || new Date();
-      const origLabel = submitBtn.textContent;
       submitBtn.disabled = true;
       submitBtn.innerHTML = '<span class="leap-spinner" aria-hidden="true"></span> Processing…';
 
       try {
         if (state.demoMode) {
+          await new Promise(function (resolve) { setTimeout(resolve, 350); });
           const payload = collectPayload();
           const plan = PLANS[payload.paymentPlanCode];
           if (!state.submittedApp) {
@@ -953,7 +1091,7 @@
       } finally {
         state.busy = false;
         submitBtn.disabled = false;
-        submitBtn.textContent = origLabel;
+        updateSummary();
       }
     }
 
@@ -999,27 +1137,35 @@
       set("mpesa-currency", "KES");
       panels.forEach(function (_, idx) { clearStepErrors(idx); });
       state.maxVisited = 5;
-      pills.forEach(function (p, idx) {
-        if (idx > state.step) p.classList.add("is-done");
-      });
       showAlert("");
       if (pesapalInlineFail) { pesapalInlineFail.hidden = true; pesapalInlineFail.innerHTML = ""; }
       updateSummary();
+      recalculateProgress();
       if (statusEl && !options.silentStatus) {
-        statusEl.textContent = "Step " + (state.step + 1) + " of 6 · " + STEP_NAMES[state.step] + " — Sample answers filled in. Nothing has been sent.";
+        statusEl.innerHTML = "<strong>Step " + (state.step + 1) + " of 6</strong> &middot; " + esc(STEP_NAMES[state.step]) + " — Sample answers filled in (nothing sent).";
       }
     }
 
-    // Bind navigation
+    // Bind navigation — prevent bypassing mandatory fields forward
     pills.forEach(function (p) {
       p.addEventListener("click", function () {
-        if (state.completed) { showStep(parseInt(p.dataset.step, 10), true); return; }
         const target = parseInt(p.dataset.step, 10);
-        if (target <= state.step || target <= state.maxVisited) showStep(target, true);
-        else if (validateStep(state.step) && target === state.step + 1) showStep(target, true);
-        else showAlert("Please complete the current step before moving ahead.");
+        if (state.completed) { showStep(target, true); return; }
+        if (target <= state.step) { showStep(target, true); return; }
+        for (let i = 0; i < target; i += 1) {
+          if (!isStepValid(i)) {
+            showStep(i, true);
+            validateStep(i);
+            return;
+          }
+        }
+        showStep(target, true);
       });
     });
+
+    // Live progress recalculation as user types or toggles fields
+    form.addEventListener("input", recalculateProgress);
+    form.addEventListener("change", recalculateProgress);
 
     if (prevBtn) prevBtn.addEventListener("click", function () { showStep(state.step - 1, true); });
     if (nextBtn) nextBtn.addEventListener("click", function () { if (validateStep(state.step)) showStep(state.step + 1, true); });

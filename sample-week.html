@@ -22,6 +22,7 @@
 <link rel="preload" href="assets/2842e150d6666a9f53bb.woff" as="font" type="font/woff" crossorigin>
 <script defer="defer" src="main.js"></script>
 <link href="main.css" rel="stylesheet">
+<link href="assets/leap/css/visitor-pages.css" rel="stylesheet">
 </head>
 <body class="page-inner">
 <a href="#main-content" class="leap-skip-link">Skip to content</a>
@@ -141,15 +142,69 @@
 <section class="leap-band">
   <div class="container">
     <div class="section__top line-wrapper"><div class="section__top-inner"><p class="section__overtitle animated-text">Example · Week 3 of 12</p><h2 class="section__title animated-text">Seven Weekly <span class="focus">Activities</span></h2></div><span class="section__number animated-text">(01)</span><div class="line-bottom"></div></div>
-    <div class="leap-notice">This is an illustrative example of Week 3 (a live-session week during Module 1) to show what participants do each week. Official cohort dates are shared after admission.</div>
+    <div class="leap-notice">This is an illustrative example of Week 3 (a live-session week during Module 1) to show what participants do each week. Official cohort dates are shared after admission. Nothing below is a real participant completion record.</div>
+
+    <div class="leap-sw-tracker" aria-label="12-week programme tracker">
+      <div class="leap-sw-tracker__head">
+        <h3 class="leap-sw-tracker__title">12-Week Programme Tracker</h3>
+        <p class="leap-sw-tracker__sub">Illustrative example: <strong>Week 3 of 12</strong> (Module 1 · Live-session week)</p>
+      </div>
+      <ol class="leap-sw-weeks">
+        <li class="leap-sw-week leap-sw-week--prev" aria-label="Week 1: earlier example week, live session"><span class="leap-sw-week__num">1</span><span class="leap-sw-week__tag">Session 1</span></li>
+        <li class="leap-sw-week leap-sw-week--prev" aria-label="Week 2: earlier example week"><span class="leap-sw-week__num">2</span><span class="leap-sw-week__tag">Readings</span></li>
+        <li class="leap-sw-week leap-sw-week--current" aria-current="true" aria-label="Week 3: current illustrative example week, live session"><span class="leap-sw-week__num">3</span><span class="leap-sw-week__tag">Example · S2</span></li>
+        <li class="leap-sw-week leap-sw-week--upcoming" aria-label="Week 4: upcoming week, end of Module 1"><span class="leap-sw-week__num">4</span><span class="leap-sw-week__tag">Mod 1 end</span></li>
+        <li class="leap-sw-week leap-sw-week--upcoming" aria-label="Week 5: upcoming week, live session"><span class="leap-sw-week__num">5</span><span class="leap-sw-week__tag">Session 3</span></li>
+        <li class="leap-sw-week leap-sw-week--upcoming" aria-label="Week 6: upcoming week, midpoint feedback"><span class="leap-sw-week__num">6</span><span class="leap-sw-week__tag">Readings</span></li>
+        <li class="leap-sw-week leap-sw-week--upcoming" aria-label="Week 7: upcoming week, live session"><span class="leap-sw-week__num">7</span><span class="leap-sw-week__tag">Session 4</span></li>
+        <li class="leap-sw-week leap-sw-week--upcoming" aria-label="Week 8: upcoming week, end of Module 2"><span class="leap-sw-week__num">8</span><span class="leap-sw-week__tag">Mod 2 end</span></li>
+        <li class="leap-sw-week leap-sw-week--upcoming" aria-label="Week 9: upcoming week, live session"><span class="leap-sw-week__num">9</span><span class="leap-sw-week__tag">Session 5</span></li>
+        <li class="leap-sw-week leap-sw-week--upcoming" aria-label="Week 10: upcoming week"><span class="leap-sw-week__num">10</span><span class="leap-sw-week__tag">Readings</span></li>
+        <li class="leap-sw-week leap-sw-week--upcoming" aria-label="Week 11: upcoming week, live session"><span class="leap-sw-week__num">11</span><span class="leap-sw-week__tag">Session 6</span></li>
+        <li class="leap-sw-week leap-sw-week--upcoming" aria-label="Week 12: upcoming week, end of Module 3"><span class="leap-sw-week__num">12</span><span class="leap-sw-week__tag">Mod 3 end</span></li>
+      </ol>
+      <div class="leap-sw-modules">
+        <div class="leap-sw-module-pill"><strong>Module 1</strong><span>Weeks 1–4</span></div>
+        <div class="leap-sw-module-pill"><strong>Module 2</strong><span>Weeks 5–8</span></div>
+        <div class="leap-sw-module-pill"><strong>Module 3</strong><span>Weeks 9–12</span></div>
+      </div>
+      <div class="leap-sw-legend">
+        <span class="leap-sw-legend-item"><span class="leap-sw-swatch leap-sw-swatch--prev" aria-hidden="true"></span>Earlier example weeks (1–2, not live records)</span>
+        <span class="leap-sw-legend-item"><span class="leap-sw-swatch leap-sw-swatch--current" aria-hidden="true"></span>Current example week (Week 3)</span>
+        <span class="leap-sw-legend-item"><span class="leap-sw-swatch leap-sw-swatch--upcoming" aria-hidden="true"></span>Upcoming weeks (4–12)</span>
+      </div>
+    </div>
+
+    <div class="leap-sw-progress-card" id="leap-sw-progress-preview" aria-label="Interactive sample weekly progress preview">
+      <div class="leap-sw-progress-top">
+        <div>
+          <span class="leap-sw-badge">Interactive sample preview</span>
+          <h3 class="leap-sw-progress-title">Try the Weekly Activity Progress Bar</h3>
+          <p class="leap-sw-progress-desc">Tick any of the seven illustrative Week 3 activities below to preview how weekly progress updates. No real participant data is shown or stored.</p>
+        </div>
+        <div class="leap-sw-progress-actions">
+          <span class="leap-sw-pct" id="leap-sw-pct">0%</span>
+          <button type="button" class="leap-demo-btn" id="leap-sw-reset" disabled>Reset example</button>
+        </div>
+      </div>
+      <div class="leap-sw-bar-track" id="leap-sw-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Sample weekly activity progress">
+        <div class="leap-sw-bar-fill" id="leap-sw-bar-fill"></div>
+      </div>
+      <div class="leap-sw-stats">
+        <span><strong id="leap-sw-completed">0 of 7</strong> activities checked</span>
+        <span id="leap-sw-remaining">7 remaining</span>
+      </div>
+      <p class="leap-sw-sep-note" id="leap-sw-live" aria-live="polite">Sample progress is separate from certificate eligibility, which measures readings, reflections and session attendance independently at 80% each.</p>
+    </div>
+
     <div class="leap-timeline">
-      <div class="leap-tl-item"><span class="leap-tl-node" aria-hidden="true">1</span><div class="leap-tl-head"><span class="leap-tl-cat">Activity 1 &middot; Reading &amp; Reflection</span><span class="leap-tl-due">Due Sunday</span></div><h3 class="leap-tl-title">Chapter 4 — The traits people follow</h3><p class="leap-tl-text">Read the chapter in LEAP, mark it as read and post one written reflection.</p></div>
-      <div class="leap-tl-item"><span class="leap-tl-node" aria-hidden="true">2</span><div class="leap-tl-head"><span class="leap-tl-cat">Activity 2 &middot; Reading &amp; Reflection</span><span class="leap-tl-due">Due Sunday</span></div><h3 class="leap-tl-title">Chapter 5 — Trust is earned</h3><p class="leap-tl-text">Read the chapter in LEAP, mark it as read and post one written reflection.</p></div>
-      <div class="leap-tl-item"><span class="leap-tl-node" aria-hidden="true">3</span><div class="leap-tl-head"><span class="leap-tl-cat">Activity 3 &middot; Reading &amp; Reflection</span><span class="leap-tl-due">Due Sunday</span></div><h3 class="leap-tl-title">Chapter 6 — Courage and humility</h3><p class="leap-tl-text">Read the chapter in LEAP, mark it as read and post one written reflection.</p></div>
-      <div class="leap-tl-item"><span class="leap-tl-node" aria-hidden="true">4</span><div class="leap-tl-head"><span class="leap-tl-cat">Activity 4 &middot; Whole Cohort</span><span class="leap-tl-due">During the week</span></div><h3 class="leap-tl-title">Read and comment on cohort reflections</h3><p class="leap-tl-text">Everyone in your cohort and your facilitators can read and comment on reflections. Reflections are shared openly and are never private.</p></div>
-      <div class="leap-tl-item"><span class="leap-tl-node" aria-hidden="true">5</span><div class="leap-tl-head"><span class="leap-tl-cat">Activity 5 &middot; Live Online Session</span><span class="leap-tl-due">Evening, your time</span></div><h3 class="leap-tl-title">Attend the live online session — Leading from values</h3><p class="leap-tl-text">Sessions take place every two weeks across six sessions. Because chapters are published before the session, live time focuses on discussion.</p></div>
-      <div class="leap-tl-item"><span class="leap-tl-node" aria-hidden="true">6</span><div class="leap-tl-head"><span class="leap-tl-cat">Activity 6 &middot; Peer Group</span><span class="leap-tl-due">WhatsApp · After session</span></div><h3 class="leap-tl-title">Participate in a WhatsApp peer-group discussion</h3><p class="leap-tl-text">Discuss the week’s question with a small group of fellow leaders and agree on one practical action. Groups change every two weeks.</p></div>
-      <div class="leap-tl-item"><span class="leap-tl-node" aria-hidden="true">7</span><div class="leap-tl-head"><span class="leap-tl-cat">Activity 7 &middot; Personal Development Plan</span><span class="leap-tl-due">By end of week</span></div><h3 class="leap-tl-title">Add one action to My Plan</h3><p class="leap-tl-text">Record one concrete development action inside your Personal Development Plan.</p></div>
+      <div class="leap-tl-item leap-sw-activity"><span class="leap-tl-node" aria-hidden="true">1</span><div class="leap-sw-act-row"><div class="leap-sw-act-body"><div class="leap-tl-head"><span class="leap-tl-cat">Activity 1 &middot; Reading &amp; Reflection</span><span class="leap-tl-due">Due Sunday</span></div><h3 class="leap-tl-title">Chapter 4 — The traits people follow</h3><p class="leap-tl-text">Read the chapter in LEAP, mark it as read and post one written reflection.</p></div><label class="leap-sw-check-label"><input type="checkbox" class="leap-sw-check" data-activity="1" aria-label="Mark Activity 1 complete in sample preview"><span class="leap-sw-check-text">Mark done</span></label></div></div>
+      <div class="leap-tl-item leap-sw-activity"><span class="leap-tl-node" aria-hidden="true">2</span><div class="leap-sw-act-row"><div class="leap-sw-act-body"><div class="leap-tl-head"><span class="leap-tl-cat">Activity 2 &middot; Reading &amp; Reflection</span><span class="leap-tl-due">Due Sunday</span></div><h3 class="leap-tl-title">Chapter 5 — Trust is earned</h3><p class="leap-tl-text">Read the chapter in LEAP, mark it as read and post one written reflection.</p></div><label class="leap-sw-check-label"><input type="checkbox" class="leap-sw-check" data-activity="2" aria-label="Mark Activity 2 complete in sample preview"><span class="leap-sw-check-text">Mark done</span></label></div></div>
+      <div class="leap-tl-item leap-sw-activity"><span class="leap-tl-node" aria-hidden="true">3</span><div class="leap-sw-act-row"><div class="leap-sw-act-body"><div class="leap-tl-head"><span class="leap-tl-cat">Activity 3 &middot; Reading &amp; Reflection</span><span class="leap-tl-due">Due Sunday</span></div><h3 class="leap-tl-title">Chapter 6 — Courage and humility</h3><p class="leap-tl-text">Read the chapter in LEAP, mark it as read and post one written reflection.</p></div><label class="leap-sw-check-label"><input type="checkbox" class="leap-sw-check" data-activity="3" aria-label="Mark Activity 3 complete in sample preview"><span class="leap-sw-check-text">Mark done</span></label></div></div>
+      <div class="leap-tl-item leap-sw-activity"><span class="leap-tl-node" aria-hidden="true">4</span><div class="leap-sw-act-row"><div class="leap-sw-act-body"><div class="leap-tl-head"><span class="leap-tl-cat">Activity 4 &middot; Whole Cohort</span><span class="leap-tl-due">During the week</span></div><h3 class="leap-tl-title">Read and comment on cohort reflections</h3><p class="leap-tl-text">Everyone in your cohort and your facilitators can read and comment on reflections. Reflections are shared openly and are never private.</p></div><label class="leap-sw-check-label"><input type="checkbox" class="leap-sw-check" data-activity="4" aria-label="Mark Activity 4 complete in sample preview"><span class="leap-sw-check-text">Mark done</span></label></div></div>
+      <div class="leap-tl-item leap-sw-activity"><span class="leap-tl-node" aria-hidden="true">5</span><div class="leap-sw-act-row"><div class="leap-sw-act-body"><div class="leap-tl-head"><span class="leap-tl-cat">Activity 5 &middot; Live Online Session</span><span class="leap-tl-due">Evening, your time</span></div><h3 class="leap-tl-title">Attend the live online session — Leading from values</h3><p class="leap-tl-text">Sessions take place every two weeks across six sessions. Because chapters are published before the session, live time focuses on discussion.</p></div><label class="leap-sw-check-label"><input type="checkbox" class="leap-sw-check" data-activity="5" aria-label="Mark Activity 5 complete in sample preview"><span class="leap-sw-check-text">Mark done</span></label></div></div>
+      <div class="leap-tl-item leap-sw-activity"><span class="leap-tl-node" aria-hidden="true">6</span><div class="leap-sw-act-row"><div class="leap-sw-act-body"><div class="leap-tl-head"><span class="leap-tl-cat">Activity 6 &middot; Peer Group</span><span class="leap-tl-due">WhatsApp · After session</span></div><h3 class="leap-tl-title">Participate in a WhatsApp peer-group discussion</h3><p class="leap-tl-text">Discuss the week’s question with a small group of fellow leaders and agree on one practical action. Groups change every two weeks.</p></div><label class="leap-sw-check-label"><input type="checkbox" class="leap-sw-check" data-activity="6" aria-label="Mark Activity 6 complete in sample preview"><span class="leap-sw-check-text">Mark done</span></label></div></div>
+      <div class="leap-tl-item leap-sw-activity"><span class="leap-tl-node" aria-hidden="true">7</span><div class="leap-sw-act-row"><div class="leap-sw-act-body"><div class="leap-tl-head"><span class="leap-tl-cat">Activity 7 &middot; Personal Development Plan</span><span class="leap-tl-due">By end of week</span></div><h3 class="leap-tl-title">Add one action to My Plan</h3><p class="leap-tl-text">Record one concrete development action inside your Personal Development Plan.</p></div><label class="leap-sw-check-label"><input type="checkbox" class="leap-sw-check" data-activity="7" aria-label="Mark Activity 7 complete in sample preview"><span class="leap-sw-check-text">Mark done</span></label></div></div>
     </div>
   </div>
 </section>
@@ -166,12 +221,47 @@
 
 <section class="leap-band">
   <div class="container">
-    <div class="section__top line-wrapper"><div class="section__top-inner"><p class="section__overtitle animated-text">Commitment</p><h2 class="section__title animated-text">Certificate <span class="focus">Summary</span></h2></div><span class="section__number animated-text">(03)</span><div class="line-bottom"></div></div>
-    <div class="leap-cert-grid"><div class="leap-cert-card _light"><span class="leap-cert-req-tag">Programme requirement</span><div class="leap-cert-pct">80%</div><div class="leap-cert-bar" role="img" aria-label="80 percent required threshold"><div class="leap-cert-bar-fill"></div></div><div class="leap-cert-label">Chapters marked as read</div></div><div class="leap-cert-card _light"><span class="leap-cert-req-tag">Programme requirement</span><div class="leap-cert-pct">80%</div><div class="leap-cert-bar" role="img" aria-label="80 percent required threshold"><div class="leap-cert-bar-fill"></div></div><div class="leap-cert-label">Reflections posted</div></div><div class="leap-cert-card _light"><span class="leap-cert-req-tag">Programme requirement</span><div class="leap-cert-pct">80%</div><div class="leap-cert-bar" role="img" aria-label="80 percent required threshold"><div class="leap-cert-bar-fill"></div></div><div class="leap-cert-label">Sessions attended</div></div></div>
-    <p class="leap-glance-note">Each requirement is measured separately. Excused absences count toward attendance.</p>
+    <div class="section__top line-wrapper"><div class="section__top-inner"><p class="section__overtitle animated-text">What you commit to</p><h2 class="section__title animated-text">Commitment <span class="focus">Pledge</span></h2></div><span class="section__number animated-text">(03)</span><div class="line-bottom"></div></div>
+    <div class="leap-pledge-card">
+      <p style="margin:0 0 14px;font-size:15.5px;line-height:1.58;color:#4A4A4A;">Every accepted participant confirms this commitment during onboarding after admission. This public preview is for demonstration only and does not create a legally binding or official signed commitment.</p>
+      <blockquote class="leap-pledge-quote">“Having reviewed the program description, including the outlined activities and impact measurement methods, I clearly understand the expectations. I am eager to enroll in the program and commit to attending at least 80% of all sessions, whether in person or online. I also commit to completing all assigned tasks throughout the duration of the program.”</blockquote>
+      <p class="leap-pledge-flag"><strong>Pending client confirmation:</strong> This prototype wording mentions “whether in person or online”, while sessions run live online every two weeks. Final wording awaits approval by Lead Africa Network.</p>
+
+      <form id="leap-pledge-form" novalidate>
+        <div class="leap-field">
+          <label class="leap-check-row" style="margin-bottom:0;"><input id="leap-pledge-confirm" type="checkbox" required> <span>I sign up and I am committed to the program</span></label>
+          <span class="leap-field-error" id="err-leap-pledge-confirm" aria-live="polite"></span>
+        </div>
+        <div class="leap-grid-2">
+          <div class="leap-field">
+            <label for="leap-pledge-name">Typed Name <span class="leap-field-req" aria-hidden="true">*</span></label>
+            <input id="leap-pledge-name" type="text" autocomplete="off" required placeholder="Type your full name (preview only)">
+            <span class="leap-field-error" id="err-leap-pledge-name" aria-live="polite"></span>
+          </div>
+          <div class="leap-field">
+            <label for="leap-pledge-date">Date <span class="leap-field-req" aria-hidden="true">*</span></label>
+            <input id="leap-pledge-date" type="date" required>
+            <span class="leap-field-error" id="err-leap-pledge-date" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="leap-btn-row" style="margin-top:8px;">
+          <button type="submit" class="leap-btn btn _primary">Preview Commitment Confirmation</button>
+        </div>
+      </form>
+      <div id="leap-pledge-result" hidden></div>
+    </div>
+  </div>
+</section>
+
+<section class="leap-band leap-band--warm">
+  <div class="container">
+    <div class="section__top line-wrapper"><div class="section__top-inner"><p class="section__overtitle animated-text">Earning the certificate</p><h2 class="section__title animated-text">Certificate <span class="focus">Requirements</span></h2></div><span class="section__number animated-text">(04)</span><div class="line-bottom"></div></div>
+    <div class="leap-cert-grid"><div class="leap-cert-card _light"><span class="leap-cert-req-tag">Programme requirement · min. 80%</span><div class="leap-cert-pct">80%</div><div class="leap-cert-bar" role="img" aria-label="80 percent required threshold"><div class="leap-cert-bar-fill"></div></div><div class="leap-cert-label">Chapters marked as read</div></div><div class="leap-cert-card _light"><span class="leap-cert-req-tag">Programme requirement · min. 80%</span><div class="leap-cert-pct">80%</div><div class="leap-cert-bar" role="img" aria-label="80 percent required threshold"><div class="leap-cert-bar-fill"></div></div><div class="leap-cert-label">Reflections posted</div></div><div class="leap-cert-card _light"><span class="leap-cert-req-tag">Programme requirement · min. 80%</span><div class="leap-cert-pct">80%</div><div class="leap-cert-bar" role="img" aria-label="80 percent required threshold"><div class="leap-cert-bar-fill"></div></div><div class="leap-cert-label">Sessions attended</div></div></div>
+    <p class="leap-glance-note">Each requirement must independently reach 80%. A high percentage in one category cannot compensate for another below 80%. Excused absences count toward attendance.</p>
     <div class="leap-btn-row">
       <a href="register.html" class="leap-btn btn text-hover _primary"><span class="text-hover__inner"><span class="text-hover__elem text-hover__elem-1">Apply for LEAP</span><span class="text-hover__elem text-hover__elem-2" aria-hidden="true">Apply for LEAP</span></span></a>
-      <a href="programme.html" class="leap-btn btn text-hover _outline-dark"><span class="text-hover__inner"><span class="text-hover__elem text-hover__elem-1">Explore Programme</span><span class="text-hover__elem text-hover__elem-2" aria-hidden="true">Explore Programme</span></span></a>
+      <a href="free-resources.html" class="leap-btn btn text-hover _outline-dark"><span class="text-hover__inner"><span class="text-hover__elem text-hover__elem-1">Free Resources</span><span class="text-hover__elem text-hover__elem-2" aria-hidden="true">Free Resources</span></span></a>
+      <a href="programme.html" class="leap-btn btn text-hover _white"><span class="text-hover__inner"><span class="text-hover__elem text-hover__elem-1">Explore Programme</span><span class="text-hover__elem text-hover__elem-2" aria-hidden="true">Explore Programme</span></span></a>
     </div>
   </div>
 </section>
@@ -238,5 +328,6 @@
 </div>
 <script defer="defer" src="assets/leap/js/leap-env.js"></script>
 <script defer="defer" src="assets/leap/js/leap-mode.js"></script>
+<script defer="defer" src="assets/leap/js/leap-sample-week.js"></script>
 </body>
 </html>

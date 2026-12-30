@@ -1,11 +1,15 @@
 /* ==========================================================================
    LEAP Experience V2 — Free Resources Library Controller
    - Exact 9 client prototype catalogue entries shown strictly in Demo mode
-     (?demo=1 or server ENABLE_DEMO_MODE=true), sorted newest first.
-     Expected counts: All Types = 9 | Recorded Talks = 3 | Sermon Notes = 2
-                      Reading Lists = 2 | Devotional Guides = 2.
+     (window.LEAP_ENV.demoMode === true, ?demo=1, or server ENABLE_DEMO_MODE=true),
+     sorted newest first.
+     Expected counts: All types = 9 | Reading lists = 2 | Recorded talks = 3
+                      Devotional guides = 2 | Sermon notes = 2.
    - Dates match client prototype display text verbatim (no invented years).
    - Large-file advisory matches verbatim: "Large file. Use Wi-Fi if you can."
+   - Unavailable files open an accessible availability <dialog> explaining
+     that the official resource is awaiting publication. Never generates fake
+     files or claims an unavailable file was downloaded.
    - Production mode: reads strictly from GET /api/resources. Never silently
      falls back to example catalogue entries on errors or unconfigured DB.
    ========================================================================== */
@@ -17,6 +21,14 @@
     "sermon-notes": "Sermon notes",
     "reading-lists": "Reading list",
     "devotional-guides": "Devotional guide",
+  };
+
+  const FILTER_LABELS = {
+    "all": "All types",
+    "reading-lists": "Reading lists",
+    "recorded-talks": "Recorded talks",
+    "devotional-guides": "Devotional guides",
+    "sermon-notes": "Sermon notes",
   };
 
   // Exact 9 client-supplied catalogue examples (demonstration mode ONLY), newest first
@@ -32,10 +44,14 @@
     { id: "ex-09", title: "Devotional guide: 14 days in the Psalms for leaders under pressure", categorySlug: "devotional-guides", fileType: "PDF", sizeLabel: "410 KB", extra: "", addedLabel: "added Wed 24 Jun", largeFile: false },
   ];
 
-  const DL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M4 19h16"/></svg>';
+  const INFO_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M4 19h16"/></svg>';
 
   function esc(str) {
-    return String(str == null ? "" : str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
   }
 
   function formatSize(bytes) {
@@ -53,18 +69,124 @@
     return m + ":" + String(s).padStart(2, "0");
   }
 
+  function skeletonHtml() {
+    const row =
+      '<li class="leap-res-skel-row" aria-hidden="true">' +
+        '<div><span class="leap-skel leap-skel--title"></span><span class="leap-skel leap-skel--meta"></span></div>' +
+        '<div><span class="leap-skel leap-skel--btn"></span></div>' +
+      '</li>';
+    return row + row + row;
+  }
+
+  function setupDialogLightDismiss(dialog) {
+    if (!dialog || "closedBy" in HTMLDialogElement.prototype) return;
+    dialog.addEventListener("click", function (event) {
+      if (event.target !== dialog) return;
+      const rect = dialog.getBoundingClientRect();
+      const inside = (
+        rect.top <= event.clientY &&
+        event.clientY <= rect.top + rect.height &&
+        rect.left <= event.clientX &&
+        event.clientX <= rect.left + rect.width
+      );
+      if (!inside) dialog.close();
+    });
+  }
+
   function init() {
     const listEl = document.getElementById("leap-res-list");
     const countEl = document.getElementById("leap-res-count");
     const typeSelect = document.getElementById("leap-res-type");
     const demoNotice = document.getElementById("leap-res-demo-notice");
     const demoFoot = document.getElementById("leap-res-demo-foot");
+    const demoErrorBtn = document.getElementById("leap-res-demo-error-btn");
     const emptyEl = document.getElementById("leap-res-empty");
+    const dialog = document.getElementById("leap-res-dialog");
+    const dialogTitle = document.getElementById("leap-res-dialog-title");
+    const dialogBody = document.getElementById("leap-res-dialog-body");
+    const dialogClose = document.getElementById("leap-res-dialog-close");
+    const dialogEmail = document.getElementById("leap-res-dialog-email");
     if (!listEl || !typeSelect) return;
 
     let demoMode = false;
+    let firstLoad = true;
+    let currentItems = [];
+
+    if (dialog) {
+      setupDialogLightDismiss(dialog);
+      dialog.addEventListener("close", function () { dialog.returnValue = ""; });
+      if (dialogClose) {
+        dialogClose.addEventListener("click", function () { dialog.close(); });
+      }
+    }
+
+    function openAvailabilityDialog(item) {
+      if (!dialog || !dialogBody || !dialogTitle) return;
+      const typeLabel = CATEGORY_LABELS[item.categorySlug] || item.categorySlug;
+      const sizeStr = item.sizeLabel || formatSize(item.fileSizeBytes);
+      const extraStr = item.extra || formatDuration(item.durationSeconds);
+      const dateStr = item.addedLabel || (item.publishedDate ? "added " + item.publishedDate : "");
+      const isLarge = Boolean(item.largeFile || (item.fileSizeBytes && Number(item.fileSizeBytes) >= 15 * 1024 * 1024));
+
+      dialogTitle.textContent = item.title;
+      const kvRows = [
+        { label: "Category", value: typeLabel },
+        { label: "Format", value: item.fileType || "—" },
+        { label: "File Size", value: sizeStr || "—" },
+      ];
+      if (extraStr) kvRows.push({ label: item.fileType === "MP3" ? "Duration" : "Details", value: extraStr });
+      if (dateStr) kvRows.push({ label: "Added", value: dateStr.replace(/^added\s+/i, "") });
+
+      dialogBody.innerHTML =
+        '<div class="leap-kv-grid" style="margin-bottom:14px;">' +
+          kvRows.map(function (r) {
+            return '<div class="leap-kv-item"><span class="leap-kv-label">' + esc(r.label) + '</span><span class="leap-kv-value">' + esc(r.value) + '</span></div>';
+          }).join("") +
+        '</div>' +
+        (isLarge ? '<p style="margin:0 0 12px;"><span class="leap-res-row__advisory">Large file. Use Wi-Fi if you can.</span></p>' : '') +
+        '<p class="leap-dialog__notice"><strong>Official resource awaiting publication.</strong> Lead Africa Network has not yet supplied the approved downloadable file for this preview. No file has been downloaded.</p>';
+
+      if (dialogEmail) {
+        dialogEmail.href = "mailto:leap@lead-africa.com?subject=" + encodeURIComponent("Free Resource Request: " + item.title);
+      }
+
+      if (typeof dialog.showModal === "function") dialog.showModal();
+      else dialog.setAttribute("open", "");
+    }
+
+    function updateFilterOptionCounts(allItems) {
+      const counts = { all: allItems.length };
+      allItems.forEach(function (i) {
+        counts[i.categorySlug] = (counts[i.categorySlug] || 0) + 1;
+      });
+      Array.from(typeSelect.options).forEach(function (opt) {
+        const label = FILTER_LABELS[opt.value] || opt.textContent;
+        const c = counts[opt.value] || 0;
+        opt.textContent = label + " (" + c + ")";
+      });
+    }
+
+    function renderErrorState(message) {
+      listEl.innerHTML = "";
+      listEl.setAttribute("aria-busy", "false");
+      if (countEl) countEl.textContent = "Unavailable";
+      if (emptyEl) {
+        emptyEl.hidden = false;
+        emptyEl.innerHTML =
+          '<h2>Resources temporarily unavailable</h2>' +
+          '<p>' + esc(message || "We could not load the resource library right now. Please try again or email leap@lead-africa.com.") + '</p>' +
+          '<div class="leap-btn-row" style="justify-content:center;margin-top:0;">' +
+            '<button type="button" class="leap-btn btn _primary" id="leap-res-retry-btn">Try again</button>' +
+            '<a href="mailto:leap@lead-africa.com?subject=Free%20Resources" class="leap-btn btn _outline-dark">Email LEAP Team</a>' +
+          '</div>';
+        const retryBtn = document.getElementById("leap-res-retry-btn");
+        if (retryBtn) retryBtn.addEventListener("click", load);
+      }
+    }
 
     function renderRows(items, isDemo, filterVal) {
+      currentItems = items;
+      listEl.setAttribute("aria-busy", "false");
       if (countEl) {
         const noun = items.length === 1 ? "1 file" : items.length + " files";
         countEl.textContent = isDemo && filterVal === "all"
@@ -75,7 +197,17 @@
         listEl.innerHTML = "";
         if (emptyEl) {
           emptyEl.hidden = false;
-          emptyEl.innerHTML = '<h2>No published resources yet</h2><p>Approved files from Lead Africa Network will appear here once released. Questions? Email <a href="mailto:leap@lead-africa.com">leap@lead-africa.com</a>.</p>';
+          const isFiltered = filterVal && filterVal !== "all";
+          emptyEl.innerHTML = isFiltered
+            ? '<h2>No matching resources</h2><p>There are no resources in this category right now.</p><button type="button" class="leap-btn btn _outline-dark" id="leap-res-clear-filter">Show all resources</button>'
+            : '<h2>No published resources yet</h2><p>Approved files from Lead Africa Network will appear here once released. Questions? Email <a href="mailto:leap@lead-africa.com">leap@lead-africa.com</a>.</p>';
+          const clearBtn = document.getElementById("leap-res-clear-filter");
+          if (clearBtn) {
+            clearBtn.addEventListener("click", function () {
+              typeSelect.value = "all";
+              load();
+            });
+          }
         }
         return;
       }
@@ -89,8 +221,8 @@
         const isLarge = Boolean(item.largeFile || (item.fileSizeBytes && Number(item.fileSizeBytes) >= 15 * 1024 * 1024));
         const metaParts = [typeLabel, item.fileType, sizeStr, extraStr, dateStr].filter(Boolean);
         const btnHtml = !isDemo && item.id && item.externalUrl
-          ? '<a href="/api/resources/' + encodeURIComponent(item.id) + '/download" class="leap-res-dl-btn" target="_blank" rel="noopener noreferrer">' + DL_ICON + '<span>Download</span></a>'
-          : '<button type="button" class="leap-res-dl-btn" disabled title="Mockup preview — actual resource files are not supplied">' + DL_ICON + '<span>Preview Only</span></button>';
+          ? '<a href="/api/resources/' + encodeURIComponent(item.id) + '/download" class="leap-res-dl-btn" target="_blank" rel="noopener noreferrer">' + INFO_ICON + '<span>Download</span></a>'
+          : '<button type="button" class="leap-res-dl-btn" data-res-preview="' + esc(item.id) + '" aria-label="View availability for ' + esc(item.title) + '">' + INFO_ICON + '<span>View availability</span></button>';
 
         return (
           '<li class="leap-res-row">' +
@@ -105,24 +237,51 @@
           '</li>'
         );
       }).join("");
+
+      listEl.querySelectorAll("[data-res-preview]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const id = btn.getAttribute("data-res-preview");
+          const found = currentItems.find(function (x) { return x.id === id; });
+          if (found) openAvailabilityDialog(found);
+        });
+      });
+    }
+
+    function showSkeleton() {
+      if (emptyEl) emptyEl.hidden = true;
+      if (countEl) countEl.textContent = "Loading…";
+      listEl.setAttribute("aria-busy", "true");
+      listEl.innerHTML = skeletonHtml();
     }
 
     async function load() {
       const cat = typeSelect.value || "all";
       if (demoMode) {
-        const filtered = cat === "all"
-          ? CLIENT_DEMO_CATALOGUE.slice()
-          : CLIENT_DEMO_CATALOGUE.filter(function (i) { return i.categorySlug === cat; });
-        renderRows(filtered, true, cat);
+        updateFilterOptionCounts(CLIENT_DEMO_CATALOGUE);
+        const applyDemo = function () {
+          const filtered = cat === "all"
+            ? CLIENT_DEMO_CATALOGUE.slice()
+            : CLIENT_DEMO_CATALOGUE.filter(function (i) { return i.categorySlug === cat; });
+          renderRows(filtered, true, cat);
+        };
+        if (firstLoad) {
+          firstLoad = false;
+          showSkeleton();
+          setTimeout(applyDemo, 220);
+        } else {
+          applyDemo();
+        }
         return;
       }
 
+      showSkeleton();
       try {
         const res = await fetch("/api/resources?category=" + encodeURIComponent(cat), { headers: { Accept: "application/json" } });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
         if (!data.configured) {
           listEl.innerHTML = "";
+          listEl.setAttribute("aria-busy", "false");
           if (countEl) countEl.textContent = "0 files";
           if (emptyEl) {
             emptyEl.hidden = false;
@@ -132,16 +291,18 @@
         }
         renderRows(Array.isArray(data.resources) ? data.resources : [], false, cat);
       } catch {
-        listEl.innerHTML = "";
-        if (countEl) countEl.textContent = "Unavailable";
-        if (emptyEl) {
-          emptyEl.hidden = false;
-          emptyEl.innerHTML = '<h2>Resources temporarily unavailable</h2><p>We could not load the resource library right now. Please try again later or email <a href="mailto:leap@lead-africa.com">leap@lead-africa.com</a>.</p>';
-        }
+        renderErrorState("We could not load the resource library right now. Please try again later or email leap@lead-africa.com.");
       }
     }
 
     typeSelect.addEventListener("change", load);
+
+    if (demoErrorBtn) {
+      demoErrorBtn.addEventListener("click", function () {
+        if (!demoMode) return;
+        renderErrorState("Simulated recoverable error (demonstration). Click “Try again” to reload all nine example entries.");
+      });
+    }
 
     (window.LEAP_MODE ? window.LEAP_MODE.getConfig() : Promise.resolve({ demoMode: false })).then(function (cfg) {
       demoMode = Boolean(cfg.demoMode);

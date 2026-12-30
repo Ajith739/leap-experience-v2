@@ -110,7 +110,15 @@ export function createAppServer() {
       return;
     }
 
-    const rel = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
+    const CLEAN_ROUTES = {
+      '/register': 'register.html',
+      '/sample-week': 'sample-week.html',
+      '/free-resources': 'free-resources.html',
+      '/check': 'check.html',
+      '/privacy': 'privacy-policy.html',
+      '/privacy-policy': 'privacy-policy.html',
+    };
+    const rel = pathname === '/' ? 'index.html' : (CLEAN_ROUTES[pathname] || pathname.replace(/^\/+/, ''));
     const filePath = path.resolve(ROOT, rel);
     if (!filePath.startsWith(ROOT) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
       res.statusCode = 404;

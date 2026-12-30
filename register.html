@@ -22,6 +22,7 @@
 <link rel="preload" href="assets/2842e150d6666a9f53bb.woff" as="font" type="font/woff" crossorigin>
 <script defer="defer" src="main.js"></script>
 <link href="main.css" rel="stylesheet">
+<link href="assets/leap/css/visitor-pages.css" rel="stylesheet">
 </head>
 <body class="page-inner leap-utility">
 <a href="#main-content" class="leap-skip-link">Skip to content</a>
@@ -154,8 +155,14 @@
         <li><button type="button" class="leap-hstep" data-step="4" role="tab" aria-selected="false">5. Referee Details</button></li>
         <li><button type="button" class="leap-hstep" data-step="5" role="tab" aria-selected="false">6. Payment</button></li>
       </ol>
-      <div class="leap-progress-track" aria-hidden="true"><div class="leap-progress-fill" id="leap-progress-fill"></div></div>
-      <p id="leap-step-status" style="font-size:14px;font-weight:500;color:#595959;margin:0 0 18px;">Step 1 of 6 &middot; Personal Details</p>
+      <div class="leap-progress-track" id="leap-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Application completion progress"><div class="leap-progress-fill" id="leap-progress-fill" style="width:0%"></div></div>
+      <div class="leap-reg-progress-meta">
+        <span id="leap-step-status"><strong>Step 1 of 6</strong> &middot; Personal Details</span>
+        <span class="leap-reg-progress-stats">
+          <span id="leap-step-counts">0 completed &middot; 6 remaining</span>
+          <span class="leap-reg-progress-pct" id="leap-step-pct">0% complete</span>
+        </span>
+      </div>
 
       <div id="leap-outcome-view" hidden></div>
 
@@ -202,6 +209,7 @@
             </div>
             <div class="leap-consent-item">
               <label class="leap-check-row" style="margin-bottom:0;"><input id="c-storage" type="checkbox" required> <span>I agree that Lead Africa Network may securely store and process my application information, including my ministry context, for admission review.</span></label>
+              <p class="leap-reg-note" style="margin-left:30px;">Note: Storage and legal wording remain subject to confirmation by Lead Africa Network’s legal adviser.</p>
               <span class="leap-field-error" id="err-c-storage" aria-live="polite"></span>
             </div>
             <div class="leap-consent-item">
@@ -385,14 +393,24 @@
               </div>
               <div class="leap-field">
                 <label for="mpesa-currency">Currency <span class="leap-field-req" aria-hidden="true">*</span></label>
-                <select id="mpesa-currency">
-                  <option value="KES">Kenyan shilling (KES)</option>
-                  <option value="USD">US dollar (USD)</option>
+                <select id="mpesa-currency" required>
+                  <option value="">Choose currency</option>
+                  <option value="KES" selected>Kenyan shilling (KES)</option>
                   <option value="UGX">Ugandan shilling (UGX)</option>
                   <option value="TZS">Tanzanian shilling (TZS)</option>
+                  <option value="RWF">Rwandan franc (RWF)</option>
+                  <option value="ETB">Ethiopian birr (ETB)</option>
+                  <option value="NGN">Nigerian naira (NGN)</option>
+                  <option value="GHS">Ghanaian cedi (GHS)</option>
+                  <option value="ZMW">Zambian kwacha (ZMW)</option>
+                  <option value="ZAR">South African rand (ZAR)</option>
+                  <option value="USD">US dollar (USD)</option>
+                  <option value="OTHER">Other</option>
                 </select>
+                <span class="leap-field-error" id="err-mpesa-currency" aria-live="polite"></span>
               </div>
             </div>
+            <p class="leap-reg-note" style="margin-top:10px;">Note: The exchange rate staff use to verify M-Pesa till payments made in local currencies is pending confirmation by Lead Africa Network.</p>
             <p class="leap-pay-disclaimer">This payment confirmation stays unverified until LAN’s office checks it. Your place is confirmed only after that check.</p>
           </div>
 
