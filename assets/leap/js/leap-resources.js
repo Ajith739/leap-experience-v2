@@ -133,18 +133,22 @@
         { label: "Category", value: typeLabel },
         { label: "Format", value: item.fileType || "—" },
         { label: "File Size", value: sizeStr || "—" },
+        { label: "Added", value: dateStr ? dateStr.replace(/^added\s+/i, "") : "—" },
+        { label: "Publication Status", value: item.localUrl ? "Available" : "Awaiting client file" },
       ];
-      if (extraStr) kvRows.push({ label: item.fileType === "MP3" ? "Duration" : "Details", value: extraStr });
-      if (dateStr) kvRows.push({ label: "Added", value: dateStr.replace(/^added\s+/i, "") });
+      const filteredRows = kvRows.filter(function (r) { return r.value && r.value !== "—"; });
+      if (extraStr) filteredRows.splice(3, 0, { label: item.fileType === "MP3" ? "Duration" : "Details", value: extraStr });
 
       dialogBody.innerHTML =
         '<div class="leap-kv-grid" style="margin-bottom:14px;">' +
-          kvRows.map(function (r) {
+          filteredRows.map(function (r) {
             return '<div class="leap-kv-item"><span class="leap-kv-label">' + esc(r.label) + '</span><span class="leap-kv-value">' + esc(r.value) + '</span></div>';
           }).join("") +
         '</div>' +
         (isLarge ? '<p style="margin:0 0 12px;"><span class="leap-res-row__advisory">Large file. Use Wi-Fi if you can.</span></p>' : '') +
-        '<p class="leap-dialog__notice"><strong>Official resource awaiting publication.</strong> Lead Africa Network has not yet supplied the approved downloadable file for this preview. No file has been downloaded.</p>';
+        (item.localUrl
+          ? '<p style="margin:0 0 12px;"><a href="' + esc(item.localUrl) + '" class="leap-btn btn _primary" download>Download file</a></p>'
+          : '<p class="leap-dialog__notice"><strong>Official resource awaiting publication.</strong> Lead Africa Network has not yet supplied the approved downloadable file for this preview. No file has been downloaded.</p>');
 
       if (dialogEmail) {
         dialogEmail.href = "mailto:leap@lead-africa.com?subject=" + encodeURIComponent("Free Resource Request: " + item.title);

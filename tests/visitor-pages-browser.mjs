@@ -263,15 +263,16 @@ try {
     await shot('register_step1_desktop.png');
   });
 
-  await test('register.html: sample fill -> 100%, M-Pesa validation & Application Received (no verified receipt)', async () => {
+  await test('register.html: sample fill -> 83% pre-submit (never 100%), M-Pesa validation, submit -> 100% & PDF download', async () => {
     await goto('/register.html');
     await cdp.eval(`document.getElementById('leap-demo-fill-btn').click();`);
     const filled = await cdp.eval(`return {
       counts: document.getElementById('leap-step-counts').textContent,
       pct: document.getElementById('leap-step-pct').textContent,
+      status: document.getElementById('leap-step-status').textContent,
     };`);
-    assert.equal(filled.counts, '6 completed · 0 remaining');
-    assert.equal(filled.pct, '100% complete');
+    assert.equal(filled.counts, '5 completed · 1 remaining');
+    assert.equal(filled.pct, '83% complete', 'Progress MUST NOT reach 100% before successful submission');
 
     // Jump to step 6 and test future date rejection
     await cdp.eval(`
@@ -303,12 +304,16 @@ try {
     await wait(600);
 
     const rec = await cdp.eval(`return {
+      pct: document.getElementById('leap-step-pct').textContent,
+      counts: document.getElementById('leap-step-counts').textContent,
       text: document.getElementById('leap-outcome-view').textContent,
       hasVerifiedReceiptBtn: Boolean(document.getElementById('leap-view-receipt')),
       hasReportAckBtn: Boolean(document.getElementById('leap-view-report-ack')),
       hasAppAckBtn: Boolean(document.getElementById('leap-view-app-ack')),
       hasHomeLink: Boolean(document.querySelector('#leap-outcome-view a[href="index.html"]')),
     };`);
+    assert.equal(rec.pct, '100% complete', 'Progress reaches 100% ONLY upon submission');
+    assert.equal(rec.counts, '6 completed · 0 remaining');
     assert.match(rec.text, /Application Received/);
     assert.match(rec.text, /Pay in 3 Instalments/);
     assert.match(rec.text, /Instalments 2 and 3 — to pay later/);
@@ -318,10 +323,26 @@ try {
     assert.equal(rec.hasAppAckBtn, true);
     assert.equal(rec.hasHomeLink, true);
 
-    // Open Payment Report Acknowledgement and ensure marked Not Proof of Payment
+    // Verify valid PDF output from pure generator
+    const pdfCheck = await cdp.eval(`
+      const s = window.LEAP_DEMO_PDF.build({
+        banner: 'DEMONSTRATION ACKNOWLEDGEMENT - NOT PROOF OF PAYMENT',
+        title: 'Payment Report Acknowledgement',
+        rows: [{ label: 'Reference', value: 'DEMO-APP-TEST' }],
+        note: 'Demo test note.',
+      });
+      return { starts: s.startsWith('%PDF-1.4'), ends: s.trimEnd().endsWith('%%EOF'), hasBanner: s.includes('NOT PROOF OF PAYMENT'), hasRef: s.includes('DEMO-APP-TEST') };
+    `);
+    assert.ok(pdfCheck.starts && pdfCheck.ends && pdfCheck.hasBanner && pdfCheck.hasRef, 'Generated PDF must be valid PDF-1.4 with watermark');
+
+    // Open Payment Report Acknowledgement and ensure PDF button & Not Proof of Payment badge exist
     await cdp.eval(`document.getElementById('leap-view-report-ack').click();`);
-    const ackText = await cdp.eval(`return document.getElementById('leap-outcome-view').textContent;`);
-    assert.match(ackText, /Not Proof of Payment/i);
+    const ack = await cdp.eval(`return {
+      text: document.getElementById('leap-outcome-view').textContent,
+      hasPdfBtn: Boolean(document.getElementById('leap-dl-report-ack-pdf')),
+    };`);
+    assert.match(ack.text, /Not Proof of Payment/i);
+    assert.equal(ack.hasPdfBtn, true);
     await shot('register_received_mpesa_desktop.png');
   });
 
@@ -396,33 +417,36 @@ try {
     assert.ok(init.hasApply && init.hasResources && init.hasExplore);
     assert.match(init.pledgeText, /whether in person or online/);
 
-    // Toggle 3 activities -> 3/7 = 43%
-    await cdp.eval(`
-      const cbs = document.querySelectorAll('.leap-sw-check');
-      cbs[0].click(); cbs[1].click(); cbs[2].click();
-    `);
-    const p3 = await cdp.eval(`return {
-      pct: document.getElementById('leap-sw-pct').textContent,
-      done: document.getElementById('leap-sw-completed').textContent,
-      rem: document.getElementById('leap-sw-remaining').textContent,
-      aria: document.getElementById('leap-sw-bar-track').getAttribute('aria-valuenow'),
-    };`);
-    assert.equal(p3.pct, '43%');
-    assert.equal(p3.done, '3 of 7');
-    assert.equal(p3.rem, '4 remaining');
-    assert.equal(p3.aria, '43');
+    // Verify ALL 8 expected progress percentages (0/7 through 7/7)
+    const expectedPcts = ['0%', '14%', '29%', '43%', '57%', '71%', '86%', '100%'];
+    assert.equal(await cdp.eval(`return document.getElementById('leap-sw-pct').textContent;`), '0%');
+    for (let i = 0; i < 7; i += 1) {
+      await cdp.eval(`document.querySelectorAll('.leap-sw-check')[${i}].click();`);
+      const st = await cdp.eval(`return {
+        pct: document.getElementById('leap-sw-pct').textContent,
+        done: document.getElementById('leap-sw-completed').textContent,
+        rem: document.getElementById('leap-sw-remaining').textContent,
+        aria: document.getElementById('leap-sw-bar-track').getAttribute('aria-valuenow'),
+      };`);
+      assert.equal(st.pct, expectedPcts[i + 1], `Activity ${i + 1} expected ${expectedPcts[i + 1]}, got ${st.pct}`);
+      assert.equal(st.done, `${i + 1} of 7`);
+      assert.equal(st.rem, `${6 - i} remaining`);
+      assert.equal(st.aria, expectedPcts[i + 1].replace('%', ''));
+    }
 
-    // Toggle all 7 -> 100% then reset -> 0%
-    await cdp.eval(`
-      document.querySelectorAll('.leap-sw-check').forEach(cb => { if (!cb.checked) cb.click(); });
-      document.querySelector('.leap-sw-tracker').scrollIntoView({ behavior: 'instant', block: 'start' });
-    `);
-    await wait(200);
+    // Unchecking reduces progress from 100% to 86%
+    await cdp.eval(`document.querySelectorAll('.leap-sw-check')[6].click();`);
+    assert.equal(await cdp.eval(`return document.getElementById('leap-sw-pct').textContent;`), '86%');
+    await cdp.eval(`document.querySelectorAll('.leap-sw-check')[6].click();`);
     assert.equal(await cdp.eval(`return document.getElementById('leap-sw-pct').textContent;`), '100%');
+
+    await cdp.eval(`document.querySelector('.leap-sw-tracker').scrollIntoView({ behavior: 'instant', block: 'start' });`);
+    await wait(200);
     await shot('sample-week_tracker_desktop.png');
     await cdp.eval(`document.querySelector('.leap-pledge-card').scrollIntoView({ behavior: 'instant', block: 'center' });`);
     await wait(200);
     await shot('sample-week_pledge_desktop.png');
+    assert.match(await cdp.eval(`return document.querySelector('.leap-pledge-card').textContent;`), /Draft wording/i);
     await cdp.eval(`document.getElementById('leap-sw-reset').click();`);
     assert.equal(await cdp.eval(`return document.getElementById('leap-sw-pct').textContent;`), '0%');
 
@@ -487,8 +511,15 @@ try {
   });
 
   // 4. Certificate Check page
-  await test('check.html: all 5 states, privacy on manual lookup, direct ?share= tokens stay local', async () => {
+  await test('check.html & /check: all 5 states, privacy, clean URL query params stay local', async () => {
     const apiBefore = apiCalls.length;
+
+    // Clean URL with share param
+    await goto('/check?share=DEMO-SHARE-LINK');
+    const cleanShare = await cdp.eval(`return document.getElementById('leap-check-result').textContent;`);
+    assert.match(cleanShare, /Authorised Link/i);
+    assert.match(cleanShare, /Demo Certificate Holder/);
+    assert.equal(apiCalls.length, apiBefore, 'Clean /check?share=... must NOT call /api/');
 
     // Direct valid share link
     await goto('/check.html?share=DEMO-SHARE-LINK');
@@ -556,17 +587,41 @@ try {
     assert.match(priv.body, /not in force until the Program Director approves it/);
   });
 
-  // 6. Responsive overflow sweep across all 6 required widths
+  // 6. Technical hygiene: duplicate IDs, broken images, dead buttons, fonts
+  await test('Technical hygiene: zero duplicate IDs, zero broken images, fonts loaded on all 5 visitor pages', async () => {
+    const PAGES_CHECK = ['/register.html', '/sample-week.html', '/free-resources.html', '/check.html', '/privacy-policy.html'];
+    for (const p of PAGES_CHECK) {
+      await goto(p, 1440, 900);
+      const report = await cdp.eval(`
+        const ids = Array.from(document.querySelectorAll('[id]')).map(e => e.id);
+        const counts = {};
+        const dups = [];
+        for (const id of ids) { counts[id] = (counts[id] || 0) + 1; if (counts[id] === 2) dups.push(id); }
+        const brokenImgs = Array.from(document.querySelectorAll('img')).filter(i => i.offsetParent !== null && (!i.complete || i.naturalWidth === 0)).map(i => i.getAttribute('src'));
+        const emptyBtns = Array.from(document.querySelectorAll('button')).filter(b => b.offsetParent !== null && !b.textContent.trim() && !b.getAttribute('aria-label')).length;
+        const loadedFonts = Array.from(document.fonts).filter(f => f.status === 'loaded').length;
+        return { dups, brokenImgs, emptyBtns, loadedFonts };
+      `);
+      assert.deepEqual(report.dups, [], `${p} has duplicate IDs: ${report.dups.join(', ')}`);
+      assert.deepEqual(report.brokenImgs, [], `${p} has broken visible images: ${report.brokenImgs.join(', ')}`);
+      assert.equal(report.emptyBtns, 0, `${p} has buttons without text or aria-label`);
+      assert.ok(report.loadedFonts > 0, `${p} failed to load custom fonts`);
+    }
+  });
+
+  // 7. Responsive overflow sweep across ALL 8 required widths
   const VIEWPORTS = [
+    [320, 640],
     [375, 812],
     [390, 844],
+    [430, 932],
     [768, 1024],
     [1024, 768],
     [1440, 900],
     [1920, 1080],
   ];
   const PAGES = ['/register.html', '/sample-week.html', '/free-resources.html', '/check.html', '/privacy-policy.html'];
-  await test('Responsive sweep (375, 390, 768, 1024, 1440, 1920): zero horizontal overflow on all 5 visitor pages', async () => {
+  await test('Responsive sweep (320, 375, 390, 430, 768, 1024, 1440, 1920): zero horizontal overflow on all 5 visitor pages', async () => {
     for (const p of PAGES) {
       for (const [w, h] of VIEWPORTS) {
         await goto(p, w, h);
@@ -575,8 +630,11 @@ try {
           iw: window.innerWidth,
         };`);
         assert.ok(overflow.sw <= overflow.iw + 1, `${p} at ${w}x${h} overflowed: scrollWidth=${overflow.sw} > innerWidth=${overflow.iw}`);
-        if (w === 390 && (p === '/sample-week.html' || p === '/privacy-policy.html' || p === '/register.html')) {
-          await shot(`${p.replace('/', '').replace('.html', '')}_390.png`);
+        if (w === 320 && (p === '/register.html' || p === '/sample-week.html' || p === '/free-resources.html' || p === '/check.html' || p === '/privacy-policy.html')) {
+          await shot(`${p.replace('/', '').replace('.html', '')}_320.png`);
+        }
+        if (w === 768 && (p === '/sample-week.html' || p === '/register.html')) {
+          await shot(`${p.replace('/', '').replace('.html', '')}_768.png`);
         }
       }
     }

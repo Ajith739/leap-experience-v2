@@ -858,3 +858,28 @@
     justify-content: center;
   }
 }
+
+/* Ultra-narrow mobile (320px) hardening */
+@media (max-width: 360px) {
+  .leap-sw-weeks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .leap-sw-tracker,
+  .leap-sw-progress-card,
+  .leap-pledge-card {
+    padding: 16px 14px;
+  }
+  .leap-dialog__inner {
+    padding: 18px 16px;
+  }
+  .leap-check-link-sample .leap-demo-btn {
+    width: 100%;
+  }
+  .leap-res-type-wrap {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .leap-res-type-select {
+    width: 100%;
+  }
+}

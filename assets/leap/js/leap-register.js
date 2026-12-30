@@ -85,6 +85,161 @@
 
   const CHECK_SVG = '<span class="leap-hstep__check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span>';
 
+  /* Zero-dependency minimal valid PDF-1.4 generator (A4, LEAP branded header,
+     generous margins, unmistakable demonstration banner). Works offline/static. */
+  function pdfEsc(str) {
+    return String(str == null ? "" : str)
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[\u201C\u201D]/g, '"')
+      .replace(/[\u2013\u2014]/g, "-")
+      .replace(/\u00B7/g, "|")
+      .replace(/[^\x20-\x7E]/g, " ")
+      .replace(/\\/g, "\\\\")
+      .replace(/\(/g, "\\(")
+      .replace(/\)/g, "\\)");
+  }
+
+  function wrapPdfText(text, maxChars) {
+    const words = String(text || "").split(/\s+/).filter(Boolean);
+    const lines = [];
+    let cur = "";
+    words.forEach(function (w) {
+      if ((cur + (cur ? " " : "") + w).length <= maxChars) {
+        cur = cur ? cur + " " + w : w;
+      } else {
+        if (cur) lines.push(cur);
+        cur = w;
+      }
+    });
+    if (cur) lines.push(cur);
+    return lines.length ? lines : [""];
+  }
+
+  function buildDemoPdfBytes(opts) {
+    const W = 595; // A4 width pt
+    const H = 842; // A4 height pt
+    const M = 48;  // margin pt
+    const cmds = [];
+
+    // Header band (LEAP dark + orange accent bar)
+    cmds.push("0.047 0.047 0.047 rg");
+    cmds.push("0 " + (H - 86) + " " + W + " 86 re f");
+    cmds.push("0.957 0.290 0.153 rg");
+    cmds.push("0 " + (H - 92) + " " + W + " 6 re f");
+
+    // Brand text in header
+    cmds.push("1 1 1 rg");
+    cmds.push("BT /F2 20 Tf " + M + " " + (H - 42) + " Td (" + pdfEsc("LEAP Experience") + ") Tj ET");
+    cmds.push("0.85 0.85 0.85 rg");
+    cmds.push("BT /F1 10 Tf " + M + " " + (H - 60) + " Td (" + pdfEsc("Leadership Enrichment Accelerated Program  |  Lead Africa Network") + ") Tj ET");
+
+    // Demonstration watermark banner
+    let y = H - 134;
+    cmds.push("1.000 0.961 0.902 rg 0.910 0.780 0.557 RG 0.8 w");
+    cmds.push(M + " " + y + " " + (W - M * 2) + " 28 re B");
+    cmds.push("0.420 0.255 0.000 rg");
+    cmds.push("BT /F2 9.5 Tf " + (M + 12) + " " + (y + 10) + " Td (" + pdfEsc(opts.banner || "DEMONSTRATION DOCUMENT - NOT PROOF OF PAYMENT") + ") Tj ET");
+
+    // Document title & subtitle
+    y -= 34;
+    cmds.push("0.047 0.047 0.047 rg");
+    cmds.push("BT /F2 18 Tf " + M + " " + y + " Td (" + pdfEsc(opts.title || "LEAP Document") + ") Tj ET");
+    y -= 18;
+    if (opts.subtitle) {
+      cmds.push("0.349 0.349 0.349 rg");
+      wrapPdfText(opts.subtitle, 82).forEach(function (line) {
+        cmds.push("BT /F1 10 Tf " + M + " " + y + " Td (" + pdfEsc(line) + ") Tj ET");
+        y -= 14;
+      });
+      y -= 6;
+    }
+
+    // Key-value table
+    const rows = Array.isArray(opts.rows) ? opts.rows : [];
+    const colLabelX = M + 12;
+    const colValX = M + 190;
+    rows.forEach(function (row, idx) {
+      const valLines = wrapPdfText(row.value || "-", 50);
+      const rowH = Math.max(26, valLines.length * 14 + 12);
+      if (idx % 2 === 0) {
+        cmds.push("0.973 0.969 0.953 rg");
+        cmds.push(M + " " + (y - rowH) + " " + (W - M * 2) + " " + rowH + " re f");
+      }
+      cmds.push("0.882 0.882 0.867 RG 0.5 w");
+      cmds.push(M + " " + (y - rowH) + " " + (W - M * 2) + " " + rowH + " re S");
+
+      cmds.push("0.349 0.349 0.349 rg");
+      cmds.push("BT /F2 9 Tf " + colLabelX + " " + (y - 17) + " Td (" + pdfEsc(String(row.label || "").toUpperCase()) + ") Tj ET");
+
+      cmds.push("0.047 0.047 0.047 rg");
+      valLines.forEach(function (vl, li) {
+        cmds.push("BT /F1 10.5 Tf " + colValX + " " + (y - 17 - li * 14) + " Td (" + pdfEsc(vl) + ") Tj ET");
+      });
+      y -= rowH;
+    });
+
+    // Notes block
+    if (opts.note) {
+      y -= 26;
+      cmds.push("0.28 0.28 0.28 rg");
+      wrapPdfText(opts.note, 82).forEach(function (line) {
+        if (y < 84) return;
+        cmds.push("BT /F1 9.5 Tf " + M + " " + y + " Td (" + pdfEsc(line) + ") Tj ET");
+        y -= 13;
+      });
+    }
+
+    // Footer rule & line
+    cmds.push("0.882 0.882 0.867 RG 0.6 w");
+    cmds.push(M + " 56 m " + (W - M) + " 56 l S");
+    cmds.push("0.349 0.349 0.349 rg");
+    cmds.push("BT /F1 8.5 Tf " + M + " 40 Td (" + pdfEsc("Lead Africa Network  |  leap@lead-africa.com  |  Generated locally for client demonstration preview") + ") Tj ET");
+
+    const stream = cmds.join("\n");
+    const objects = [
+      "1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj",
+      "2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj",
+      "3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 " + W + " " + H + "] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >> endobj",
+      "4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj",
+      "5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj",
+      "6 0 obj << /Length " + stream.length + " >> stream\n" + stream + "\nendstream endobj",
+    ];
+
+    let pdf = "%PDF-1.4\n";
+    const offsets = [0];
+    objects.forEach(function (obj) {
+      offsets.push(pdf.length);
+      pdf += obj + "\n";
+    });
+    const xrefPos = pdf.length;
+    pdf += "xref\n0 " + (objects.length + 1) + "\n";
+    pdf += "0000000000 65535 f \n";
+    for (let i = 1; i <= objects.length; i += 1) {
+      pdf += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+    }
+    pdf += "trailer << /Size " + (objects.length + 1) + " /Root 1 0 R >>\nstartxref\n" + xrefPos + "\n%%EOF";
+    return pdf;
+  }
+
+  function triggerPdfDownload(filename, opts) {
+    const pdfStr = buildDemoPdfBytes(opts);
+    const bytes = new Uint8Array(pdfStr.length);
+    for (let i = 0; i < pdfStr.length; i += 1) bytes[i] = pdfStr.charCodeAt(i) & 0xff;
+    const blob = new Blob([bytes], { type: "application/pdf" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    return pdfStr;
+  }
+
+  // Expose pure builder for automated verification (non-sensitive helper only)
+  window.LEAP_DEMO_PDF = { build: buildDemoPdfBytes };
+
   function formatLocalTimestamp(dateObj) {
     const d = dateObj || new Date();
     try {
@@ -300,24 +455,25 @@
 
     function recalculateProgress() {
       const doneSet = new Set();
-      for (let i = 0; i <= 5; i += 1) {
-        if (i === 5) {
-          // Step 6 radios have defaults, so only count it complete once reached/reviewed or completed
-          if (state.maxVisited >= 5 && isStepValid(5)) doneSet.add(5);
-        } else if (isStepValid(i)) {
-          doneSet.add(i);
-        }
+      for (let i = 0; i <= 4; i += 1) {
+        if (isStepValid(i)) doneSet.add(i);
       }
+      // Step 6 (Payment & Submit) only counts as completed AFTER submission,
+      // so progress NEVER reaches 100% before successful application submission.
+      if (state.completed) doneSet.add(5);
       state.completedSteps = doneSet;
       const doneCount = state.completed ? 6 : doneSet.size;
       const remainingCount = 6 - doneCount;
       const pct = Math.round((doneCount / 6) * 100);
+      const paymentReady = !state.completed && state.maxVisited >= 5 && isStepValid(5) && doneSet.size === 5;
 
       if (fillEl) fillEl.style.width = pct + "%";
       if (trackEl) trackEl.setAttribute("aria-valuenow", String(pct));
       if (statusEl) {
         if (state.completed) {
           statusEl.innerHTML = "<strong>Application received</strong> &middot; All 6 steps completed";
+        } else if (paymentReady) {
+          statusEl.innerHTML = "<strong>Step 6 of 6</strong> &middot; Payment &mdash; Ready to submit";
         } else {
           statusEl.innerHTML = "<strong>Step " + (state.step + 1) + " of 6</strong> &middot; " + esc(STEP_NAMES[state.step]);
         }
@@ -327,7 +483,7 @@
       }
       if (pctEl) {
         pctEl.textContent = pct + "% complete";
-        pctEl.classList.toggle("is-complete", pct === 100);
+        pctEl.classList.toggle("is-complete", state.completed && pct === 100);
       }
 
       pills.forEach(function (el) {
@@ -756,12 +912,36 @@
           '</div>' +
           '<p style="margin:0;font-size:14px;line-height:1.55;color:#4A4A4A;">' + (opts.demo ? "This is a demonstration acknowledgement only. No details were submitted to Lead Africa Network and this document is not proof of payment." : "Lead Africa Network reviews every application separately from payment verification. Keep your reference code for future enquiries.") + '</p>' +
           '<div class="leap-btn-row leap-no-print" style="margin-top:0;">' +
-            '<button type="button" class="leap-btn btn _primary" onclick="window.print()">Print / Save as PDF</button>' +
-            '<button type="button" class="leap-btn btn _outline-dark" id="leap-back-from-app-ack">Back to Application Received</button>' +
+            '<button type="button" class="leap-btn btn _primary" id="leap-dl-app-ack-pdf">Download PDF</button>' +
+            '<button type="button" class="leap-btn btn _outline-dark" onclick="window.print()">Print / Save as PDF</button>' +
+            '<button type="button" class="leap-btn btn _white" id="leap-back-from-app-ack">Back to Application Received</button>' +
           '</div>' +
         '</article>',
         true
       );
+      const dlAppAck = document.getElementById("leap-dl-app-ack-pdf");
+      if (dlAppAck) {
+        dlAppAck.addEventListener("click", function () {
+          triggerPdfDownload("LEAP-Demo-Acknowledgement-" + app.reference + ".pdf", {
+            banner: opts.demo ? "DEMONSTRATION ACKNOWLEDGEMENT - NOT PROOF OF PAYMENT" : "APPLICATION ACKNOWLEDGEMENT",
+            title: "Application Acknowledgement",
+            subtitle: "Confirms receipt of application details by Lead Africa Network.",
+            rows: [
+              { label: "Application Reference", value: app.reference },
+              { label: "Applicant", value: app.applicantName },
+              { label: "Email", value: email || "-" },
+              { label: "Submission Date", value: formatLocalTimestamp(sentAt || new Date()) },
+              { label: "Selected Plan", value: plan.name + " - " + plan.dueLabel },
+              { label: "Application Status", value: opts.demo ? "Received (Demonstration)" : "Received" },
+              { label: "Payment Status", value: payStatusTitle },
+              { label: "Cohort Admission", value: "Not yet decided" },
+            ],
+            note: opts.demo
+              ? "This is a frontend demonstration acknowledgement only. No personal details were sent to Lead Africa Network and this document is NOT proof of payment or admission."
+              : "Lead Africa Network reviews applications separately from payment verification. Keep your reference code for all enquiries.",
+          });
+        });
+      }
       const back = document.getElementById("leap-back-from-app-ack");
       if (back) back.addEventListener("click", function () { renderApplicationReceived(opts); });
     }
@@ -788,12 +968,32 @@
             '<div class="leap-kv-item"><span class="leap-kv-label">Status</span><span class="leap-kv-value">Awaiting Verification</span></div>' +
           '</div>' +
           '<div class="leap-btn-row leap-no-print" style="margin-top:0;">' +
-            '<button type="button" class="leap-btn btn _primary" onclick="window.print()">Print / Save as PDF</button>' +
-            '<button type="button" class="leap-btn btn _outline-dark" id="leap-back-ack">Back to Application Received</button>' +
+            '<button type="button" class="leap-btn btn _primary" id="leap-dl-report-ack-pdf">Download PDF</button>' +
+            '<button type="button" class="leap-btn btn _outline-dark" onclick="window.print()">Print / Save as PDF</button>' +
+            '<button type="button" class="leap-btn btn _white" id="leap-back-ack">Back to Application Received</button>' +
           '</div>' +
         '</article>',
         true
       );
+      const dlRep = document.getElementById("leap-dl-report-ack-pdf");
+      if (dlRep) {
+        dlRep.addEventListener("click", function () {
+          triggerPdfDownload("LEAP-Demo-MPesa-Report-" + app.reference + ".pdf", {
+            banner: opts.demo ? "DEMONSTRATION ACKNOWLEDGEMENT - NOT PROOF OF PAYMENT" : "AWAITING VERIFICATION - NOT PROOF OF PAYMENT",
+            title: "Payment Report Acknowledgement",
+            subtitle: "M-Pesa confirmation details recorded. NOT a verified receipt until LAN checks the till statement.",
+            rows: [
+              { label: "Application Reference", value: app.reference },
+              { label: "Applicant", value: app.applicantName },
+              { label: "Confirmation Code", value: opts.code },
+              { label: "Date Paid", value: opts.datePaid },
+              { label: "Reported Amount", value: opts.amount + " " + opts.currency },
+              { label: "Verification Status", value: "Awaiting Verification (Unverified)" },
+            ],
+            note: "This document confirms only that an M-Pesa confirmation code was reported. It is NOT a verified payment receipt and does NOT confirm a cohort place.",
+          });
+        });
+      }
       const back = document.getElementById("leap-back-ack");
       if (back) {
         back.addEventListener("click", function () {
@@ -829,41 +1029,60 @@
         false
       );
 
+      let simChosen = false;
+      function lockSim(fn) {
+        if (simChosen) return;
+        simChosen = true;
+        ["sim-success", "sim-fail", "sim-pending", "sim-cancel"].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) el.disabled = true;
+        });
+        fn();
+      }
+
       document.getElementById("sim-success").addEventListener("click", function () {
-        const rcNum = makeRef("DEMO-RCP");
-        state.previewReceipt = {
-          receiptNumber: rcNum,
-          applicationReference: app.reference,
-          paymentReference: pRef,
-          applicantName: app.applicantName,
-          planName: plan.name,
-          instalmentNumber: plan.code === "instalments" ? 1 : null,
-          amount: plan.amount,
-          remainingBalance: Math.max(0, plan.total - plan.amount),
-          currency: plan.currency,
-          paymentMethod: mLabel + " (Demonstration)",
-          confirmationReference: "DEMO-" + Math.random().toString(36).slice(2, 10).toUpperCase(),
-          issuedAt: new Date().toISOString(),
-          organisation: "Lead Africa Network (LEAP Experience)",
-          contactEmail: "leap@lead-africa.com",
-          preview: true,
-        };
-        renderApplicationReceived({
-          app, firstName: getVal("fn"), email: getVal("em"), demo: true,
-          paymentType: "pesapal_verified", paymentRef: pRef, receiptNumber: rcNum,
+        lockSim(function () {
+          const rcNum = makeRef("DEMO-RCP");
+          state.previewReceipt = {
+            receiptNumber: rcNum,
+            applicationReference: app.reference,
+            paymentReference: pRef,
+            applicantName: app.applicantName,
+            planName: plan.name,
+            instalmentNumber: plan.code === "instalments" ? 1 : null,
+            amount: plan.amount,
+            remainingBalance: Math.max(0, plan.total - plan.amount),
+            currency: plan.currency,
+            paymentMethod: mLabel + " (Demonstration)",
+            confirmationReference: "DEMO-" + Math.random().toString(36).slice(2, 10).toUpperCase(),
+            issuedAt: new Date().toISOString(),
+            organisation: "Lead Africa Network (LEAP Experience)",
+            contactEmail: "leap@lead-africa.com",
+            preview: true,
+          };
+          renderApplicationReceived({
+            app, firstName: getVal("fn"), email: getVal("em"), demo: true,
+            paymentType: "pesapal_verified", paymentRef: pRef, receiptNumber: rcNum,
+          });
         });
       });
       document.getElementById("sim-fail").addEventListener("click", function () {
-        renderPaymentFailure({ appRef: app.reference, paymentRef: pRef, amount: plan.amount, currency: plan.currency, reason: "The simulated payment could not be completed.", status: "failed" });
+        lockSim(function () {
+          renderPaymentFailure({ appRef: app.reference, paymentRef: pRef, amount: plan.amount, currency: plan.currency, reason: "The simulated payment could not be completed.", status: "failed" });
+        });
       });
       document.getElementById("sim-pending").addEventListener("click", function () {
-        renderApplicationReceived({
-          app, firstName: getVal("fn"), email: getVal("em"), demo: true,
-          paymentType: "pesapal_pending", paymentRef: pRef,
+        lockSim(function () {
+          renderApplicationReceived({
+            app, firstName: getVal("fn"), email: getVal("em"), demo: true,
+            paymentType: "pesapal_pending", paymentRef: pRef,
+          });
         });
       });
       document.getElementById("sim-cancel").addEventListener("click", function () {
-        renderPaymentFailure({ appRef: app.reference, paymentRef: pRef, amount: plan.amount, currency: plan.currency, reason: "The simulated checkout was cancelled before completion.", status: "cancelled" });
+        lockSim(function () {
+          renderPaymentFailure({ appRef: app.reference, paymentRef: pRef, amount: plan.amount, currency: plan.currency, reason: "The simulated checkout was cancelled before completion.", status: "cancelled" });
+        });
       });
     }
 
@@ -922,7 +1141,8 @@
             '<div class="leap-kv-item"><span class="leap-kv-label">Confirmation Ref</span><span class="leap-kv-value">' + esc(receipt.confirmationReference) + '</span></div>' +
           '</div>' +
           '<div class="leap-btn-row leap-no-print" style="margin-top:0;">' +
-            '<button type="button" class="leap-btn btn _primary" onclick="window.print()">Print / Save as PDF</button>' +
+            '<button type="button" class="leap-btn btn _primary" id="leap-dl-rcp-pdf">Download PDF</button>' +
+            '<button type="button" class="leap-btn btn _outline-dark" onclick="window.print()">Print / Save as PDF</button>' +
             (state.lastReceivedOpts ? '<button type="button" class="leap-btn btn _outline-dark" id="leap-back-from-rcp">Back to Application Received</button>' : '') +
             '<a href="index.html" class="leap-btn btn _white">Return to Homepage</a>' +
             '<button type="button" class="leap-btn btn _white" id="leap-restart-demo">Start Over</button>' +
@@ -930,6 +1150,30 @@
         '</article>',
         true
       );
+      const dlRcp = document.getElementById("leap-dl-rcp-pdf");
+      if (dlRcp) {
+        dlRcp.addEventListener("click", function () {
+          triggerPdfDownload((receipt.preview ? "LEAP-Demo-Receipt-" : "LEAP-Receipt-") + receipt.receiptNumber + ".pdf", {
+            banner: receipt.preview ? "DEMONSTRATION RECEIPT - NOT PROOF OF PAYMENT" : "PAYMENT VERIFIED - OFFICIAL RECEIPT",
+            title: receipt.preview ? "Demonstration Payment Receipt" : "Official Payment Receipt",
+            subtitle: receipt.organisation + " | " + receipt.contactEmail,
+            rows: [
+              { label: "Receipt Number", value: receipt.receiptNumber },
+              { label: "Application Reference", value: receipt.applicationReference },
+              { label: "Applicant", value: receipt.applicantName },
+              { label: "Issued Date", value: new Date(receipt.issuedAt).toLocaleDateString("en-GB") },
+              { label: "Payment Plan", value: receipt.planName + (receipt.instalmentNumber ? " (Instalment " + receipt.instalmentNumber + " of 3)" : "") },
+              { label: "Amount", value: receipt.currency + " " + receipt.amount },
+              { label: "Remaining Balance", value: receipt.currency + " " + receipt.remainingBalance },
+              { label: "Payment Method", value: receipt.paymentMethod },
+              { label: "Confirmation Ref", value: receipt.confirmationReference },
+            ],
+            note: receipt.preview
+              ? "Simulated Pesapal demonstration receipt generated locally. No real money was charged and this document is NOT proof of payment."
+              : "Thank you for your verified LEAP Experience payment.",
+          });
+        });
+      }
       const backRcp = document.getElementById("leap-back-from-rcp");
       if (backRcp && state.lastReceivedOpts) backRcp.addEventListener("click", function () { renderApplicationReceived(state.lastReceivedOpts); });
       const r = document.getElementById("leap-restart-demo");
