@@ -2,15 +2,12 @@
   "name": "leap-experience-v2",
   "version": "2.0.0",
   "private": true,
-  "description": "LEAP Experience V2 — Leadership Enrichment Accelerated Program (Lead Africa Network)",
+  "description": "LEAP Experience V2 — Frontend-only interactive LMS demonstration (Lead Africa Network)",
   "type": "module",
   "scripts": {
-    "dev": "node server/dev-server.mjs",
-    "dev:demo": "ENABLE_DEMO_MODE=true LEAP_TEST_STORE=memory node server/dev-server.mjs",
-    "test:e2e": "node tests/e2e-functional.mjs"
-  },
-  "dependencies": {
-    "pg": "^8.13.1"
+    "dev": "node scripts/static-server.mjs",
+    "start": "node scripts/static-server.mjs",
+    "test": "node tests/lms-full-workflows.mjs",
+    "test:live": "node tests/lms-live-audit.mjs"
   }
 }
-

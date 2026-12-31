@@ -85,7 +85,7 @@
                 '<div class="lms-alert lms-alert--warn" style="margin-bottom:12px;font-size:12.5px;">' + window.LEAP_SHELL.ICONS.info + '<div><strong>Public-link warning:</strong> Anyone with a shared verification link or QR code can confirm your certificate name and cohort. Sharing is always your choice.</div></div>' +
                 '<div class="lms-row" style="gap:6px;">' +
                   '<button type="button" class="lms-btn lms-btn--outline lms-btn--sm" id="al-copy-cert">Copy link</button>' +
-                  '<a href="/check.html" class="lms-btn lms-btn--outline lms-btn--sm">Check a Certificate</a>' +
+                  '<a href="../check.html" class="lms-btn lms-btn--outline lms-btn--sm">Check a Certificate</a>' +
                 '</div>' +
               '</div>' +
 

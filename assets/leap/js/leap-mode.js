@@ -49,7 +49,7 @@
 
     // When Client Preview / Demo is explicitly enabled (via leap-env.js or ?demo=1),
     // resolve immediately without hitting unavailable /api/config (zero 404 console noise).
-    if (demoActive) {
+    if (demoActive || !envDemoFlag()) {
       cachedPromise = Promise.resolve({
         mode: "preview",
         demoMode: true,

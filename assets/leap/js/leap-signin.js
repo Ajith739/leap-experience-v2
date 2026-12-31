@@ -50,7 +50,7 @@
 
     function redirectAfterSignIn(session, account) {
       if (account && account.id === "acct-p-new" && !nextParam) {
-        window.location.href = "/participant/onboarding.html";
+        window.location.href = window.LEAP_ROUTER.resolveUrl("/participant/onboarding.html");
         return;
       }
       var target = window.LEAP_ROUTER.getSafeReturnUrl(nextParam, session.role);

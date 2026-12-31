@@ -43,9 +43,42 @@
     { path: "/staff/reports.html", match: ["/staff/reports", "/staff/reports.html"], label: "Reports & Exports", group: "Administration" }
   ];
 
+  function getBasePrefix(pathname) {
+    var p = String(pathname || global.location.pathname || "/").replace(/\\/g, "/");
+    if (/\/(participant|staff)(\/|$)/i.test(p)) return "../";
+    return "";
+  }
+
+  // Resolves logical app paths ("/participant/", "/staff/dashboard.html", "/sign-in.html")
+  // into valid relative URLs that work on HTTP, Vercel static hosting, AND file://
+  function resolveUrl(appPath, fromPathname) {
+    if (!appPath) return "";
+    var s = String(appPath).trim();
+    if (/^(https?:|mailto:|tel:|#|javascript:)/i.test(s)) return s;
+    var hashParts = s.split("#");
+    var hash = hashParts.length > 1 ? "#" + hashParts.slice(1).join("#") : "";
+    var qParts = hashParts[0].split("?");
+    var query = qParts.length > 1 ? "?" + qParts.slice(1).join("?") : "";
+    var rawPath = qParts[0];
+
+    var clean = rawPath.replace(/^\/+/, "");
+    // Ensure directory URLs point to physical index.html (essential for file://)
+    if (clean === "" || clean === "/") clean = "index.html";
+    else if (clean === "participant" || clean === "participant/") clean = "participant/index.html";
+    else if (clean === "participant/this-week") clean = "participant/index.html";
+    else if (clean === "staff" || clean === "staff/") clean = "staff/dashboard.html";
+    else if (/^(participant|staff)\/[^/.]+$/.test(clean)) clean = clean + ".html";
+    else if (/^(sign-in|help|register|sample-week|free-resources|check|privacy|privacy-policy|no-access|session-ended|offline|loading)$/.test(clean)) {
+      clean = (clean === "privacy" ? "privacy-policy" : clean) + ".html";
+    }
+    return getBasePrefix(fromPathname) + clean + query + hash;
+  }
+
   function normalizePath(p) {
     if (!p) return "/";
-    var clean = String(p).split("?")[0].split("#")[0];
+    var clean = String(p).replace(/\\/g, "/").split("?")[0].split("#")[0];
+    var m = clean.match(/(\/(?:participant|staff)(?:\/[^/]*)?|\/[^/]+\.html|\/)$/);
+    if (m) clean = m[1];
     if (!clean.startsWith("/")) clean = "/" + clean;
     if (clean.length > 1 && clean.endsWith("/") && clean !== "/participant/" && clean !== "/staff/") {
       clean = clean.slice(0, -1);
@@ -62,23 +95,26 @@
   }
 
   function getSafeReturnUrl(candidate, roleId) {
+    var fallback = global.LEAP_PERMISSIONS ? global.LEAP_PERMISSIONS.getRoleMeta(roleId).homeRoute : "/participant/";
     if (!candidate || typeof candidate !== "string") {
-      return (global.LEAP_PERMISSIONS ? global.LEAP_PERMISSIONS.getRoleMeta(roleId).homeRoute : "/participant/");
+      return resolveUrl(fallback);
     }
     var trimmed = candidate.trim();
     if (!trimmed.startsWith("/") || trimmed.startsWith("//")) {
-      return (global.LEAP_PERMISSIONS ? global.LEAP_PERMISSIONS.getRoleMeta(roleId).homeRoute : "/participant/");
+      return resolveUrl(fallback);
     }
     if (trimmed.indexOf("/staff") === 0 && global.LEAP_PERMISSIONS && !global.LEAP_PERMISSIONS.isStaffRole(roleId)) {
-      return "/participant/";
+      return resolveUrl("/participant/");
     }
-    return trimmed;
+    return resolveUrl(trimmed);
   }
 
   global.LEAP_ROUTER = {
     VISITOR_ROUTES: VISITOR_ROUTES,
     PARTICIPANT_ROUTES: PARTICIPANT_ROUTES,
     STAFF_ROUTES: STAFF_ROUTES,
+    getBasePrefix: getBasePrefix,
+    resolveUrl: resolveUrl,
     normalizePath: normalizePath,
     findSequenceIndex: findSequenceIndex,
     getSafeReturnUrl: getSafeReturnUrl

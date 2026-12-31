@@ -84,7 +84,7 @@
 
           '<div class="lms-grid-2">' +
             '<div class="lms-card">' +
-              '<div class="lms-card__head"><h2 class="lms-card__title">Attendance by Session (80% Threshold)</h2><a href="/staff/attendance.html" class="lms-btn lms-btn--outline lms-btn--sm">Take Attendance</a></div>' +
+              '<div class="lms-card__head"><h2 class="lms-card__title">Attendance by Session (80% Threshold)</h2><a href="attendance.html" class="lms-btn lms-btn--outline lms-btn--sm">Take Attendance</a></div>' +
               '<div class="st-chart-bars">' +
                 '<div class="st-chart-threshold" style="bottom:146px;"><span>80% min</span></div>' +
                 barsHtml +
@@ -99,7 +99,7 @@
           '</div>' +
 
           '<div class="lms-card">' +
-            '<div class="lms-card__head"><h2 class="lms-card__title">Participants Needing Follow-Up or At Risk (' + flaggedRows.length + ')</h2><a href="/staff/queue.html" class="lms-btn lms-btn--outline lms-btn--sm">Open Work Queue</a></div>' +
+            '<div class="lms-card__head"><h2 class="lms-card__title">Participants Needing Follow-Up or At Risk (' + flaggedRows.length + ')</h2><a href="queue.html" class="lms-btn lms-btn--outline lms-btn--sm">Open Work Queue</a></div>' +
             '<div class="lms-table-wrap"><table class="lms-table"><thead><tr><th>Participant</th><th>Status</th><th>Triggers</th><th>Progress</th><th>Action</th></tr></thead><tbody>' + riskHtml + '</tbody></table></div>' +
           '</div>' +
 

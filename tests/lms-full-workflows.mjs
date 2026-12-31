@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { createAppServer } from '../server/dev-server.mjs';
+import { createStaticServer } from '../scripts/static-server.mjs';
 
 const CHROME_BIN = [
   process.env.CHROME_PATH,
@@ -54,7 +54,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 async function run() {
   process.env.LEAP_TEST_STORE = 'memory';
   process.env.ENABLE_DEMO_MODE = 'true';
-  const server = createAppServer();
+  const server = createStaticServer();
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}`;
   const tmpProfile = fs.mkdtempSync(path.join(os.tmpdir(), 'leap-wf-'));
@@ -225,13 +225,55 @@ async function run() {
       const targets = ['/participant/', '/participant/progress', '/participant/plan', '/staff/dashboard', '/staff/reports'];
       for (const route of targets) {
         await goto(route, 300);
-        for (const w of [320, 375, 390, 768, 1024, 1440, 1920]) {
+        for (const w of [320, 375, 390, 430, 768, 1024, 1440, 1920]) {
           await cdp.send('Emulation.setDeviceMetricsOverride', { width: w, height: 800, deviceScaleFactor: 1, mobile: w < 768 });
           await wait(120);
           const ov = await cdp.eval(`document.documentElement.scrollWidth > window.innerWidth + 2`);
           assert.equal(ov, false, `Overflow at ${w}px on ${route}`);
         }
       }
+    });
+
+    // Free Resources modal stress test: bottom Close, X, Escape, backdrop across ALL 9 resources
+    await check('Free Resources modal closes cleanly via Close button, X, Escape, and backdrop (all 9 items)', async () => {
+      await goto('/free-resources.html', 600);
+      const count = await cdp.eval(`document.querySelectorAll('[data-res-preview]').length`);
+      assert.equal(count, 9, 'Expected 9 resource items');
+
+      const modes = ['bottom', 'x', 'escape', 'backdrop', 'bottom', 'x', 'escape', 'backdrop', 'bottom'];
+      for (let i = 0; i < 9; i++) {
+        await cdp.eval(`document.querySelectorAll('[data-res-preview]')[${i}].click();`);
+        await wait(120);
+        const isOpen = await cdp.eval(`document.getElementById('leap-res-dialog').open`);
+        assert.equal(isOpen, true, `Dialog failed to open for item ${i + 1}`);
+        if (modes[i] === 'bottom') {
+          await cdp.eval(`document.getElementById('leap-res-dialog-close-btn').click();`);
+        } else if (modes[i] === 'x') {
+          await cdp.eval(`document.getElementById('leap-res-dialog-close').click();`);
+        } else if (modes[i] === 'escape') {
+          await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+          await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+        } else {
+          await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: 10, y: 10, button: 'left', clickCount: 1 });
+          await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 10, y: 10, button: 'left', clickCount: 1 });
+        }
+        await wait(120);
+        const stillOpen = await cdp.eval(`document.getElementById('leap-res-dialog').open`);
+        assert.equal(stillOpen, false, `Dialog stayed open after ${modes[i]} on item ${i + 1}`);
+        const locked = await cdp.eval(`document.body.classList.contains('leap-dialog-open')`);
+        assert.equal(locked, false, `Scroll lock remained after closing item ${i + 1}`);
+      }
+    });
+
+    // Verify file:// relative navigation resolves to real file (NOT file:///participant/)
+    await check('file:// sign-in relative links resolve to physical participant/index.html', async () => {
+      const fileUrl = 'file://' + path.resolve('sign-in.html');
+      await cdp.send('Page.navigate', { url: fileUrl });
+      await wait(450);
+      const resolved = await cdp.eval(`window.LEAP_ROUTER.resolveUrl('/participant/')`);
+      assert.equal(resolved, 'participant/index.html');
+      const staffResolved = await cdp.eval(`window.LEAP_ROUTER.resolveUrl('/staff/dashboard.html')`);
+      assert.equal(staffResolved, 'staff/dashboard.html');
     });
 
     // Verify updated admission wording on register.html

@@ -93,7 +93,7 @@
                       : '<button type="button" class="lms-btn lms-btn--outline lms-btn--sm" data-read-modal="' + esc(c.id) + '">Read in LEAP</button>' +
                         '<button type="button" class="lms-btn lms-btn--outline lms-btn--sm" data-pdf-info="' + esc(c.id) + '">Download PDF</button>' +
                         '<button type="button" class="lms-btn ' + (isRead ? "lms-btn--ok" : "lms-btn--primary") + ' lms-btn--sm" data-toggle-read="' + esc(c.id) + '">' + (isRead ? "Marked Read" : "Mark as read") + '</button>' +
-                        '<a href="/participant/submission.html?chapter=' + esc(c.id) + '" class="lms-btn lms-btn--dark lms-btn--sm">' + (isRefl ? "View Reflection" : "Reflect") + '</a>'
+                        '<a href="submission.html?chapter=' + esc(c.id) + '" class="lms-btn lms-btn--dark lms-btn--sm">' + (isRefl ? "View Reflection" : "Reflect") + '</a>'
                     ) +
                   '</div>' +
                 '</div>'
@@ -113,7 +113,7 @@
 
       shell.bodyEl.innerHTML =
         '<div class="lms-stack">' +
-          '<div class="lms-alert lms-alert--info">' + window.LEAP_SHELL.ICONS.info + '<div><strong>Private cohort library:</strong> Separate from the public <a href="/free-resources.html" style="text-decoration:underline;">Free Resources</a> library. Official chapter titles and reading PDFs await supply from Lead Africa Network; no copyrighted book text is fabricated here.</div></div>' +
+          '<div class="lms-alert lms-alert--info">' + window.LEAP_SHELL.ICONS.info + '<div><strong>Private cohort library:</strong> Separate from the public <a href="../free-resources.html" style="text-decoration:underline;">Free Resources</a> library. Official chapter titles and reading PDFs await supply from Lead Africa Network; no copyrighted book text is fabricated here.</div></div>' +
           '<div class="lms-mod-grid">' + modCards + '</div>' +
           '<div class="lms-card lms-card--tight">' +
             '<div class="lms-grid-4">' +
@@ -174,7 +174,7 @@
               '<p style="font-size:14.5px;line-height:1.65;margin:0 0 18px;">' + esc(ch.previewText) + '</p>' +
               '<div class="lms-row lms-row--between">' +
                 '<button type="button" class="lms-btn ' + (isRead ? "lms-btn--ok" : "lms-btn--primary") + '" id="modal-toggle-read">' + (isRead ? "Marked as read (click to undo)" : "Mark chapter as read") + '</button>' +
-                '<a href="/participant/submission.html?chapter=' + esc(ch.id) + '" class="lms-btn lms-btn--dark">Write Reflection →</a>' +
+                '<a href="submission.html?chapter=' + esc(ch.id) + '" class="lms-btn lms-btn--dark">Write Reflection →</a>' +
               '</div>'
           });
           m.el.querySelector("#modal-toggle-read").addEventListener("click", function () {

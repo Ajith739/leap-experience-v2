@@ -107,23 +107,68 @@
     const dialogTitle = document.getElementById("leap-res-dialog-title");
     const dialogBody = document.getElementById("leap-res-dialog-body");
     const dialogClose = document.getElementById("leap-res-dialog-close");
+    const dialogCloseBtn = document.getElementById("leap-res-dialog-close-btn");
     const dialogEmail = document.getElementById("leap-res-dialog-email");
     if (!listEl || !typeSelect) return;
 
     let demoMode = false;
     let firstLoad = true;
     let currentItems = [];
+    let lastTriggerEl = null;
+
+    function closeAvailabilityDialog() {
+      if (!dialog) return;
+      if (typeof dialog.close === "function" && dialog.open) {
+        try { dialog.close(); } catch {}
+      }
+      dialog.removeAttribute("open");
+      dialog.returnValue = "";
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
+      document.body.classList.remove("leap-dialog-open");
+      if (lastTriggerEl && typeof lastTriggerEl.focus === "function") {
+        try { lastTriggerEl.focus(); } catch {}
+      }
+      lastTriggerEl = null;
+    }
 
     if (dialog) {
-      setupDialogLightDismiss(dialog);
-      dialog.addEventListener("close", function () { dialog.returnValue = ""; });
+      dialog.addEventListener("close", function () {
+        dialog.returnValue = "";
+        document.documentElement.style.overflow = "";
+        document.body.style.overflow = "";
+        document.body.classList.remove("leap-dialog-open");
+        if (lastTriggerEl && typeof lastTriggerEl.focus === "function") {
+          try { lastTriggerEl.focus(); } catch {}
+        }
+        lastTriggerEl = null;
+      });
+      dialog.addEventListener("cancel", function (e) {
+        e.preventDefault();
+        closeAvailabilityDialog();
+      });
+      dialog.addEventListener("click", function (event) {
+        if (event.target !== dialog) return;
+        const rect = dialog.getBoundingClientRect();
+        const inside = (
+          rect.top <= event.clientY &&
+          event.clientY <= rect.top + rect.height &&
+          rect.left <= event.clientX &&
+          event.clientX <= rect.left + rect.width
+        );
+        if (!inside) closeAvailabilityDialog();
+      });
       if (dialogClose) {
-        dialogClose.addEventListener("click", function () { dialog.close(); });
+        dialogClose.addEventListener("click", closeAvailabilityDialog);
+      }
+      if (dialogCloseBtn) {
+        dialogCloseBtn.addEventListener("click", closeAvailabilityDialog);
       }
     }
 
-    function openAvailabilityDialog(item) {
+    function openAvailabilityDialog(item, triggerEl) {
       if (!dialog || !dialogBody || !dialogTitle) return;
+      lastTriggerEl = triggerEl || document.activeElement;
       const typeLabel = CATEGORY_LABELS[item.categorySlug] || item.categorySlug;
       const sizeStr = item.sizeLabel || formatSize(item.fileSizeBytes);
       const extraStr = item.extra || formatDuration(item.durationSeconds);
@@ -156,8 +201,16 @@
         dialogEmail.href = "mailto:leap@lead-africa.com?subject=" + encodeURIComponent("Free Resource Request: " + item.title);
       }
 
-      if (typeof dialog.showModal === "function") dialog.showModal();
-      else dialog.setAttribute("open", "");
+      if (typeof dialog.showModal === "function") {
+        if (dialog.open) { try { dialog.close(); } catch {} }
+        dialog.showModal();
+      } else {
+        dialog.setAttribute("open", "");
+      }
+      document.body.classList.add("leap-dialog-open");
+      if (dialogCloseBtn && typeof dialogCloseBtn.focus === "function") {
+        try { dialogCloseBtn.focus(); } catch {}
+      }
     }
 
     function updateFilterOptionCounts(allItems) {
@@ -248,7 +301,7 @@
         btn.addEventListener("click", function () {
           const id = btn.getAttribute("data-res-preview");
           const found = currentItems.find(function (x) { return x.id === id; });
-          if (found) openAvailabilityDialog(found);
+          if (found) openAvailabilityDialog(found, btn);
         });
       });
     }

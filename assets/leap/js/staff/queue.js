@@ -54,7 +54,7 @@
                 '<div class="lms-row" style="gap:6px;">' +
                   (q.participantId && isOpen ? '<button type="button" class="lms-btn lms-btn--outline lms-btn--sm" data-nudge="' + esc(q.participantId) + '">Nudge</button>' : "") +
                   (q.assignedTo !== "me" && isOpen ? '<button type="button" class="lms-btn lms-btn--outline lms-btn--sm" data-assign="' + esc(q.id) + '">Assign to me</button>' : "") +
-                  '<a href="' + esc(q.link) + '" class="lms-btn lms-btn--dark lms-btn--sm">Open</a>' +
+                  '<a href="' + esc(window.LEAP_ROUTER.resolveUrl(q.link)) + '" class="lms-btn lms-btn--dark lms-btn--sm">Open</a>' +
                   (isOpen ? '<button type="button" class="lms-btn lms-btn--ok lms-btn--sm" data-done="' + esc(q.id) + '">Done</button>' : "") +
                 '</div>' +
               '</div>'

@@ -79,7 +79,7 @@
               '<div class="lms-row">' +
                 '<button type="button" class="lms-btn lms-btn--outline lms-btn--sm" id="me-export-data">Download my data (JSON)</button>' +
                 '<button type="button" class="lms-btn lms-btn--danger lms-btn--sm" id="me-delete-data">Delete my demo data</button>' +
-                '<a href="/privacy-policy.html" class="lms-btn lms-btn--ghost lms-btn--sm">Read Privacy Notice</a>' +
+                '<a href="../privacy-policy.html" class="lms-btn lms-btn--ghost lms-btn--sm">Read Privacy Notice</a>' +
               '</div>' +
             '</div>' +
           '</div>' +
@@ -92,7 +92,7 @@
               '<p style="margin:0 0 6px;font-size:13.5px;">Facilitator: <strong>' + esc(cohort.facilitatorName) + '</strong></p>' +
               '<p style="margin:0 0 12px;font-size:13.5px;">Certificate: <strong>' + (prog.certificateEligible ? "Eligible (pending signature)" : "Not available yet") + '</strong></p>' +
               '<div class="lms-stack-sm">' +
-                '<a href="/participant/progress.html" class="lms-btn lms-btn--dark lms-btn--sm lms-btn--block">See My Progress</a>' +
+                '<a href="progress.html" class="lms-btn lms-btn--dark lms-btn--sm lms-btn--block">See My Progress</a>' +
                 '<button type="button" class="lms-btn lms-btn--danger lms-btn--sm lms-btn--block" id="me-signout">Sign out</button>' +
               '</div>' +
             '</div>' +

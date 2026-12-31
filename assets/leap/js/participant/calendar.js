@@ -72,7 +72,7 @@
             '<div><div class="lms-row" style="gap:6px;margin-bottom:2px;"><span class="lms-badge lms-badge--info">Reading Release</span><span class="lms-subtle">' + esc(mod.shortTitle) + '</span></div>' +
               '<strong>3 chapters released for Week ' + w.week + '</strong>' +
               '<div class="lms-subtle">Read in LEAP and mark each chapter as read.</div></div>' +
-            '<a href="/participant/resources.html?week=' + w.week + '" class="lms-btn lms-btn--outline lms-btn--sm">Open Readings</a>' +
+            '<a href="resources.html?week=' + w.week + '" class="lms-btn lms-btn--outline lms-btn--sm">Open Readings</a>' +
           '</div>'
         );
 
@@ -84,7 +84,7 @@
               '<div><div class="lms-row" style="gap:6px;margin-bottom:2px;"><span class="lms-badge lms-badge--orange">Live Session ' + sess.number + '</span><span class="lms-badge ' + badgeCls + '">' + esc(sessStatus) + '</span></div>' +
                 '<strong>' + esc(sess.title) + '</strong>' +
                 '<div class="lms-subtle">' + window.LEAP_SHELL.formatDateTime(sess.startUtc, tz) + ' (' + esc(tz) + ') · 90 min</div></div>' +
-              '<a href="/participant/session.html?session=' + sess.number + '" class="lms-btn lms-btn--dark lms-btn--sm">Session Details</a>' +
+              '<a href="session.html?session=' + sess.number + '" class="lms-btn lms-btn--dark lms-btn--sm">Session Details</a>' +
             '</div>'
           );
         }
@@ -96,7 +96,7 @@
               '<div><div class="lms-row" style="gap:6px;margin-bottom:2px;"><span class="lms-badge lms-badge--info">Midpoint Feedback</span></div>' +
                 '<strong>Week 6 Midpoint Feedback Window Opens</strong>' +
                 '<div class="lms-subtle">Sample window: Mon 5 Oct – Sun 11 Oct.</div></div>' +
-              '<a href="/participant/feedback.html" class="lms-btn lms-btn--outline lms-btn--sm">Open Feedback</a>' +
+              '<a href="feedback.html" class="lms-btn lms-btn--outline lms-btn--sm">Open Feedback</a>' +
             '</div>'
           );
         }
@@ -107,7 +107,7 @@
             '<div><div class="lms-row" style="gap:6px;margin-bottom:2px;"><span class="lms-badge lms-badge--warn">Reflection Deadline</span></div>' +
               '<strong>Week ' + w.week + ' reflections due (3 chapters)</strong>' +
               '<div class="lms-subtle">Posted reflections are visible to your cohort and facilitators.</div></div>' +
-            '<a href="/participant/submission.html?chapter=ch-' + ((w.week - 1) * 3 + 1) + '" class="lms-btn lms-btn--outline lms-btn--sm">Post Reflection</a>' +
+            '<a href="submission.html?chapter=ch-' + ((w.week - 1) * 3 + 1) + '" class="lms-btn lms-btn--outline lms-btn--sm">Post Reflection</a>' +
           '</div>'
         );
 

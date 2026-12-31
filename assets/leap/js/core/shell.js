@@ -96,6 +96,9 @@
   function openModal(opts) {
     var existing = document.getElementById("lms-active-modal");
     if (existing) existing.remove();
+    var prevFocus = document.activeElement;
+    var prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     var bd = document.createElement("div");
     bd.id = "lms-active-modal";
     bd.className = "lms-modal-backdrop";
@@ -112,18 +115,25 @@
       '</div>';
     document.body.appendChild(bd);
 
-    function close() {
+    function close(force) {
+      if (!force && typeof opts.confirmClose === "function" && !opts.confirmClose()) return;
       bd.remove();
+      document.body.style.overflow = prevOverflow;
       document.removeEventListener("keydown", onEsc);
+      if (prevFocus && typeof prevFocus.focus === "function") {
+        try { prevFocus.focus(); } catch {}
+      }
       if (typeof opts.onClose === "function") opts.onClose();
     }
     function onEsc(e) {
-      if (e.key === "Escape") close();
+      if (e.key === "Escape") close(false);
     }
-    bd.querySelector(".lms-modal__close").addEventListener("click", close);
-    bd.addEventListener("click", function (e) { if (e.target === bd) close(); });
+    var closeBtn = bd.querySelector(".lms-modal__close");
+    closeBtn.addEventListener("click", function () { close(false); });
+    bd.addEventListener("click", function (e) { if (e.target === bd) close(false); });
     document.addEventListener("keydown", onEsc);
-    return { el: bd, close: close };
+    try { closeBtn.focus(); } catch {}
+    return { el: bd, close: function () { close(true); } };
   }
 
   function downloadBlob(filename, content, mimeType) {
@@ -264,7 +274,7 @@
     var groupsHtml = getSidebarGroups(portal, session).map(function (g) {
       var links = g.items.map(function (item) {
         var active = isNavActive(item, pathname);
-        return '<a href="' + item.href + '" class="lms-nav-link' + (active ? " is-active" : "") + '"' + (active ? ' aria-current="page"' : "") + '>' +
+        return '<a href="' + window.LEAP_ROUTER.resolveUrl(item.href) + '" class="lms-nav-link' + (active ? " is-active" : "") + '"' + (active ? ' aria-current="page"' : "") + '>' +
           ICONS[item.icon] +
           '<span>' + esc(item.label) + '</span>' +
           (item.badge ? '<span class="lms-nav-badge">' + esc(item.badge) + '</span>' : "") +
@@ -280,7 +290,7 @@
     var crumbs = (opts.breadcrumbs || [{ label: portal === "staff" ? "Staff Portal" : "Participant Portal", href: portal === "staff" ? "/staff/dashboard.html" : "/participant/" }, { label: opts.title }])
       .map(function (c, i, arr) {
         if (i === arr.length - 1 || !c.href) return '<span>' + esc(c.label) + '</span>';
-        return '<a href="' + c.href + '">' + esc(c.label) + '</a><span aria-hidden="true">/</span>';
+        return '<a href="' + global.LEAP_ROUTER.resolveUrl(c.href) + '">' + esc(c.label) + '</a><span aria-hidden="true">/</span>';
       }).join("");
 
     var root = document.getElementById("lms-app");
@@ -305,16 +315,16 @@
       '<div class="lms-mobile-backdrop" id="lms-mob-backdrop"></div>' +
       '<div class="lms-shell">' +
         '<aside class="lms-sidebar lms-no-print" id="lms-sidebar" aria-label="' + (portal === "staff" ? "Staff navigation" : "Participant navigation") + '">' +
-          '<a href="/index.html" class="lms-sidebar__brand" aria-label="LEAP Experience home">' +
-            '<img class="leap-w" src="/assets/leap/branding/official-leap-wordmark.png" alt="LEAP">' +
+          '<a href="../index.html" class="lms-sidebar__brand" aria-label="LEAP Experience home">' +
+            '<img class="leap-w" src="../assets/leap/branding/official-leap-wordmark.png" alt="LEAP">' +
             '<span class="lms-sidebar__divider" aria-hidden="true"></span>' +
-            '<img class="lan-e" src="/assets/leap/branding/official-lan-emblem.png" alt="Lead Africa Network">' +
+            '<img class="lan-e" src="../assets/leap/branding/official-lan-emblem.png" alt="Lead Africa Network">' +
             '<span class="lms-sidebar__portal-tag">' + (portal === "staff" ? "Staff" : "LMS") + '</span>' +
           '</a>' +
           groupsHtml +
           '<div class="lms-sidebar__footer">' +
-            '<a href="/help.html" class="lms-nav-link">' + ICONS.help + '<span>Help &amp; Support</span></a>' +
-            '<a href="/index.html" class="lms-nav-link">' + ICONS.globe + '<span>Visitor Website</span></a>' +
+            '<a href="../help.html" class="lms-nav-link">' + ICONS.help + '<span>Help &amp; Support</span></a>' +
+            '<a href="../index.html" class="lms-nav-link">' + ICONS.globe + '<span>Visitor Website</span></a>' +
             '<button type="button" class="lms-nav-link" id="lms-sidebar-signout" style="width:100%;border:none;background:transparent;cursor:pointer;text-align:left;">' + ICONS.logout + '<span>Sign Out</span></button>' +
           '</div>' +
         '</aside>' +
@@ -338,7 +348,7 @@
                   '<div class="lms-popover__head"><span>Notifications</span><button type="button" class="lms-btn lms-btn--ghost lms-btn--sm" id="lms-notif-readall">Mark read</button></div>' +
                   '<div class="lms-popover__list">' +
                     (notifs.length ? notifs.map(function (n) {
-                      return '<a href="' + esc(n.link) + '" class="lms-notif-item' + (n.unread ? " is-unread" : "") + '"><div class="lms-notif-item__title">' + esc(n.title) + '</div><div class="lms-notif-item__meta">' + esc(n.meta) + '</div></a>';
+                      return '<a href="' + esc(window.LEAP_ROUTER.resolveUrl(n.link)) + '" class="lms-notif-item' + (n.unread ? " is-unread" : "") + '"><div class="lms-notif-item__title">' + esc(n.title) + '</div><div class="lms-notif-item__meta">' + esc(n.meta) + '</div></a>';
                     }).join("") : '<div class="lms-notif-item"><div class="lms-subtle">No notifications yet.</div></div>') +
                   '</div>' +
                 '</div>' +
@@ -354,8 +364,8 @@
                     '<span class="lms-subtle">' + esc(roleMeta.label) + ' · ' + esc(session.email) + '</span>' +
                   '</div>' +
                   '<div class="lms-menu-list">' +
-                    (portal === "participant" ? '<a href="/participant/me.html" class="lms-menu-item">' + ICONS.user + '<span>My Account</span></a>' : "") +
-                    '<a href="/help.html" class="lms-menu-item">' + ICONS.help + '<span>Help &amp; Support</span></a>' +
+                    (portal === "participant" ? '<a href="' + window.LEAP_ROUTER.resolveUrl("/participant/me.html") + '" class="lms-menu-item">' + ICONS.user + '<span>My Account</span></a>' : "") +
+                    '<a href="../help.html" class="lms-menu-item">' + ICONS.help + '<span>Help &amp; Support</span></a>' +
                     '<button type="button" class="lms-menu-item" id="lms-sim-timeout">' + ICONS.info + '<span>Test session ended</span></button>' +
                     '<button type="button" class="lms-menu-item lms-menu-item--danger" id="lms-menu-signout">' + ICONS.logout + '<span>Sign Out</span></button>' +
                   '</div>' +
@@ -444,9 +454,9 @@
       var nextSess = global.LEAP_AUTH.switchRoleDemo(e.target.value);
       if (!nextSess) return;
       if (nextSess.accountId === "acct-p-new") {
-        global.location.href = "/participant/onboarding.html";
+        global.location.href = global.LEAP_ROUTER.resolveUrl("/participant/onboarding.html");
       } else {
-        global.location.href = global.LEAP_PERMISSIONS.getRoleMeta(nextSess.role).homeRoute;
+        global.location.href = global.LEAP_ROUTER.resolveUrl(global.LEAP_PERMISSIONS.getRoleMeta(nextSess.role).homeRoute);
       }
     });
 

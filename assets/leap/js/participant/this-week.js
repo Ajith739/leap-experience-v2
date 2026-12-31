@@ -87,7 +87,7 @@
       var threads = s.messageThreads.filter(function (t) { return !t.participantId || t.participantId === p.id; });
       var latestMsgsHtml = threads.map(function (t) {
         var last = t.messages[t.messages.length - 1];
-        return '<a href="/participant/messages.html?thread=' + esc(t.id) + '" class="lms-notif-item' + (t.unreadForParticipant ? " is-unread" : "") + '" style="border-radius:10px;border:1px solid #E1E1DD;margin-bottom:8px;">' +
+        return '<a href="messages.html?thread=' + esc(t.id) + '" class="lms-notif-item' + (t.unreadForParticipant ? " is-unread" : "") + '" style="border-radius:10px;border:1px solid #E1E1DD;margin-bottom:8px;">' +
           '<div class="lms-row lms-row--between" style="gap:6px;"><strong style="font-size:13px;color:#0C0C0C;">' + esc(t.title) + '</strong>' + (t.unreadForParticipant ? '<span class="lms-badge lms-badge--orange">New</span>' : "") + '</div>' +
           '<div class="lms-subtle" style="margin-top:3px;">' + (last ? esc(last.text.slice(0, 88)) + (last.text.length > 88 ? "…" : "") : "No messages yet") + '</div>' +
         '</a>';
@@ -114,7 +114,7 @@
                 '<p class="lms-subtle" style="margin:6px 0 0;">Readings ' + mp.read + '/' + mp.readTotal + ' · Reflections ' + mp.reflections + '/' + mp.reflectionsTotal + ' · Sessions ' + mp.sessions + '/' + mp.sessionsTotal + '</p>' +
               '</div>' +
               '<div class="lms-mod-card__foot">' +
-                '<a href="/participant/resources.html?module=' + esc(mp.module.id) + '" class="lms-btn ' + (isCur ? "lms-btn--primary" : "lms-btn--outline") + ' lms-btn--sm lms-btn--block">Continue Learning</a>' +
+                '<a href="resources.html?module=' + esc(mp.module.id) + '" class="lms-btn ' + (isCur ? "lms-btn--primary" : "lms-btn--outline") + ' lms-btn--sm lms-btn--block">Continue Learning</a>' +
               '</div>' +
             '</div>' +
           '</article>'
@@ -129,8 +129,8 @@
               '<h2 class="pt-week-hero__title">Welcome back, ' + esc(p.firstName || p.name) + '</h2>' +
               '<p class="pt-week-hero__sub">Viewing <strong>Week ' + selectedWeek + '</strong>: 3 chapters, 3 reflections and ' + (weekObj.hasSession ? "Live Session " + weekObj.sessionNumber : "peer-group & My Plan action") + '. Completing an activity immediately updates your progress.</p>' +
               '<div class="lms-row">' +
-                '<a href="/participant/resources.html?week=' + selectedWeek + '" class="lms-btn lms-btn--primary">Continue Learning</a>' +
-                '<a href="/participant/progress.html" class="lms-btn lms-btn--outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.28);">See My Progress</a>' +
+                '<a href="resources.html?week=' + selectedWeek + '" class="lms-btn lms-btn--primary">Continue Learning</a>' +
+                '<a href="progress.html" class="lms-btn lms-btn--outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.28);">See My Progress</a>' +
               '</div>' +
             '</div>' +
             '<div class="pt-week-hero__module">' +
@@ -170,7 +170,7 @@
                           : '<a href="' + esc(it.href) + '" class="lms-btn lms-btn--outline lms-btn--sm">' + esc(it.actionLabel) + '</a>') +
                       '</div>';
                     }).join("") + '</div>'
-                  : '<div class="lms-empty"><h3 class="lms-empty__title">All 7 Week ' + selectedWeek + ' items are done!</h3><p class="lms-empty__text">Great consistency. You can browse cohort reflections or update My Plan.</p><a href="/participant/reflections.html" class="lms-btn lms-btn--primary lms-btn--sm">Read Cohort Reflections</a></div>'
+                  : '<div class="lms-empty"><h3 class="lms-empty__title">All 7 Week ' + selectedWeek + ' items are done!</h3><p class="lms-empty__text">Great consistency. You can browse cohort reflections or update My Plan.</p><a href="reflections.html" class="lms-btn lms-btn--primary lms-btn--sm">Read Cohort Reflections</a></div>'
                 ) +
               '</div>' +
 
@@ -196,11 +196,11 @@
                 '<div class="lms-card__head"><h2 class="lms-card__title">Upcoming Live Session</h2><span class="lms-badge lms-badge--orange">Session ' + nextSession.number + '</span></div>' +
                 '<h3 class="lms-h3">' + esc(nextSession.title) + '</h3>' +
                 '<p class="lms-subtle" style="margin:4px 0 12px;">Week ' + nextSession.week + ' · ' + window.LEAP_SHELL.formatDate(nextSession.date, p.timezone) + ' · ' + esc(p.timezone) + '</p>' +
-                '<a href="/participant/session.html?session=' + nextSession.number + '" class="lms-btn lms-btn--dark lms-btn--sm lms-btn--block">View Session Details</a>' +
+                '<a href="session.html?session=' + nextSession.number + '" class="lms-btn lms-btn--dark lms-btn--sm lms-btn--block">View Session Details</a>' +
               '</div>' +
 
               '<div class="lms-card">' +
-                '<div class="lms-card__head"><h2 class="lms-card__title">Latest Messages</h2><a href="/participant/messages.html" class="lms-subtle" style="text-decoration:underline;">View all</a></div>' +
+                '<div class="lms-card__head"><h2 class="lms-card__title">Latest Messages</h2><a href="messages.html" class="lms-subtle" style="text-decoration:underline;">View all</a></div>' +
                 latestMsgsHtml +
               '</div>' +
 
@@ -208,7 +208,7 @@
                 '<h2 class="lms-card__title" style="margin-bottom:6px;">Commitment &amp; Onboarding</h2>' +
                 '<p style="margin:0 0 8px;font-size:13.5px;">Commitment: <strong>' + (p.commitmentSigned ? "Signed (" + esc(p.commitmentSignedDate) + ")" : "Pending signature") + '</strong></p>' +
                 '<p style="margin:0 0 12px;font-size:13.5px;">Onboarding: <strong>' + ((p.onboarding && p.onboarding.completedSteps) ? p.onboarding.completedSteps.length : 0) + ' of 11 completed</strong></p>' +
-                '<a href="/participant/onboarding.html" class="lms-btn lms-btn--outline lms-btn--sm lms-btn--block">Review Onboarding Checklist</a>' +
+                '<a href="onboarding.html" class="lms-btn lms-btn--outline lms-btn--sm lms-btn--block">Review Onboarding Checklist</a>' +
               '</div>' +
             '</div>' +
           '</div>' +
@@ -216,7 +216,7 @@
           '<section>' +
             '<div class="lms-row lms-row--between" style="margin-bottom:12px;">' +
               '<div><h2 class="lms-h2">Your Three Leadership Modules</h2><p class="lms-subtle" style="margin:0;">Proposed week mapping pending client confirmation.</p></div>' +
-              '<a href="/participant/resources.html" class="lms-btn lms-btn--outline lms-btn--sm">All Learning Resources</a>' +
+              '<a href="resources.html" class="lms-btn lms-btn--outline lms-btn--sm">All Learning Resources</a>' +
             '</div>' +
             '<div class="lms-mod-grid">' + modulesCardsHtml + '</div>' +
           '</section>' +

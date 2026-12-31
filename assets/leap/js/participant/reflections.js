@@ -65,7 +65,7 @@
                 '<form class="lms-row" data-comment-ref="' + esc(r.id) + '" style="gap:8px;">' +
                   '<input class="lms-input" name="comment" placeholder="Write a cohort comment…" style="flex:1;min-width:180px;min-height:36px;" required>' +
                   '<button type="submit" class="lms-btn lms-btn--dark lms-btn--sm">Post comment</button>' +
-                  (r.participantId === pId ? '<a href="/participant/submission.html?chapter=' + esc(r.chapterId) + '" class="lms-btn lms-btn--outline lms-btn--sm">Open Mine</a>' : "") +
+                  (r.participantId === pId ? '<a href="submission.html?chapter=' + esc(r.chapterId) + '" class="lms-btn lms-btn--outline lms-btn--sm">Open Mine</a>' : "") +
                 '</form>' +
               '</article>'
             );

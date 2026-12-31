@@ -67,11 +67,11 @@
               '<input class="lms-input" id="onb-mentor" placeholder="e.g. Rev. Samuel Kimani (Senior Pastor)" value="' + esc(p.sponsorMentor || "") + '" style="min-height:36px;">' +
             '</div>';
         } else if (st.id === 4) {
-          extra = '<div style="margin-top:8px;"><a href="/participant/plan.html" class="lms-btn lms-btn--outline lms-btn--sm">Open My Plan (PDP)</a></div>';
+          extra = '<div style="margin-top:8px;"><a href="plan.html" class="lms-btn lms-btn--outline lms-btn--sm">Open My Plan (PDP)</a></div>';
         } else if (st.id === 8) {
-          extra = '<div style="margin-top:8px;"><a href="/participant/calendar.html" class="lms-btn lms-btn--outline lms-btn--sm">Review 12-Week Calendar</a></div>';
+          extra = '<div style="margin-top:8px;"><a href="calendar.html" class="lms-btn lms-btn--outline lms-btn--sm">Review 12-Week Calendar</a></div>';
         } else if (st.id === 9) {
-          extra = '<div style="margin-top:8px;"><a href="/participant/session.html?session=1" class="lms-btn lms-btn--outline lms-btn--sm">Inspect Session 1 Details</a></div>';
+          extra = '<div style="margin-top:8px;"><a href="session.html?session=1" class="lms-btn lms-btn--outline lms-btn--sm">Inspect Session 1 Details</a></div>';
         } else if (st.id === 10) {
           extra =
             '<div class="lms-row" style="margin-top:8px;gap:14px;">' +
@@ -118,20 +118,20 @@
             '</div>' +
             '<div class="lms-row" style="margin-top:14px;justify-content:space-between;">' +
               '<div class="lms-row" style="gap:8px;">' +
-                '<a href="/participant/" class="lms-btn lms-btn--outline lms-btn--sm">Finish later</a>' +
+                '<a href="index.html" class="lms-btn lms-btn--outline lms-btn--sm">Finish later</a>' +
                 '<button type="button" class="lms-btn lms-btn--ghost lms-btn--sm" id="onb-reset-steps">Reset to 0 of 11</button>' +
               '</div>' +
-              '<a href="/participant/" class="lms-btn lms-btn--primary lms-btn--sm">Continue to This Week</a>' +
+              '<a href="index.html" class="lms-btn lms-btn--primary lms-btn--sm">Continue to This Week</a>' +
             '</div>' +
           '</div>' +
           (allDone
-            ? '<div class="lms-alert lms-alert--ok">' + window.LEAP_SHELL.ICONS.info + '<div><strong>Onboarding complete (11 of 11 done).</strong> You are ready to begin learning in Cohort 26-02. <a href="/participant/" style="text-decoration:underline;font-weight:600;">Continue to This Week →</a></div></div>'
+            ? '<div class="lms-alert lms-alert--ok">' + window.LEAP_SHELL.ICONS.info + '<div><strong>Onboarding complete (11 of 11 done).</strong> You are ready to begin learning in Cohort 26-02. <a href="index.html" style="text-decoration:underline;font-weight:600;">Continue to This Week →</a></div></div>'
             : '<div class="lms-alert lms-alert--warn">' + window.LEAP_SHELL.ICONS.info + '<div><strong>Pending client approval notice:</strong> Final commitment wording, official WhatsApp invite links, and exact cohort dates await confirmation from Lead Africa Network. Demo records are stored locally in your browser only.</div></div>'
           ) +
           '<div class="lms-stack-sm">' + stepsHtml + '</div>' +
           '<div class="lms-row lms-row--between" style="padding-top:4px;">' +
             '<span class="lms-subtle">Need help getting started? Email <a href="mailto:leap@lead-africa.com?subject=LEAP%20Support%20Enquiry" style="text-decoration:underline;">leap@lead-africa.com</a></span>' +
-            '<a href="/participant/" class="lms-btn lms-btn--primary">Continue to This Week</a>' +
+            '<a href="index.html" class="lms-btn lms-btn--primary">Continue to This Week</a>' +
           '</div>' +
         '</div>';
 

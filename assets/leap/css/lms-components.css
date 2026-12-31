@@ -54,28 +54,28 @@
   font-family: "Montreal";
   font-style: normal;
   font-weight: 400;
-  src: url("/assets/2842e150d6666a9f53bb.woff") format("woff");
+  src: url("../../2842e150d6666a9f53bb.woff") format("woff");
   font-display: swap;
 }
 @font-face {
   font-family: "Montreal";
   font-style: italic;
   font-weight: 400;
-  src: url("/assets/fd6023d89dfd5a1bc19f.woff") format("woff");
+  src: url("../../fd6023d89dfd5a1bc19f.woff") format("woff");
   font-display: swap;
 }
 @font-face {
   font-family: "Montreal";
   font-style: normal;
   font-weight: 500;
-  src: url("/assets/07070ee11dc38bfbd060.woff") format("woff");
+  src: url("../../07070ee11dc38bfbd060.woff") format("woff");
   font-display: swap;
 }
 @font-face {
   font-family: "Montreal";
   font-style: normal;
   font-weight: 700;
-  src: url("/assets/b44b93a780ecd8dbafec.woff") format("woff");
+  src: url("../../b44b93a780ecd8dbafec.woff") format("woff");
   font-display: swap;
 }
 

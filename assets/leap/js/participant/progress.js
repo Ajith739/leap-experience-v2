@@ -94,7 +94,7 @@
             '<p style="margin:0 0 10px;font-size:13px;">Prototype confirms whether the role switch exists in production is pending LAN approval. Private notes and reminder actions stay strictly inside staff-authorised views.</p>' +
             '<div class="lms-row">' +
               '<button type="button" class="lms-btn lms-btn--dark lms-btn--sm" id="prog-send-reminder">Send reminder to ' + esc(p.firstName) + '</button>' +
-              '<a href="/staff/dashboard.html" class="lms-btn lms-btn--outline lms-btn--sm">Open Cohort Dashboard</a>' +
+              '<a href="../staff/dashboard.html" class="lms-btn lms-btn--outline lms-btn--sm">Open Cohort Dashboard</a>' +
             '</div>' +
           '</div>'
         : "";
@@ -149,9 +149,9 @@
               '<div class="lms-card">' +
                 '<h2 class="lms-card__title" style="margin-bottom:8px;">Keep Moving</h2>' +
                 '<div class="lms-stack-sm">' +
-                  '<a href="/participant/resources.html" class="lms-btn lms-btn--primary lms-btn--sm lms-btn--block">Mark Chapters as Read</a>' +
-                  '<a href="/participant/submission.html" class="lms-btn lms-btn--dark lms-btn--sm lms-btn--block">Post a Reflection</a>' +
-                  '<a href="/participant/plan.html" class="lms-btn lms-btn--outline lms-btn--sm lms-btn--block">Open My Plan (PDP)</a>' +
+                  '<a href="resources.html" class="lms-btn lms-btn--primary lms-btn--sm lms-btn--block">Mark Chapters as Read</a>' +
+                  '<a href="submission.html" class="lms-btn lms-btn--dark lms-btn--sm lms-btn--block">Post a Reflection</a>' +
+                  '<a href="plan.html" class="lms-btn lms-btn--outline lms-btn--sm lms-btn--block">Open My Plan (PDP)</a>' +
                 '</div>' +
               '</div>' +
             '</div>' +

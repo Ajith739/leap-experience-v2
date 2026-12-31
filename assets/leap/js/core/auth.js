@@ -73,26 +73,30 @@
 
   function signOut(redirectUrl) {
     try { localStorage.removeItem(SESSION_KEY); } catch {}
-    if (redirectUrl) global.location.href = redirectUrl;
+    if (redirectUrl) global.location.href = global.LEAP_ROUTER ? global.LEAP_ROUTER.resolveUrl(redirectUrl) : redirectUrl;
   }
 
   function simulateSessionEnd() {
     try { localStorage.removeItem(SESSION_KEY); } catch {}
-    global.location.href = "/session-ended.html?from=" + encodeURIComponent(global.location.pathname + global.location.search);
+    var cur = global.LEAP_ROUTER ? global.LEAP_ROUTER.normalizePath(global.location.pathname) : global.location.pathname;
+    var dest = "/session-ended.html?from=" + encodeURIComponent(cur + global.location.search);
+    global.location.href = global.LEAP_ROUTER ? global.LEAP_ROUTER.resolveUrl(dest) : dest;
   }
 
   // Guards portal pages: redirects unauthenticated users to sign-in, and
-  // unauthorized roles to /no-access.html without exposing restricted content.
+  // unauthorized roles to no-access.html without exposing restricted content.
   function requirePortalAccess(portal, options) {
     options = options || {};
     var sess = getSession();
     if (!sess) {
-      var from = global.location.pathname + global.location.search;
-      global.location.replace("/sign-in.html?next=" + encodeURIComponent(from));
+      var cur = global.LEAP_ROUTER ? global.LEAP_ROUTER.normalizePath(global.location.pathname) : global.location.pathname;
+      var dest = "/sign-in.html?next=" + encodeURIComponent(cur + global.location.search);
+      global.location.replace(global.LEAP_ROUTER ? global.LEAP_ROUTER.resolveUrl(dest) : dest);
       return null;
     }
     if (!global.LEAP_PERMISSIONS.canAccessPortal(sess.role, portal)) {
-      global.location.replace("/no-access.html?portal=" + encodeURIComponent(portal));
+      var naDest = "/no-access.html?portal=" + encodeURIComponent(portal);
+      global.location.replace(global.LEAP_ROUTER ? global.LEAP_ROUTER.resolveUrl(naDest) : naDest);
       return null;
     }
     return sess;

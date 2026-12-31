@@ -605,6 +605,10 @@
   }
 }
 
+body.leap-dialog-open {
+  overflow: hidden;
+}
+
 /* Native <dialog> for resource preview/availability */
 .leap-dialog {
   margin: auto;

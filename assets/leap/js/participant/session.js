@@ -43,7 +43,7 @@
         var read = Boolean(p.readings && p.readings[cid]);
         return '<div class="lms-row lms-row--between" style="padding:10px 12px;border:1px solid #E1E1DD;border-radius:10px;background:#F8F7F3;">' +
           '<div><strong style="font-size:13.5px;">' + esc(ch.title) + '</strong><div class="lms-subtle">' + (read ? "Marked as read" : "Not yet marked as read") + '</div></div>' +
-          '<a href="/participant/resources.html?week=' + ch.week + '" class="lms-btn lms-btn--outline lms-btn--sm">' + (read ? "Review" : "Open") + '</a>' +
+          '<a href="resources.html?week=' + ch.week + '" class="lms-btn lms-btn--outline lms-btn--sm">' + (read ? "Review" : "Open") + '</a>' +
         '</div>';
       }).join("");
 
@@ -102,8 +102,8 @@
                 '<h2 class="lms-card__title" style="margin-bottom:6px;">Follow-Up Slip</h2>' +
                 '<p style="font-size:13.5px;color:#333;line-height:1.5;margin:0 0 12px;">' + esc(sess.followUpPrompt) + '</p>' +
                 '<div class="lms-row">' +
-                  '<a href="/participant/plan.html" class="lms-btn lms-btn--dark lms-btn--sm">Update My Plan</a>' +
-                  '<a href="/participant/messages.html" class="lms-btn lms-btn--outline lms-btn--sm">Message Facilitator</a>' +
+                  '<a href="plan.html" class="lms-btn lms-btn--dark lms-btn--sm">Update My Plan</a>' +
+                  '<a href="messages.html" class="lms-btn lms-btn--outline lms-btn--sm">Message Facilitator</a>' +
                 '</div>' +
               '</div>' +
             '</div>' +

@@ -58,8 +58,11 @@
     var n = opts.customNeighbors || getNeighbors(portal, pathname);
     if (!n.prev && !n.next) return "";
 
+    var prevHref = n.prev ? global.LEAP_ROUTER.resolveUrl(n.prev.path) : "";
+    var nextHref = n.next ? global.LEAP_ROUTER.resolveUrl(n.next.path) : "";
+
     var prevHtml = n.prev
-      ? '<a href="' + n.prev.path + '" class="lms-prevnext__btn" data-lms-nav-dir="prev" aria-label="Previous: ' + n.prev.label + '">' +
+      ? '<a href="' + prevHref + '" class="lms-prevnext__btn" data-lms-nav-dir="prev" aria-label="Previous: ' + n.prev.label + '">' +
           '<span class="lms-prevnext__icon">' + ARROW_LEFT + '</span>' +
           '<span class="lms-prevnext__text"><span class="lms-prevnext__dir">Previous</span><span class="lms-prevnext__label">' + n.prev.label + '</span></span>' +
         '</a>'
@@ -69,7 +72,7 @@
         '</div>';
 
     var nextHtml = n.next
-      ? '<a href="' + n.next.path + '" class="lms-prevnext__btn lms-prevnext__btn--next" data-lms-nav-dir="next" aria-label="Next: ' + n.next.label + '">' +
+      ? '<a href="' + nextHref + '" class="lms-prevnext__btn lms-prevnext__btn--next" data-lms-nav-dir="next" aria-label="Next: ' + n.next.label + '">' +
           '<span class="lms-prevnext__text"><span class="lms-prevnext__dir">Next</span><span class="lms-prevnext__label">' + n.next.label + '</span></span>' +
           '<span class="lms-prevnext__icon">' + ARROW_RIGHT + '</span>' +
         '</a>'

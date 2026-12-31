@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { createAppServer } from '../server/dev-server.mjs';
+import { createStaticServer } from '../scripts/static-server.mjs';
 
 const CHROME_CANDIDATES = [
   process.env.CHROME_PATH,
@@ -70,7 +70,7 @@ async function wait(ms) { return new Promise((r) => setTimeout(r, ms)); }
 async function run() {
   process.env.LEAP_TEST_STORE = 'memory';
   process.env.ENABLE_DEMO_MODE = 'true';
-  const server = createAppServer();
+  const server = createStaticServer();
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}`;
 
