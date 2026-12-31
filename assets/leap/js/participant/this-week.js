@@ -125,32 +125,38 @@
         '<div class="lms-stack">' +
           '<section class="pt-week-hero">' +
             '<div>' +
-              '<p class="lms-eyebrow" style="color:#FF8A70;">Cohort 26-02 (Sample) · Week ' + s.meta.currentWeek + ' of 12</p>' +
+              '<p class="lms-eyebrow" style="color:#FFA392;">Cohort 26-02 (Sample) · Week ' + s.meta.currentWeek + ' of 12</p>' +
               '<h2 class="pt-week-hero__title">Welcome back, ' + esc(p.firstName || p.name) + '</h2>' +
-              '<p class="pt-week-hero__sub">Viewing <strong>Week ' + selectedWeek + '</strong>: 3 chapters, 3 reflections and ' + (weekObj.hasSession ? "Live Session " + weekObj.sessionNumber : "peer-group & My Plan action") + '. Completing an activity immediately updates your progress.</p>' +
+              '<p class="pt-week-hero__sub">Viewing <strong>Week ' + selectedWeek + '</strong>: 3 chapters, 3 reflections and ' + (weekObj.hasSession ? "Live Session " + weekObj.sessionNumber : "peer-group & My Plan action") + '. Completing an activity updates your progress immediately.</p>' +
               '<div class="lms-row">' +
                 '<a href="resources.html?week=' + selectedWeek + '" class="lms-btn lms-btn--primary">Continue Learning</a>' +
-                '<a href="progress.html" class="lms-btn lms-btn--outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.28);">See My Progress</a>' +
+                '<a href="progress.html" class="lms-btn lms-btn--outline" style="background:rgba(255,255,255,0.1);color:#FFFFFF;border-color:rgba(255,255,255,0.28);">See My Progress</a>' +
               '</div>' +
             '</div>' +
             '<div class="pt-week-hero__module">' +
               '<img class="pt-week-hero__cover" src="' + esc(mod.cover) + '" alt="' + esc(mod.coverAlt) + '">' +
               '<div>' +
-                '<span class="lms-badge lms-badge--orange" style="margin-bottom:6px;">' + esc(mod.code) + '</span>' +
-                '<div style="font-size:16px;font-weight:700;line-height:1.25;">' + esc(mod.title) + '</div>' +
-                '<div style="font-size:12.5px;color:#CFCFCB;font-style:italic;margin-top:2px;">' + esc(mod.subtitle) + '</div>' +
-                '<div style="font-size:12px;color:#B8B8B4;margin-top:6px;">' + esc(mod.author) + ' · ' + esc(mod.weekRange) + '</div>' +
+                '<span class="lms-badge" style="background:rgba(232,75,50,0.26);color:#FFD5CD;border-color:rgba(255,163,146,0.3);margin-bottom:6px;">' + esc(mod.code) + '</span>' +
+                '<div style="font-size:15.5px;font-weight:700;line-height:1.25;">' + esc(mod.title) + '</div>' +
+                '<div style="font-size:12px;color:#CFCFCB;font-style:italic;margin-top:2px;">' + esc(mod.subtitle) + '</div>' +
+                '<div style="font-size:11.5px;color:#C4BACF;margin-top:6px;">' + esc(mod.author) + ' · ' + esc(mod.weekRange) + '</div>' +
               '</div>' +
             '</div>' +
           '</section>' +
 
-          '<div class="pt-weeks-strip" aria-label="12 week indicators">' + weeksStrip + '</div>' +
+          '<div class="pt-weeks-wrap">' +
+            '<div class="pt-weeks-head">' +
+              '<strong style="color:#0C0C0C;">12-Week Learning Rhythm</strong>' +
+              '<span>Modules: <strong>1 Heart</strong> (W1–4) · <strong>2 Head</strong> (W5–8) · <strong>3 Hands</strong> (W9–12) — <em>proposed</em></span>' +
+            '</div>' +
+            '<div class="pt-weeks-strip" aria-label="12 week indicators">' + weeksStrip + '</div>' +
+          '</div>' +
 
           '<div class="lms-grid-4">' +
-            '<div class="lms-kpi"><div class="lms-kpi__label">Readings Read</div><div class="lms-kpi__value">' + prog.readCount + '<span style="font-size:16px;color:#6E6E6A;">/' + prog.totalReadings + '</span></div><div class="lms-kpi__sub">' + prog.readPct + '% · Need ' + prog.reqReadings + ' (80%)</div></div>' +
-            '<div class="lms-kpi"><div class="lms-kpi__label">Reflections Posted</div><div class="lms-kpi__value">' + prog.reflCount + '<span style="font-size:16px;color:#6E6E6A;">/' + prog.totalReflections + '</span></div><div class="lms-kpi__sub">' + prog.reflPct + '% · Need ' + prog.reqReflections + ' (80%)</div></div>' +
-            '<div class="lms-kpi"><div class="lms-kpi__label">Sessions Attended</div><div class="lms-kpi__value">' + prog.attCount + '<span style="font-size:16px;color:#6E6E6A;">/' + prog.totalSessions + '</span></div><div class="lms-kpi__sub">' + prog.attPct + '% · Need ' + prog.reqSessions + ' (80%)</div></div>' +
-            '<div class="lms-kpi"><div class="lms-kpi__label">Certificate Status</div><div class="lms-kpi__value" style="font-size:20px;">' + (prog.certificateEligible ? "Eligible" : "In Progress") + '</div><div class="lms-kpi__sub">3 independent 80% bars</div></div>' +
+            '<div class="lms-kpi"><div class="lms-kpi__label">Readings Read</div><div class="lms-kpi__value">' + prog.readCount + '<span style="font-size:15px;color:#6E6E6A;font-weight:500;"> / ' + prog.totalReadings + '</span></div><div class="lms-kpi__sub">' + prog.readPct + '% · Need ' + prog.reqReadings + ' (80%)</div></div>' +
+            '<div class="lms-kpi"><div class="lms-kpi__label">Reflections Posted</div><div class="lms-kpi__value">' + prog.reflCount + '<span style="font-size:15px;color:#6E6E6A;font-weight:500;"> / ' + prog.totalReflections + '</span></div><div class="lms-kpi__sub">' + prog.reflPct + '% · Need ' + prog.reqReflections + ' (80%)</div></div>' +
+            '<div class="lms-kpi"><div class="lms-kpi__label">Sessions Attended</div><div class="lms-kpi__value">' + prog.attCount + '<span style="font-size:15px;color:#6E6E6A;font-weight:500;"> / ' + prog.totalSessions + '</span></div><div class="lms-kpi__sub">' + prog.attPct + '% · Need ' + prog.reqSessions + ' (80%)</div></div>' +
+            '<div class="lms-kpi" style="background:' + (prog.certificateEligible ? "#ECF7F0" : "#F8F7F3") + ';border-color:' + (prog.certificateEligible ? "#B6DEC4" : "#E1E1DD") + ';"><div class="lms-kpi__label">Certificate Status</div><div class="lms-kpi__value" style="font-size:21px;color:' + (prog.certificateEligible ? "#145A32" : "#0C0C0C") + ';">' + (prog.certificateEligible ? "Eligible" : "In Progress") + '</div><div class="lms-kpi__sub">3 independent 80% bars</div></div>' +
           '</div>' +
 
           '<div class="lms-grid-main-side">' +
@@ -204,10 +210,17 @@
                 latestMsgsHtml +
               '</div>' +
 
-              '<div class="lms-card lms-card--warm">' +
+              '<div class="lms-card">' +
+                '<div class="lms-card__head"><h2 class="lms-card__title">Certificate Readiness</h2><a href="progress.html" class="lms-subtle" style="text-decoration:underline;color:#0C0C0C;font-weight:600;">Details</a></div>' +
+                '<div class="pt-mini-bar"><div class="lms-row lms-row--between" style="font-size:12.5px;margin-bottom:5px;"><span>Readings</span><strong>' + prog.readPct + '%</strong></div><div class="lms-progress-track"><div class="lms-progress-fill' + (prog.readMet ? " lms-progress-fill--ok" : "") + '" style="width:' + prog.readPct + '%;"></div><span class="lms-progress-threshold" style="left:80%;"></span></div></div>' +
+                '<div class="pt-mini-bar"><div class="lms-row lms-row--between" style="font-size:12.5px;margin-bottom:5px;"><span>Reflections</span><strong>' + prog.reflPct + '%</strong></div><div class="lms-progress-track"><div class="lms-progress-fill' + (prog.reflMet ? " lms-progress-fill--ok" : "") + '" style="width:' + prog.reflPct + '%;"></div><span class="lms-progress-threshold" style="left:80%;"></span></div></div>' +
+                '<div class="pt-mini-bar"><div class="lms-row lms-row--between" style="font-size:12.5px;margin-bottom:5px;"><span>Attendance</span><strong>' + prog.attPct + '%</strong></div><div class="lms-progress-track"><div class="lms-progress-fill' + (prog.attMet ? " lms-progress-fill--ok" : "") + '" style="width:' + prog.attPct + '%;"></div><span class="lms-progress-threshold" style="left:80%;"></span></div></div>' +
+              '</div>' +
+
+              '<div class="lms-card lms-card--plum-soft">' +
                 '<h2 class="lms-card__title" style="margin-bottom:6px;">Commitment &amp; Onboarding</h2>' +
-                '<p style="margin:0 0 8px;font-size:13.5px;">Commitment: <strong>' + (p.commitmentSigned ? "Signed (" + esc(p.commitmentSignedDate) + ")" : "Pending signature") + '</strong></p>' +
-                '<p style="margin:0 0 12px;font-size:13.5px;">Onboarding: <strong>' + ((p.onboarding && p.onboarding.completedSteps) ? p.onboarding.completedSteps.length : 0) + ' of 11 completed</strong></p>' +
+                '<p style="margin:0 0 6px;font-size:13px;">Commitment: <strong>' + (p.commitmentSigned ? "Signed (" + esc(p.commitmentSignedDate) + ")" : "Pending signature") + '</strong></p>' +
+                '<p style="margin:0 0 12px;font-size:13px;">Onboarding: <strong>' + ((p.onboarding && p.onboarding.completedSteps) ? p.onboarding.completedSteps.length : 0) + ' of 11 completed</strong></p>' +
                 '<a href="onboarding.html" class="lms-btn lms-btn--outline lms-btn--sm lms-btn--block">Review Onboarding Checklist</a>' +
               '</div>' +
             '</div>' +
@@ -237,6 +250,7 @@
           render();
         });
       });
+      if (window.LEAP_MOTION) window.LEAP_MOTION.animateBars(shell.bodyEl);
     }
 
     render();

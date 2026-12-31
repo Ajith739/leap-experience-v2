@@ -221,7 +221,11 @@ async function run() {
     await check('Item 09: Alumni renders all 4 share controls (LinkedIn, Facebook, WhatsApp, Copy)', async () => {
       await goto('/sign-in.html?qa=1', 300);
       await cdp.eval(`document.querySelector('[data-acct-id="acct-alumni"]').click()`);
-      await wait(450);
+      for (let i = 0; i < 30; i++) {
+        await wait(120);
+        const ready = await cdp.eval(`Boolean(document.querySelector('[data-al-share]'))`).catch(() => false);
+        if (ready) break;
+      }
       const shareBtns = await cdp.eval(`Array.from(document.querySelectorAll('[data-al-share]')).map(b => b.getAttribute('data-al-share'))`);
       assert.deepEqual(shareBtns, ['LinkedIn', 'Facebook', 'WhatsApp']);
       await cdp.eval(`document.querySelector('[data-al-share="LinkedIn"]').click();`);

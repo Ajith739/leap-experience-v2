@@ -34,6 +34,7 @@
     x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
     info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
     chevronDown: '<svg class="lms-profile-btn__chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>',
+    panelLeft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><polyline points="15 9 12 12 15 15"/></svg>',
     flask: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v5l-5.5 9.5A2 2 0 0 0 6.2 20h11.6a2 2 0 0 0 1.7-2.5L14 8V3"/><path d="M7.5 14h9"/></svg>'
   };
 
@@ -305,10 +306,13 @@
     });
     var unreadNotifs = notifs.filter(function (n) { return n.unread; }).length;
 
+    var collapsed = false;
+    try { collapsed = localStorage.getItem("leap_lms_sidebar_collapsed") === "1"; } catch {}
+
     var groupsHtml = getSidebarGroups(portal, session).map(function (g) {
       var links = g.items.map(function (item) {
         var active = isNavActive(item, pathname);
-        return '<a href="' + window.LEAP_ROUTER.resolveUrl(item.href) + '" class="lms-nav-link' + (active ? " is-active" : "") + '"' + (active ? ' aria-current="page"' : "") + '>' +
+        return '<a href="' + window.LEAP_ROUTER.resolveUrl(item.href) + '" title="' + esc(item.label) + '" class="lms-nav-link' + (active ? " is-active" : "") + '"' + (active ? ' aria-current="page"' : "") + '>' +
           ICONS[item.icon] +
           '<span>' + esc(item.label) + '</span>' +
           (item.badge ? '<span class="lms-nav-badge">' + esc(item.badge) + '</span>' : "") +
@@ -355,19 +359,25 @@
       '</div>' +
       qaStripHtml +
       '<div class="lms-mobile-backdrop" id="lms-mob-backdrop"></div>' +
-      '<div class="lms-shell' + (qaMode ? " lms-shell--qa" : "") + '">' +
+      '<div class="lms-shell' + (qaMode ? " lms-shell--qa" : "") + (collapsed ? " is-collapsed" : "") + '" id="lms-shell">' +
         '<aside class="lms-sidebar lms-no-print" id="lms-sidebar" aria-label="' + (portal === "staff" ? "Staff navigation" : "Participant navigation") + '">' +
-          '<a href="../index.html" class="lms-sidebar__brand" aria-label="LEAP Experience home">' +
-            '<img class="leap-w" src="../assets/leap/branding/official-leap-wordmark.png" alt="LEAP">' +
-            '<span class="lms-sidebar__divider" aria-hidden="true"></span>' +
-            '<img class="lan-e" src="../assets/leap/branding/official-lan-emblem.png" alt="Lead Africa Network">' +
-            '<span class="lms-sidebar__portal-tag">' + (portal === "staff" ? "Staff" : "LMS") + '</span>' +
-          '</a>' +
+          '<div class="lms-sidebar__top">' +
+            '<a href="../index.html" class="lms-sidebar__brand" aria-label="LEAP Experience home">' +
+              '<img class="leap-w" src="../assets/leap/branding/official-leap-wordmark.png" alt="LEAP">' +
+              '<span class="lms-sidebar__divider" aria-hidden="true"></span>' +
+              '<img class="lan-e" src="../assets/leap/branding/official-lan-emblem.png" alt="Lead Africa Network">' +
+            '</a>' +
+            '<button type="button" class="lms-sidebar__collapse-btn" id="lms-collapse-btn" aria-label="Collapse navigation" aria-expanded="' + String(!collapsed) + '" title="Toggle sidebar">' + ICONS.panelLeft + '</button>' +
+          '</div>' +
+          '<div class="lms-sidebar__portal-strip">' +
+            '<span class="lms-sidebar__portal-tag">' + (portal === "staff" ? "Staff Portal" : "Participant LMS") + '</span>' +
+            '<span style="font-size:11px;color:#6E6E6A;">W' + s.meta.currentWeek + ' / 12</span>' +
+          '</div>' +
           groupsHtml +
           '<div class="lms-sidebar__footer">' +
-            '<a href="../help.html" class="lms-nav-link">' + ICONS.help + '<span>Help &amp; Support</span></a>' +
-            '<a href="../index.html" class="lms-nav-link">' + ICONS.globe + '<span>Visitor Website</span></a>' +
-            '<button type="button" class="lms-nav-link" id="lms-sidebar-signout" style="width:100%;border:none;background:transparent;cursor:pointer;text-align:left;">' + ICONS.logout + '<span>Sign Out</span></button>' +
+            '<a href="../help.html" class="lms-nav-link" title="Help & Support">' + ICONS.help + '<span>Help &amp; Support</span></a>' +
+            '<a href="../index.html" class="lms-nav-link" title="Visitor Website">' + ICONS.globe + '<span>Visitor Website</span></a>' +
+            '<button type="button" class="lms-nav-link" id="lms-sidebar-signout" title="Sign Out" style="width:100%;border:none;background:transparent;cursor:pointer;text-align:left;">' + ICONS.logout + '<span>Sign Out</span></button>' +
           '</div>' +
         '</aside>' +
         '<div class="lms-main-col">' +
@@ -380,7 +390,7 @@
               '</div>' +
             '</div>' +
             '<div class="lms-topbar__right">' +
-              '<span class="lms-cohort-pill"><span class="lms-cohort-dot" aria-hidden="true"></span>' + esc(cohort.name) + ' · Week ' + s.meta.currentWeek + ' of 12</span>' +
+              '<span class="lms-context-chip"><span class="lms-context-dot" aria-hidden="true"></span>' + esc(cohort.name) + ' · Week ' + s.meta.currentWeek + ' of 12</span>' +
               '<div class="lms-popover-wrap">' +
                 '<button type="button" class="lms-icon-btn" id="lms-notif-btn" aria-label="Notifications" aria-expanded="false">' +
                   ICONS.bell +
@@ -428,10 +438,20 @@
         '</div>' +
       '</div>';
 
-    // Bind sidebar drawer
+    // Bind sidebar drawer & collapse toggle
+    var shellEl = document.getElementById("lms-shell");
     var sidebar = document.getElementById("lms-sidebar");
     var backdrop = document.getElementById("lms-mob-backdrop");
     var mobToggle = document.getElementById("lms-mob-toggle");
+    var collapseBtn = document.getElementById("lms-collapse-btn");
+    if (collapseBtn && shellEl) {
+      collapseBtn.addEventListener("click", function () {
+        var next = !shellEl.classList.contains("is-collapsed");
+        shellEl.classList.toggle("is-collapsed", next);
+        collapseBtn.setAttribute("aria-expanded", String(!next));
+        try { localStorage.setItem("leap_lms_sidebar_collapsed", next ? "1" : "0"); } catch {}
+      });
+    }
     function setDrawer(open) {
       sidebar.classList.toggle("is-open", open);
       backdrop.classList.toggle("is-open", open);
@@ -543,9 +563,15 @@
     // Bind Prev/Next
     global.LEAP_NAV.bindPrevNext(document.getElementById("lms-prevnext-mount"), portal, pathname);
 
+    // Trigger restrained page motion on next frame after controller renders
+    var bodyEl = document.getElementById("lms-page-body");
+    if (global.LEAP_MOTION && bodyEl) {
+      setTimeout(function () { global.LEAP_MOTION.runPageEntrance(bodyEl); }, 20);
+    }
+
     return {
       session: session,
-      bodyEl: document.getElementById("lms-page-body"),
+      bodyEl: bodyEl,
       prevNextEl: document.getElementById("lms-prevnext-mount"),
       portal: portal
     };

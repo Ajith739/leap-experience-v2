@@ -79,7 +79,7 @@
             '<div class="lms-kpi"><div class="lms-kpi__label">Cohort Size</div><div class="lms-kpi__value">' + stats.count + '</div><div class="lms-kpi__sub">' + esc(cohort.name) + '</div></div>' +
             '<div class="lms-kpi"><div class="lms-kpi__label">Avg Readings Read</div><div class="lms-kpi__value">' + stats.avgReadPct + '%</div><div class="lms-kpi__sub">Target 80% by Week 12</div></div>' +
             '<div class="lms-kpi"><div class="lms-kpi__label">Avg Reflections</div><div class="lms-kpi__value">' + stats.avgReflPct + '%</div><div class="lms-kpi__sub">Posted across cohort</div></div>' +
-            '<div class="lms-kpi"><div class="lms-kpi__label">Flagged Status</div><div class="lms-kpi__value">' + stats.flagged + '<span style="font-size:15px;color:#6E6E6A;"> of ' + stats.count + '</span></div><div class="lms-kpi__sub">' + stats.onTrack + ' on track · ' + stats.followUp + ' follow-up · ' + stats.atRisk + ' at risk</div></div>' +
+            '<div class="lms-kpi" style="background:#FEF1EE;border-color:#F5C2B7;"><div class="lms-kpi__label" style="color:#9C240E;">Flagged Status</div><div class="lms-kpi__value" style="color:#9C240E;">' + stats.flagged + '<span style="font-size:15px;color:#6E6E6A;font-weight:500;"> of ' + stats.count + '</span></div><div class="lms-kpi__sub">' + stats.onTrack + ' on track · ' + stats.followUp + ' follow-up · ' + stats.atRisk + ' at risk</div></div>' +
           '</div>' +
 
           '<div class="lms-grid-2">' +

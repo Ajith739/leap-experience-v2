@@ -79,8 +79,8 @@
                 '<button type="button" class="lms-btn ' + (mentorInterested ? "lms-btn--ok" : "lms-btn--primary") + ' lms-btn--sm lms-btn--block" id="al-mentor-btn">' + (mentorInterested ? "Interest recorded (demo) ✓" : "I’d like to mentor") + '</button>' +
               '</div>' +
 
-              '<div class="lms-card">' +
-                '<h2 class="lms-card__title" style="margin-bottom:6px;">Your Certificate (Demo Preview)</h2>' +
+              '<div class="pt-embossed-card">' +
+                '<h2 class="lms-card__title" style="margin-bottom:6px;font-family:var(--lms-font-serif);">Your Certificate (Demo Preview)</h2>' +
                 '<p class="lms-subtle" style="margin:0 0 10px;">Certificate ref: <strong>LEAP-2601-0004-DEMO</strong></p>' +
                 '<div class="lms-alert lms-alert--warn" style="margin-bottom:12px;font-size:12.5px;">' + window.LEAP_SHELL.ICONS.info + '<div><strong>Public-link warning:</strong> Anyone with a shared verification link or QR code can confirm your certificate name and cohort. Sharing is always your choice.</div></div>' +
                 '<div class="lms-row" style="gap:6px;flex-wrap:wrap;">' +

@@ -22,7 +22,7 @@
     var cx = 160, cy = 160, maxR = 110;
     var rings = [1, 2, 3, 4, 5].map(function (lvl) {
       var r = (lvl / 5) * maxR;
-      return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + (lvl === 3 ? "#C93618" : "#DCDCD6") + '" stroke-dasharray="' + (lvl === 3 ? "4 3" : "") + '" stroke-width="1"/>';
+      return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + (lvl === 3 ? "#F44A27" : "#DCDCD6") + '" stroke-dasharray="' + (lvl === 3 ? "4 3" : "") + '" stroke-width="' + (lvl === 3 ? "1.4" : "1") + '"/>';
     }).join("");
 
     var axes = [];
@@ -44,14 +44,14 @@
       var lx = cx + Math.cos(angle) * (maxR + 26);
       var ly = cy + Math.sin(angle) * (maxR + 22);
       var anchor = Math.cos(angle) > 0.25 ? "start" : (Math.cos(angle) < -0.25 ? "end" : "middle");
-      labels.push('<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="' + anchor + '" font-size="10.5" fill="#1A1A1A" font-weight="600">' + c.label.split(" ")[0] + '</text>');
+      labels.push('<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="' + anchor + '" font-size="10.5" fill="#0C0C0C" font-weight="600">' + c.label.split(" ")[0] + '</text>');
     });
 
     return (
       '<svg class="pt-wheel-svg" viewBox="0 0 320 320" role="img" aria-label="Wheel of Life assessment radar chart">' +
         rings +
         axes.join("") +
-        '<polygon points="' + polyPts.join(" ") + '" fill="rgba(244,74,39,0.22)" stroke="#F44A27" stroke-width="2.5"/>' +
+        '<polygon points="' + polyPts.join(" ") + '" fill="rgba(244,74,39,0.22)" stroke="#0C0C0C" stroke-width="2.5"/>' +
         labels.join("") +
       '</svg>'
     );

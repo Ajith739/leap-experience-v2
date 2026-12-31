@@ -105,7 +105,7 @@ async function run() {
 
     // Verify 4 primary tabs appear in sidebar
     await check('Sidebar shows 4 primary prototype tabs (This Week, Calendar, My Plan, Me)', async () => {
-      const labels = await cdp.eval(`Array.from(document.querySelectorAll('.lms-nav-group:first-of-type .lms-nav-link span:not(.lms-nav-badge)')).map(el => el.textContent.trim())`);
+      const labels = await cdp.eval(`Array.from((document.querySelector('.lms-nav-group') || document).querySelectorAll('.lms-nav-link span:not(.lms-nav-badge)')).map(el => el.textContent.trim())`);
       assert.deepEqual(labels, ['This Week', 'Calendar', 'My Plan', 'Me']);
     });
 

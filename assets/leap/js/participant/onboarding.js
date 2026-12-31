@@ -99,27 +99,34 @@
         );
       }).join("");
 
+      var donutHtml = window.LEAP_MOTION
+        ? window.LEAP_MOTION.buildDonutSvg(pct, { size: 78, stroke: 7, color: allDone ? "#1F7A46" : "#F44A27", show80Tick: false })
+        : "";
+
       shell.bodyEl.innerHTML =
         '<div class="lms-stack">' +
-          '<div class="lms-card">' +
-            '<div class="lms-row lms-row--between" style="margin-bottom:12px;">' +
+          '<div class="lms-card lms-card--dark">' +
+            '<div class="lms-row lms-row--between" style="margin-bottom:12px;align-items:center;">' +
               '<div>' +
-                '<p class="lms-eyebrow">First-Sign-In Checklist · Pending Approval Notices Preserved</p>' +
-                '<h2 class="lms-h1" style="margin:0 0 4px;">Welcome, ' + esc(p.firstName || p.name) + '</h2>' +
-                '<p class="lms-lead">Complete these 11 steps within two weeks of acceptance to prepare for Cohort 26-02.</p>' +
+                '<p class="lms-eyebrow" style="color:#FFA392;">First-Sign-In Checklist · Pending Approval Notices Preserved</p>' +
+                '<h2 class="lms-h1 lms-h1--serif" style="margin:0 0 4px;color:#FFFFFF;">Welcome, ' + esc(p.firstName || p.name) + '</h2>' +
+                '<p class="lms-lead" style="color:rgba(244,240,249,0.8);">Complete these 11 steps within two weeks of acceptance to prepare for Cohort 26-02.</p>' +
               '</div>' +
-              '<div style="text-align:right;">' +
-                '<div style="font-size:26px;font-weight:700;color:#0C0C0C;line-height:1;" id="onb-count-label">' + count + ' of ' + total + ' done</div>' +
-                '<div class="lms-subtle">' + pct + '% complete</div>' +
+              '<div class="lms-row" style="gap:14px;align-items:center;">' +
+                (donutHtml ? '<div style="background:rgba(255,255,255,0.96);border-radius:50%;padding:2px;">' + donutHtml + '</div>' : "") +
+                '<div style="text-align:right;">' +
+                  '<div style="font-size:24px;font-weight:700;color:#FFFFFF;line-height:1.1;" id="onb-count-label">' + count + ' of ' + total + ' done</div>' +
+                  '<div style="font-size:12px;color:rgba(244,240,249,0.72);">' + pct + '% complete</div>' +
+                '</div>' +
               '</div>' +
             '</div>' +
-            '<div class="lms-progress-track lms-progress-track--lg" role="progressbar" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + count + '" aria-label="Onboarding progress">' +
+            '<div class="lms-progress-track lms-progress-track--lg" style="background:rgba(255,255,255,0.16);" role="progressbar" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + count + '" aria-label="Onboarding progress">' +
               '<div class="lms-progress-fill' + (allDone ? " lms-progress-fill--ok" : "") + '" style="width:' + pct + '%;"></div>' +
             '</div>' +
             '<div class="lms-row" style="margin-top:14px;justify-content:space-between;">' +
               '<div class="lms-row" style="gap:8px;">' +
-                '<a href="index.html" class="lms-btn lms-btn--outline lms-btn--sm">Finish later</a>' +
-                '<button type="button" class="lms-btn lms-btn--ghost lms-btn--sm" id="onb-reset-steps">Reset to 0 of 11</button>' +
+                '<a href="index.html" class="lms-btn lms-btn--outline lms-btn--sm" style="background:rgba(255,255,255,0.1);color:#FFFFFF;border-color:rgba(255,255,255,0.28);">Finish later</a>' +
+                '<button type="button" class="lms-btn lms-btn--ghost lms-btn--sm" style="color:rgba(255,255,255,0.8);" id="onb-reset-steps">Reset to 0 of 11</button>' +
               '</div>' +
               '<a href="index.html" class="lms-btn lms-btn--primary lms-btn--sm">Continue to This Week</a>' +
             '</div>' +
@@ -221,6 +228,8 @@
         render();
         window.LEAP_SHELL.toast("Onboarding checklist reset to 0 of 11.", "ok");
       });
+
+      if (window.LEAP_MOTION) window.LEAP_MOTION.animateDonuts(shell.bodyEl);
     }
   }
 

@@ -29,23 +29,28 @@
       var modsDone = prog.modules.filter(function (m) { return m.pct === 100; }).length;
 
       function certBar(title, done, total, req, pct, met, desc) {
+        var donut = window.LEAP_MOTION
+          ? window.LEAP_MOTION.buildDonutSvg(pct, { size: 88, stroke: 8, color: met ? "#1F7A46" : "#F44A27", show80Tick: true })
+          : '<div class="pt-cert-card__pct">' + pct + '%</div>';
         return (
           '<article class="pt-cert-card' + (met ? " is-met" : "") + '">' +
             '<div class="lms-row lms-row--between">' +
-              '<span class="lms-eyebrow" style="margin:0;">Certificate Requirement</span>' +
+              '<span class="lms-eyebrow lms-eyebrow--plum" style="margin:0;">Independent 80% Bar</span>' +
               '<span class="lms-badge ' + (met ? "lms-badge--ok" : "lms-badge--orange") + '">' + (met ? "80% Met ✓" : "Needs " + Math.max(0, req - done) + " more") + '</span>' +
             '</div>' +
-            '<div class="pt-cert-card__pct">' + pct + '%</div>' +
-            '<h3 class="lms-h3" style="margin-bottom:8px;">' + esc(title) + '</h3>' +
-            '<div class="lms-progress-track lms-progress-track--lg" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="' + esc(title) + ' progress">' +
+            '<div class="pt-cert-ring-row">' +
+              donut +
+              '<div style="min-width:0;flex:1;">' +
+                '<h3 class="lms-h3" style="margin-bottom:4px;">' + esc(title) + '</h3>' +
+                '<div style="font-size:13.5px;font-weight:600;color:#0C0C0C;">' + done + ' of ' + total + ' completed</div>' +
+                '<div class="lms-subtle">Target: ' + req + ' (80% tick)</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="lms-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="' + esc(title) + ' progress">' +
               '<div class="lms-progress-fill' + (met ? " lms-progress-fill--ok" : "") + '" style="width:' + Math.min(100, pct) + '%;"></div>' +
               '<span class="lms-progress-threshold" style="left:80%;" title="80% minimum required"></span>' +
             '</div>' +
-            '<div class="lms-row lms-row--between" style="margin-top:8px;font-size:13px;">' +
-              '<strong>' + done + ' of ' + total + ' completed</strong>' +
-              '<span class="lms-subtle">Need ' + req + ' (80%)</span>' +
-            '</div>' +
-            '<p class="lms-subtle" style="margin:8px 0 0;">' + esc(desc) + '</p>' +
+            '<p class="lms-subtle" style="margin:2px 0 0;line-height:1.45;">' + esc(desc) + '</p>' +
           '</article>'
         );
       }
@@ -140,8 +145,8 @@
             '</div>' +
 
             '<div class="lms-stack">' +
-              '<div class="lms-card lms-card--warm">' +
-                '<div class="lms-card__head"><h2 class="lms-card__title">Your Commitment</h2><span class="lms-badge lms-badge--neutral">Read only</span></div>' +
+              '<div class="pt-embossed-card">' +
+                '<div class="lms-card__head"><h2 class="lms-card__title" style="font-family:var(--lms-font-serif);">Signed Commitment Record</h2><span class="lms-badge lms-badge--neutral">Read only</span></div>' +
                 '<p style="margin:0 0 8px;font-size:13.5px;">Attend sessions: <strong>at least 80%</strong></p>' +
                 '<p style="margin:0 0 8px;font-size:13.5px;">Assigned tasks: <strong>all</strong></p>' +
                 '<p style="margin:0 0 8px;font-size:13.5px;">Signed: <strong>' + esc(p.commitmentSignedDate || "Not signed") + '</strong></p>' +
@@ -194,6 +199,10 @@
         });
         window.LEAP_SHELL.toast("Demonstration reminder notification added for " + p.name + ".", "ok");
       });
+      if (window.LEAP_MOTION) {
+        window.LEAP_MOTION.animateDonuts(shell.bodyEl);
+        window.LEAP_MOTION.animateBars(shell.bodyEl);
+      }
     }
 
     render();

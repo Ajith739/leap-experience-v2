@@ -85,7 +85,7 @@
           '</div>' +
 
           '<div class="lms-stack">' +
-            '<div class="lms-card lms-card--warm">' +
+            '<div class="lms-card lms-card--plum-soft">' +
               '<h2 class="lms-card__title" style="margin-bottom:8px;">Your Programme</h2>' +
               '<p style="margin:0 0 6px;font-size:13.5px;">Cohort: <strong>' + esc(cohort.name) + '</strong></p>' +
               '<p style="margin:0 0 6px;font-size:13.5px;">Peer group: <strong>' + esc(p.peerGroup) + '</strong></p>' +

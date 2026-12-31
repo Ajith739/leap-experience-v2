@@ -51,8 +51,11 @@
             var ch = s.chapters.find(function (c) { return c.id === r.chapterId; });
             return (
               '<article class="lms-card">' +
-                '<div class="lms-row lms-row--between" style="margin-bottom:8px;">' +
-                  '<div><strong>' + esc(r.participantName) + '</strong> <span class="lms-subtle">· Week ' + r.week + ' · ' + esc(ch ? "Chapter " + ch.number : r.chapterId) + '</span></div>' +
+                '<div class="lms-row lms-row--between" style="margin-bottom:10px;">' +
+                  '<div class="lms-row" style="gap:10px;">' +
+                    '<span class="lms-avatar ' + (r.status === "v2_under_review" ? "lms-avatar--orange" : (r.status === "accepted" ? "lms-avatar--green" : "")) + '">' + esc(window.LEAP_SHELL.initials(r.participantName)) + '</span>' +
+                    '<div><strong style="color:#0C0C0C;">' + esc(r.participantName) + '</strong><div class="lms-subtle">Week ' + r.week + ' · ' + esc(ch ? "Chapter " + ch.number : r.chapterId) + '</div></div>' +
+                  '</div>' +
                   statusBadge(r.status) +
                 '</div>' +
                 '<p style="margin:0 0 12px;font-size:14.25px;line-height:1.55;">' + esc(latest ? latest.text : "") + '</p>' +
