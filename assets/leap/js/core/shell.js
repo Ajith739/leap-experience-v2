@@ -186,35 +186,30 @@
 
     return [
       {
-        label: "Learn",
+        label: "Primary",
         items: [
           { href: "/participant/", match: "/participant/", label: "This Week", icon: "home" },
-          { href: "/participant/onboarding.html", match: "/participant/onboarding", label: "Onboarding", icon: "check", badge: onbDone < 11 ? (onbDone + "/11") : "" },
           { href: "/participant/calendar.html", match: "/participant/calendar", label: "Calendar", icon: "calendar" },
-          { href: "/participant/session.html", match: "/participant/session", label: "Session Details", icon: "video" },
-          { href: "/participant/resources.html", match: "/participant/resources", label: "Learning Resources", icon: "book" }
+          { href: "/participant/plan.html", match: "/participant/plan", label: "My Plan", icon: "compass" },
+          { href: "/participant/me.html", match: "/participant/me", label: "Me", icon: "user" }
         ]
       },
       {
-        label: "Reflect & Grow",
+        label: "Learn & Reflect",
         items: [
+          { href: "/participant/onboarding.html", match: "/participant/onboarding", label: "Onboarding", icon: "check", badge: onbDone < 11 ? (onbDone + "/11") : "" },
+          { href: "/participant/session.html", match: "/participant/session", label: "Session Details", icon: "video" },
+          { href: "/participant/resources.html", match: "/participant/resources", label: "Learning Resources", icon: "book" },
           { href: "/participant/reflections.html", match: "/participant/reflections", label: "Cohort Reflections", icon: "users" },
           { href: "/participant/submission.html", match: "/participant/submission", label: "My Reflection", icon: "edit" },
-          { href: "/participant/plan.html", match: "/participant/plan", label: "My Plan (PDP)", icon: "compass" },
           { href: "/participant/progress.html", match: "/participant/progress", label: "My Progress", icon: "chart" }
         ]
       },
       {
-        label: "Connect",
+        label: "Connect & Alumni",
         items: [
           { href: "/participant/messages.html", match: "/participant/messages", label: "Messages", icon: "msg", badge: unreadMsgs || "" },
-          { href: "/participant/feedback.html", match: "/participant/feedback", label: "Midpoint Feedback", icon: "mail" }
-        ]
-      },
-      {
-        label: "Account",
-        items: [
-          { href: "/participant/me.html", match: "/participant/me", label: "My Account", icon: "user" },
+          { href: "/participant/feedback.html", match: "/participant/feedback", label: "Midpoint Feedback", icon: "mail" },
           { href: "/participant/alumni.html", match: "/participant/alumni", label: "Alumni", icon: "award" }
         ]
       }

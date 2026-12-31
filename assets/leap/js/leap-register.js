@@ -724,7 +724,7 @@
             '<div><span style="font-size:12px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;color:#8E2424;display:block;">' + esc(refCode) + '</span>' +
             '<h4 class="leap-status-title" style="color:#5B1414;font-size:19px;">Payment not completed</h4></div>' +
           '</div>' +
-          '<p style="margin:0 0 8px;font-size:14.5px;line-height:1.55;">' + esc(reasonText || ("Pesapal did not complete your payment of " + amountLabel + ". It may have failed, or the checkout was closed before you finished. Your place is confirmed only after a payment is complete.")) + '</p>' +
+          '<p style="margin:0 0 8px;font-size:14.5px;line-height:1.55;">' + esc(reasonText || ("Pesapal did not complete your payment of " + amountLabel + ". It may have failed, or the checkout was closed before you finished. Payment verification and application admission are separate decisions, and LAN confirms admission after reviewing the application.")) + '</p>' +
           (email ? '<p style="margin:0 0 14px;font-size:14px;line-height:1.5;color:#5B2626;">LEAP will email a reminder to <strong>' + esc(email) + '</strong> with a link to try again.</p>' : '') +
           '<div class="leap-btn-row" style="margin-top:0;">' +
             '<button type="button" class="leap-btn btn _primary" id="inline-retry-pesapal">Try again</button>' +
@@ -1497,7 +1497,7 @@
           makeRef("DEMO-PAY"),
           getVal("em"),
           plan.dueLabel,
-          "Pesapal did not complete your payment of " + plan.dueLabel + ". It may have failed, or the checkout was closed before you finished. Your place is confirmed only after a payment is complete."
+          "Pesapal did not complete your payment of " + plan.dueLabel + ". It may have failed, or the checkout was closed before you finished. Payment verification and application admission are separate decisions, and LAN confirms admission after reviewing the application."
         );
       });
     }
