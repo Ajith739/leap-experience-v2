@@ -1,0 +1,186 @@
+/* ==========================================================================
+   LEAP Experience V2 — Facilitator & Staff Portal Scoped Styles
+   Shares exact LEAP design system tokens with participant portal.
+   ========================================================================== */
+
+.st-queue-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px 16px;
+  padding: 15px 16px;
+  border-radius: var(--lms-radius-md);
+  border: 1px solid var(--lms-border);
+  background: var(--lms-surface);
+  align-items: center;
+}
+.st-queue-item.is-urgent {
+  border-left: 4px solid var(--lms-orange);
+}
+.st-queue-item.is-resolved {
+  background: var(--lms-surface-alt);
+  opacity: 0.72;
+}
+
+.st-att-toggle {
+  display: inline-flex;
+  border: 1px solid var(--lms-border-strong);
+  border-radius: var(--lms-radius-pill);
+  overflow: hidden;
+  background: var(--lms-surface);
+}
+.st-att-btn {
+  padding: 6px 11px;
+  border: none;
+  background: transparent;
+  color: var(--lms-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  border-right: 1px solid var(--lms-border);
+}
+.st-att-btn:last-child {
+  border-right: none;
+}
+.st-att-btn.is-present {
+  background: var(--lms-ok-bg);
+  color: var(--lms-ok-fg);
+}
+.st-att-btn.is-absent {
+  background: var(--lms-err-bg);
+  color: var(--lms-err-fg);
+}
+.st-att-btn.is-excused {
+  background: var(--lms-warn-bg);
+  color: var(--lms-warn-fg);
+}
+
+/* ---------- Bar Chart (Attendance by Session) ---------- */
+.st-chart-bars {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+  min-height: 200px;
+  padding: 24px 8px 12px;
+  position: relative;
+  border-bottom: 1px solid var(--lms-border);
+}
+.st-chart-threshold {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 2px dashed var(--lms-orange-ink);
+  pointer-events: none;
+  z-index: 2;
+}
+.st-chart-threshold span {
+  position: absolute;
+  right: 0;
+  top: -19px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--lms-orange-ink);
+  background: var(--lms-surface);
+  padding: 0 4px;
+}
+.st-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 170px;
+  justify-content: flex-end;
+}
+.st-bar-val {
+  position: relative;
+  z-index: 3;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--lms-dark);
+  font-variant-numeric: tabular-nums;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+.st-bar {
+  width: 100%;
+  max-width: 56px;
+  border-radius: 6px 6px 0 0;
+  background: var(--lms-dark);
+  transition: height 0.35s ease;
+  min-height: 4px;
+}
+.st-bar.is-ok {
+  background: #1F7A46;
+}
+.st-bar.is-low {
+  background: var(--lms-orange);
+}
+.st-bar.is-future {
+  background: #DDDDD8;
+}
+.st-bar-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--lms-subtle);
+  text-align: center;
+}
+
+.st-review-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.st-private-note-box {
+  padding: 14px;
+  border-radius: var(--lms-radius-md);
+  background: var(--lms-warn-bg);
+  border: 1px solid var(--lms-warn-bd);
+}
+
+.st-dropzone {
+  padding: 24px;
+  border: 2px dashed var(--lms-border-strong);
+  border-radius: var(--lms-radius-md);
+  background: var(--lms-surface-alt);
+  text-align: center;
+  cursor: pointer;
+}
+.st-dropzone:hover {
+  border-color: var(--lms-orange);
+  background: var(--lms-orange-tint);
+}
+
+.st-report-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--lms-surface);
+  border: 1px solid var(--lms-border);
+  border-radius: var(--lms-radius-lg);
+  padding: 20px;
+}
+
+@media (max-width: 900px) {
+  .st-review-layout {
+    grid-template-columns: 1fr;
+  }
+  .st-queue-item {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .st-chart-bars {
+    gap: 6px;
+  }
+  .st-bar-val {
+    font-size: 11px;
+  }
+  .st-att-btn {
+    padding: 5px 8px;
+    font-size: 11.5px;
+  }
+}

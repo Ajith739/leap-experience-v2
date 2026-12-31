@@ -1,0 +1,286 @@
+/* ==========================================================================
+   LEAP Experience V2 — Public Modules & Previous/Next Navigation Styles
+   Scoped strictly to new module showcase and Prev/Next bar on public pages.
+   Zero modification to existing hero, header, footer, or animation rules.
+   ========================================================================== */
+
+.leap-offline-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: #7A5200;
+  color: #FFFDF7;
+  font-family: "Montreal", sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: center;
+}
+.leap-offline-bar[hidden] {
+  display: none !important;
+}
+
+/* ---------- Three Leadership Modules Showcase ---------- */
+.leap-modules-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 28px;
+}
+
+@media (max-width: 960px) {
+  .leap-modules-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .leap-modules-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.leap-module-card {
+  display: flex;
+  flex-direction: column;
+  background: #FFFFFF;
+  border: 1px solid #E1E1DD;
+  border-radius: 18px;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.leap-module-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(12, 12, 12, 0.08);
+  border-color: rgba(244, 74, 39, 0.45);
+}
+
+.leap-module-card__media {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px 20px;
+  background: #F4F3EE;
+  border-bottom: 1px solid #E1E1DD;
+}
+
+.leap-module-card__cover {
+  width: 172px;
+  height: 254px;
+  object-fit: cover;
+  border-radius: 6px;
+  box-shadow: 0 12px 26px rgba(12, 12, 12, 0.22);
+  display: block;
+}
+
+.leap-module-card__body {
+  padding: 22px 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.leap-module-card__meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.leap-module-card__eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #C93618;
+}
+
+.leap-module-card__weeks {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #F8F7F3;
+  border: 1px solid #E1E1DD;
+  color: #0C0C0C;
+}
+
+.leap-module-card__code {
+  font-size: 13px;
+  font-weight: 500;
+  color: #595959;
+  margin: 0;
+}
+
+.leap-module-card__title {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #0C0C0C;
+  letter-spacing: -0.015em;
+}
+
+.leap-module-card__subtitle {
+  margin: 0;
+  font-size: 14.5px;
+  font-style: italic;
+  color: #595959;
+  line-height: 1.4;
+}
+
+.leap-module-card__author {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1A1A1A;
+}
+
+.leap-module-card__desc {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #595959;
+}
+
+.leap-module-card__foot {
+  margin-top: auto;
+  padding-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.leap-module-card__note {
+  margin: 18px 0 0;
+  padding: 13px 16px;
+  border-radius: 12px;
+  background: #F8F7F3;
+  border: 1px solid #E1E1DD;
+  font-size: 13.5px;
+  color: #595959;
+  line-height: 1.5;
+}
+
+/* ---------- Public Previous / Next Navigation ---------- */
+.leap-pn-wrap {
+  padding: 28px 0 36px;
+  background: #F8F7F3;
+  border-top: 1px solid #E1E1DD;
+}
+
+.leap-pn-nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.leap-pn-btn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  border-radius: 14px;
+  border: 1px solid #E1E1DD;
+  background: #FFFFFF;
+  color: #0C0C0C;
+  text-decoration: none;
+  font-family: "Montreal", sans-serif;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+  min-width: 0;
+}
+
+.leap-pn-btn:hover {
+  border-color: #F44A27;
+  background: #FFF3F0;
+}
+
+.leap-pn-btn:focus-visible {
+  outline: 2px solid #F44A27;
+  outline-offset: 2px;
+}
+
+.leap-pn-btn--next {
+  justify-content: flex-end;
+  text-align: right;
+  grid-column: 2;
+}
+
+.leap-pn-btn--disabled {
+  opacity: 0.45;
+  pointer-events: none;
+  background: #F2F1EC;
+}
+
+.leap-pn-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #F8F7F3;
+  border: 1px solid #E1E1DD;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #0C0C0C;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.leap-pn-btn:hover .leap-pn-icon {
+  background: #F44A27;
+  border-color: #F44A27;
+  color: #FFFFFF;
+}
+
+.leap-pn-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.leap-pn-text {
+  min-width: 0;
+}
+
+.leap-pn-dir {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #595959;
+  margin-bottom: 2px;
+}
+
+.leap-pn-label {
+  display: block;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: #0C0C0C;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 640px) {
+  .leap-pn-nav {
+    grid-template-columns: 1fr;
+  }
+  .leap-pn-btn--next {
+    grid-column: 1;
+  }
+  .leap-pn-btn {
+    padding: 14px 16px;
+  }
+}

@@ -3,14 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>Sign In | LEAP Experience</title>
-<meta name="description" content="How approved LEAP participants and alumni sign in using Google, Facebook or a 6-digit email code.">
+<meta name="description" content="Sign in to the LEAP Experience participant and staff learning portal using Google, Facebook or a 6-digit email code.">
 <meta property="og:title" content="Sign In | LEAP Experience">
-<meta property="og:description" content="How approved LEAP participants and alumni sign in using Google, Facebook or a 6-digit email code.">
+<meta property="og:description" content="Sign in to the LEAP Experience participant and staff learning portal using Google, Facebook or a 6-digit email code.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="assets/leap/posters/leap-hero-desktop.webp">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Sign In | LEAP Experience">
-<meta name="twitter:description" content="How approved LEAP participants and alumni sign in using Google, Facebook or a 6-digit email code.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="format-detection" content="telephone=no">
 <link rel="icon" type="image/x-icon" href="assets/leap/branding/official-favicon.ico">
@@ -22,6 +20,73 @@
 <link rel="preload" href="assets/2842e150d6666a9f53bb.woff" as="font" type="font/woff" crossorigin>
 <script defer="defer" src="main.js"></script>
 <link href="main.css" rel="stylesheet">
+<link href="assets/leap/css/visitor-pages.css" rel="stylesheet">
+<link href="assets/leap/css/visitor-modules.css" rel="stylesheet">
+<style>
+  .leap-demo-accts-card {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid #E1E1DD;
+  }
+  .leap-demo-accts-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #C93618;
+    margin: 0 0 6px;
+  }
+  .leap-demo-accts-sub {
+    font-size: 13px;
+    color: #595959;
+    margin: 0 0 12px;
+    line-height: 1.45;
+  }
+  .leap-demo-acct-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .leap-demo-acct-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid #E1E1DD;
+    background: #F8F7F3;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .leap-demo-acct-btn:hover {
+    border-color: #F44A27;
+    background: #FFF3F0;
+  }
+  .leap-demo-acct-btn strong {
+    display: block;
+    font-size: 13.5px;
+    color: #0C0C0C;
+  }
+  .leap-demo-acct-btn small {
+    display: block;
+    font-size: 12px;
+    color: #595959;
+  }
+  .leap-demo-acct-pill {
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    border: 1px solid #E1E1DD;
+    font-size: 11px;
+    font-weight: 600;
+    color: #0C0C0C;
+    white-space: nowrap;
+  }
+</style>
 </head>
 <body class="page-inner leap-utility">
 <a href="#main-content" class="leap-skip-link">Skip to content</a>
@@ -39,31 +104,23 @@
           <div class="leap-dd-panel" id="leap-programme-menu" role="menu" aria-label="Programme pages">
             <a href="programme.html" class="leap-dd-item" role="menuitem">
               <span class="leap-dd-item__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/></svg></span>
-              <span class="leap-dd-item__body">
-                <span class="leap-dd-item__title">Programme Overview</span>
-                <span class="leap-dd-item__desc">Discover the 12-week experience.</span>
-              </span>
+              <span class="leap-dd-item__body"><span class="leap-dd-item__title">Programme Overview</span><span class="leap-dd-item__desc">Discover the 12-week experience.</span></span>
             </a>
             <a href="sample-week.html" class="leap-dd-item" role="menuitem">
               <span class="leap-dd-item__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span>
-              <span class="leap-dd-item__body">
-                <span class="leap-dd-item__title">Sample Week</span>
-                <span class="leap-dd-item__desc">Explore weekly learning activities.</span>
-              </span>
+              <span class="leap-dd-item__body"><span class="leap-dd-item__title">Sample Week</span><span class="leap-dd-item__desc">Explore weekly learning activities.</span></span>
+            </a>
+            <a href="programme.html#modules" class="leap-dd-item" role="menuitem">
+              <span class="leap-dd-item__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+              <span class="leap-dd-item__body"><span class="leap-dd-item__title">Leadership Modules</span><span class="leap-dd-item__desc">Heart, Head &amp; Hands books.</span></span>
             </a>
             <a href="programme.html#fees" class="leap-dd-item" role="menuitem">
               <span class="leap-dd-item__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg></span>
-              <span class="leap-dd-item__body">
-                <span class="leap-dd-item__title">Fees &amp; Payment</span>
-                <span class="leap-dd-item__desc">View programme costs and payment plans.</span>
-              </span>
+              <span class="leap-dd-item__body"><span class="leap-dd-item__title">Fees &amp; Payment</span><span class="leap-dd-item__desc">View programme costs and payment plans.</span></span>
             </a>
             <a href="programme.html#certification" class="leap-dd-item" role="menuitem">
               <span class="leap-dd-item__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M9.5 13.5L8 21l4-2.2L16 21l-1.5-7.5"/></svg></span>
-              <span class="leap-dd-item__body">
-                <span class="leap-dd-item__title">Certification</span>
-                <span class="leap-dd-item__desc">Understand completion requirements.</span>
-              </span>
+              <span class="leap-dd-item__body"><span class="leap-dd-item__title">Certification</span><span class="leap-dd-item__desc">Understand completion requirements.</span></span>
             </a>
           </div>
         </div>
@@ -84,36 +141,14 @@
   <nav class="leap-mob-nav" aria-label="Mobile primary navigation">
     <a href="index.html" class="leap-mob-link">Home</a>
     <a href="about-us.html" class="leap-mob-link">About</a>
-    <div class="leap-mob-dd">
-      <button type="button" class="leap-mob-dd-trigger" aria-expanded="false" aria-controls="leap-mob-prog">
-        <span>Programme</span><svg class="leap-dd__chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
-      </button>
-      <div class="leap-mob-dd-panel" id="leap-mob-prog">
-        <a href="programme.html" class="leap-mob-sublink">
-          <span class="leap-mob-sublink__title">Programme Overview</span>
-          <span class="leap-mob-sublink__desc">Discover the 12-week experience.</span>
-        </a>
-        <a href="sample-week.html" class="leap-mob-sublink">
-          <span class="leap-mob-sublink__title">Sample Week</span>
-          <span class="leap-mob-sublink__desc">Explore weekly learning activities.</span>
-        </a>
-        <a href="programme.html#fees" class="leap-mob-sublink">
-          <span class="leap-mob-sublink__title">Fees &amp; Payment</span>
-          <span class="leap-mob-sublink__desc">View programme costs and payment plans.</span>
-        </a>
-        <a href="programme.html#certification" class="leap-mob-sublink">
-          <span class="leap-mob-sublink__title">Certification</span>
-          <span class="leap-mob-sublink__desc">Understand completion requirements.</span>
-        </a>
-      </div>
-    </div>
+    <a href="programme.html" class="leap-mob-link">Programme</a>
+    <a href="sample-week.html" class="leap-mob-link">Sample Week</a>
     <a href="free-resources.html" class="leap-mob-link">Resources</a>
     <a href="help.html" class="leap-mob-link">Help</a>
     <a href="sign-in.html" class="leap-mob-link" aria-current="page">Sign In</a>
   </nav>
   <div class="leap-mob-footer">
-    <a href="register.html" class="leap-btn btn text-hover _primary leap-btn--block"><span class="text-hover__inner"><span class="text-hover__elem text-hover__elem-1">Apply for LEAP</span><span class="text-hover__elem text-hover__elem-2" aria-hidden="true">Apply for LEAP</span></span></a>
-    <p style="font-size:13.5px;color:#595959;text-align:center;margin:4px 0 0;">Questions? <a href="mailto:leap@lead-africa.com" style="color:#0C0C0C;text-decoration:underline;">leap@lead-africa.com</a></p>
+    <a href="register.html" class="leap-btn btn text-hover _primary leap-btn--block">Apply for LEAP</a>
   </div>
 </div>
 <div class="overflow-hidden">
@@ -121,13 +156,9 @@
 <div id="smooth-content">
 <main id="main-content">
 <section class="leap-auth-shell">
-  <div class="leap-auth-card">
+  <div class="leap-auth-card" style="max-width:500px;">
     <h1 class="leap-auth-title">Sign In to LEAP</h1>
     <p class="leap-auth-sub">Use the same way you signed in the first time.</p>
-
-    <div class="leap-demo-bar" id="leap-auth-demo-note" hidden>
-      <span><strong>Demo mode:</strong> Enter any email and any 6-digit code (use <code>000000</code> to test the invalid-code state).</span>
-    </div>
 
     <div id="leap-auth-alert" role="alert" hidden></div>
     <div id="leap-auth-success" hidden></div>
@@ -145,32 +176,41 @@
         <span class="leap-field-error" id="err-si-email" aria-live="polite"></span>
       </div>
 
-      <button type="submit" class="leap-form-btn btn _primary leap-btn--block">Email Me a Sign-In Code</button>
-      <p style="font-size:13.5px;color:#595959;margin:14px 0 0;line-height:1.5;">We send the code from <strong>leap@lead-africa.com</strong>. You type it here, so it works even if your email opens in another app.</p>
-      <p style="font-size:13.5px;color:#595959;margin:12px 0 0;">Not sure which way you used? <a href="help.html#sign-in-help" style="color:#0C0C0C;text-decoration:underline;font-weight:500;">Get help signing in.</a></p>
+      <button type="submit" id="si-send-btn" class="leap-form-btn btn _primary leap-btn--block">Email Me a Sign-In Code</button>
+      <p style="font-size:13px;color:#595959;margin:14px 0 0;line-height:1.5;">In production, codes are sent from <strong>leap@lead-africa.com</strong>. In this frontend demonstration, no email is sent — use code <strong>246810</strong> (use <strong>000000</strong> for invalid, <strong>999999</strong> for expired).</p>
+      <p style="font-size:13px;color:#595959;margin:10px 0 0;">Not sure which way you used? <a href="help.html#sign-in-help" style="color:#0C0C0C;text-decoration:underline;font-weight:500;">Get help signing in.</a></p>
     </form>
 
     <form id="leap-signin-otp-form" novalidate hidden>
-      <p style="font-size:15px;color:#1A1A1A;margin:0 0 16px;line-height:1.5;">Enter the 6-digit code sent to <strong id="si-email-display"></strong>.</p>
+      <p style="font-size:15px;color:#1A1A1A;margin:0 0 16px;line-height:1.5;">Enter the 6-digit code for <strong id="si-email-display"></strong>.</p>
       <div class="leap-field" style="margin-bottom:16px;">
         <label for="si-code">6-Digit Sign-In Code</label>
         <input id="si-code" class="leap-otp-input" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="------">
         <span class="leap-field-error" id="err-si-code" aria-live="polite"></span>
       </div>
-      <button type="submit" class="leap-form-btn btn _primary leap-btn--block">Sign In</button>
+      <button type="submit" id="si-verify-btn" class="leap-form-btn btn _primary leap-btn--block">Sign In</button>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:12px;flex-wrap:wrap;">
         <button type="button" class="leap-text-btn" id="si-resend">Resend code</button>
         <button type="button" class="leap-text-btn" id="si-change-email">Change email address</button>
       </div>
-      <p style="font-size:13.5px;color:#595959;margin:14px 0 0;">Code did not arrive? <a href="help.html#sign-in-help" style="color:#0C0C0C;text-decoration:underline;font-weight:500;">Get help signing in.</a></p>
+      <p style="font-size:13px;color:#595959;margin:14px 0 0;">Demo codes: <strong>246810</strong> (valid) &middot; <strong>000000</strong> (invalid) &middot; <strong>999999</strong> (expired).</p>
     </form>
+
+    <div class="leap-demo-accts-card">
+      <p class="leap-demo-accts-title">Client Demonstration Access</p>
+      <p class="leap-demo-accts-sub">Select a fictional account below to review the signed-in participant LMS, 11-step onboarding, or facilitator/staff portal (frontend demonstration only — not production authentication).</p>
+      <div class="leap-demo-acct-list" id="leap-demo-accounts"></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+        <button type="button" class="leap-text-btn" id="si-reset-demo" style="font-size:12.5px;">Reset demonstration data</button>
+      </div>
+    </div>
 
     <div class="leap-auth-foot">
       <a href="help.html">Help</a>
       <span aria-hidden="true">&middot;</span>
       <a href="privacy-policy.html">Privacy</a>
       <span aria-hidden="true">&middot;</span>
-      <a href="mailto:leap@lead-africa.com">leap@lead-africa.com</a>
+      <a href="mailto:leap@lead-africa.com?subject=LEAP%20Support%20Enquiry">leap@lead-africa.com</a>
     </div>
   </div>
 </section>
@@ -184,50 +224,10 @@
     </div>
   </div>
   <div class="container">
-    <div class="footer__container">
-      <div class="footer__container-inner">
-        <div class="leap-footer-grid">
-          <div>
-            <a href="index.html" class="leap-brand leap-brand--footer" aria-label="LEAP Experience — Lead Africa Network Home"><img class="leap-brand__leap" src="assets/leap/branding/official-leap-wordmark.png" alt="LEAP"><span class="leap-brand__divider" aria-hidden="true"></span><img class="leap-brand__lan" src="assets/leap/branding/official-lan-emblem.png" alt="Lead Africa Network"></a>
-            <p class="leap-footer-brand-desc"><strong>LEAP Experience</strong><br>Leadership Enrichment Accelerated Program<br>Lead Africa Network</p>
-            <p class="leap-footer-email"><a href="mailto:leap@lead-africa.com" class="leap-footer-link">leap@lead-africa.com</a></p>
-          </div>
-          <div>
-            <p class="leap-footer-col-title">Explore</p>
-            <nav class="leap-footer-links" aria-label="Explore links">
-              <a href="about-us.html" class="leap-footer-link">About</a>
-              <a href="programme.html" class="leap-footer-link">Programme</a>
-              <a href="sample-week.html" class="leap-footer-link">Sample Week</a>
-            </nav>
-          </div>
-          <div>
-            <p class="leap-footer-col-title">Resources</p>
-            <nav class="leap-footer-links" aria-label="Resource links">
-              <a href="free-resources.html" class="leap-footer-link">Free Resources</a>
-              <a href="check.html" class="leap-footer-link">Check a Certificate</a>
-            </nav>
-          </div>
-          <div>
-            <p class="leap-footer-col-title">Support</p>
-            <nav class="leap-footer-links" aria-label="Support links">
-              <a href="register.html" class="leap-footer-link">Apply for LEAP</a>
-              <a href="sign-in.html" class="leap-footer-link">Sign In</a>
-              <a href="help.html" class="leap-footer-link">Help</a>
-              <a href="privacy-policy.html" class="leap-footer-link">Privacy Notice</a>
-            </nav>
-          </div>
-        </div>
-      </div>
-    </div>
     <div class="footer__bottom">
       <span class="footer__copyrights">&copy; 2026 LEAP Experience &middot; Lead Africa Network</span>
       <div class="footer__bottom-inner">
         <a href="privacy-policy.html" class="footer__privacy text-hover"><span class="text-hover__inner"><span class="text-hover__elem text-hover__elem-1">Privacy Notice (Draft)</span><span class="text-hover__elem text-hover__elem-2" aria-hidden="true">Privacy Notice (Draft)</span></span></a>
-        <button type="button" class="footer__scroll btn" aria-label="Scroll to top">
-          <svg class="footer__scroll-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <path d="M12 18V6M12 6L7 11M12 6L17 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </button>
       </div>
     </div>
   </div>
@@ -235,8 +235,15 @@
 </div>
 </div>
 </div>
+<script defer="defer" src="assets/leap/js/data/modules.js"></script>
+<script defer="defer" src="assets/leap/js/data/demo-data.js"></script>
+<script defer="defer" src="assets/leap/js/core/permissions.js"></script>
+<script defer="defer" src="assets/leap/js/core/router.js"></script>
+<script defer="defer" src="assets/leap/js/core/store.js"></script>
+<script defer="defer" src="assets/leap/js/core/auth.js"></script>
 <script defer="defer" src="assets/leap/js/leap-env.js"></script>
 <script defer="defer" src="assets/leap/js/leap-mode.js"></script>
 <script defer="defer" src="assets/leap/js/leap-signin.js"></script>
+<script defer="defer" src="assets/leap/js/leap-prev-next.js"></script>
 </body>
 </html>
