@@ -32,8 +32,18 @@
     globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
     wifiOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.58 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>',
     x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
-    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+    chevronDown: '<svg class="lms-profile-btn__chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>',
+    flask: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v5l-5.5 9.5A2 2 0 0 0 6.2 20h11.6a2 2 0 0 0 1.7-2.5L14 8V3"/><path d="M7.5 14h9"/></svg>'
   };
+
+  function isQaMode() {
+    try {
+      return new URLSearchParams(global.location.search).get("qa") === "1";
+    } catch {
+      return false;
+    }
+  }
 
   function esc(str) {
     return String(str == null ? "" : str)
@@ -311,11 +321,30 @@
       return '<option value="' + esc(a.id) + '"' + (a.id === session.accountId ? " selected" : "") + '>' + esc(a.label) + '</option>';
     }).join("");
 
+    var qaMode = isQaMode();
+
     var crumbs = (opts.breadcrumbs || [{ label: portal === "staff" ? "Staff Portal" : "Participant Portal", href: portal === "staff" ? "/staff/dashboard.html" : "/participant/" }, { label: opts.title }])
       .map(function (c, i, arr) {
-        if (i === arr.length - 1 || !c.href) return '<span>' + esc(c.label) + '</span>';
-        return '<a href="' + global.LEAP_ROUTER.resolveUrl(c.href) + '">' + esc(c.label) + '</a><span aria-hidden="true">/</span>';
+        var sep = i < arr.length - 1 ? '<span aria-hidden="true">/</span>' : "";
+        if (i === arr.length - 1 || !c.href) return '<span>' + esc(c.label) + '</span>' + sep;
+        return '<a href="' + global.LEAP_ROUTER.resolveUrl(c.href) + '">' + esc(c.label) + '</a>' + sep;
       }).join("");
+
+    var qaStripHtml = qaMode
+      ? '<div class="lms-demo-strip lms-no-print" aria-label="QA reviewer testing controls">' +
+          '<div class="lms-row" style="gap:8px;">' +
+            '<span class="lms-demo-strip__badge">QA Mode</span>' +
+            '<span>Reviewer controls active (?qa=1). Not visible in normal client navigation.</span>' +
+          '</div>' +
+          '<div class="lms-demo-strip__actions">' +
+            '<label for="lms-demo-role-switch" style="font-size:12px;color:#CFCFCB;">View as:</label>' +
+            '<select id="lms-demo-role-switch" aria-label="Switch demonstration account">' + roleOpts + '</select>' +
+            '<button type="button" id="lms-demo-offline-btn" title="Toggle simulated offline banner">Test offline</button>' +
+            '<button type="button" id="lms-qa-timeout-btn" title="Test session-ended recovery page">Test session ended</button>' +
+            '<button type="button" id="lms-demo-reset-btn">Reset demo</button>' +
+          '</div>' +
+        '</div>'
+      : "";
 
     var root = document.getElementById("lms-app");
     root.innerHTML =
@@ -324,20 +353,9 @@
         ICONS.wifiOff +
         '<span>You are offline. Keep reading; wait for the connection before sending.</span>' +
       '</div>' +
-      '<div class="lms-demo-strip lms-no-print" aria-label="Demonstration mode controls">' +
-        '<div class="lms-row" style="gap:8px;">' +
-          '<span class="lms-demo-strip__badge">Demo Mode</span>' +
-          '<span>Fictional records only. Review-mode role switch is <strong>not</strong> a production permission feature.</span>' +
-        '</div>' +
-        '<div class="lms-demo-strip__actions">' +
-          '<label for="lms-demo-role-switch" style="font-size:12px;color:#CFCFCB;">View as:</label>' +
-          '<select id="lms-demo-role-switch" aria-label="Switch demonstration account">' + roleOpts + '</select>' +
-          '<button type="button" id="lms-demo-offline-btn" title="Toggle simulated offline banner">Test offline</button>' +
-          '<button type="button" id="lms-demo-reset-btn">Reset demo</button>' +
-        '</div>' +
-      '</div>' +
+      qaStripHtml +
       '<div class="lms-mobile-backdrop" id="lms-mob-backdrop"></div>' +
-      '<div class="lms-shell">' +
+      '<div class="lms-shell' + (qaMode ? " lms-shell--qa" : "") + '">' +
         '<aside class="lms-sidebar lms-no-print" id="lms-sidebar" aria-label="' + (portal === "staff" ? "Staff navigation" : "Participant navigation") + '">' +
           '<a href="../index.html" class="lms-sidebar__brand" aria-label="LEAP Experience home">' +
             '<img class="leap-w" src="../assets/leap/branding/official-leap-wordmark.png" alt="LEAP">' +
@@ -368,8 +386,8 @@
                   ICONS.bell +
                   (unreadNotifs ? '<span class="lms-icon-btn__dot">' + unreadNotifs + '</span>' : "") +
                 '</button>' +
-                '<div class="lms-popover" id="lms-notif-pop" hidden>' +
-                  '<div class="lms-popover__head"><span>Notifications</span><button type="button" class="lms-btn lms-btn--ghost lms-btn--sm" id="lms-notif-readall">Mark read</button></div>' +
+                '<div class="lms-popover" id="lms-notif-pop" role="region" aria-label="Notifications" hidden>' +
+                  '<div class="lms-popover__head"><span>Notifications</span><button type="button" class="lms-btn lms-btn--ghost lms-btn--sm" id="lms-notif-readall">Mark all read</button></div>' +
                   '<div class="lms-popover__list">' +
                     (notifs.length ? notifs.map(function (n) {
                       return '<a href="' + esc(window.LEAP_ROUTER.resolveUrl(n.link)) + '" class="lms-notif-item' + (n.unread ? " is-unread" : "") + '"><div class="lms-notif-item__title">' + esc(n.title) + '</div><div class="lms-notif-item__meta">' + esc(n.meta) + '</div></a>';
@@ -378,20 +396,25 @@
                 '</div>' +
               '</div>' +
               '<div class="lms-popover-wrap">' +
-                '<button type="button" class="lms-profile-btn" id="lms-prof-btn" aria-expanded="false">' +
+                '<button type="button" class="lms-profile-btn" id="lms-prof-btn" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu">' +
                   '<span class="lms-avatar ' + (portal === "staff" ? "lms-avatar--orange" : "") + '">' + esc(initials(session.name)) + '</span>' +
                   '<span class="lms-profile-btn__name">' + esc(session.name.split(" ")[0]) + '</span>' +
+                  ICONS.chevronDown +
                 '</button>' +
-                '<div class="lms-popover" id="lms-prof-pop" style="width:240px;" hidden>' +
-                  '<div class="lms-popover__head" style="flex-direction:column;align-items:flex-start;gap:2px;">' +
-                    '<span>' + esc(session.name) + '</span>' +
-                    '<span class="lms-subtle">' + esc(roleMeta.label) + ' · ' + esc(session.email) + '</span>' +
+                '<div class="lms-popover lms-popover--profile" id="lms-prof-pop" role="menu" hidden>' +
+                  '<div class="lms-popover__profile-head">' +
+                    '<span class="lms-avatar lms-avatar--md ' + (portal === "staff" ? "lms-avatar--orange" : "") + '">' + esc(initials(session.name)) + '</span>' +
+                    '<div class="lms-popover__profile-meta">' +
+                      '<div class="lms-popover__profile-name">' + esc(session.name) + '</div>' +
+                      '<div class="lms-popover__profile-email">' + esc(session.email) + '</div>' +
+                      '<span class="lms-badge lms-badge--neutral" style="margin-top:5px;">' + esc(roleMeta.label) + '</span>' +
+                    '</div>' +
                   '</div>' +
                   '<div class="lms-menu-list">' +
-                    (portal === "participant" ? '<a href="' + window.LEAP_ROUTER.resolveUrl("/participant/me.html") + '" class="lms-menu-item">' + ICONS.user + '<span>My Account</span></a>' : "") +
-                    '<a href="../help.html" class="lms-menu-item">' + ICONS.help + '<span>Help &amp; Support</span></a>' +
-                    '<button type="button" class="lms-menu-item" id="lms-sim-timeout">' + ICONS.info + '<span>Test session ended</span></button>' +
-                    '<button type="button" class="lms-menu-item lms-menu-item--danger" id="lms-menu-signout">' + ICONS.logout + '<span>Sign Out</span></button>' +
+                    (portal === "participant" ? '<a href="' + window.LEAP_ROUTER.resolveUrl("/participant/me.html") + '" class="lms-menu-item" role="menuitem">' + ICONS.user + '<span>My Account</span></a>' : "") +
+                    '<a href="../help.html" class="lms-menu-item" role="menuitem">' + ICONS.help + '<span>Help &amp; Support</span></a>' +
+                    '<div class="lms-menu-divider" role="separator"></div>' +
+                    '<button type="button" class="lms-menu-item lms-menu-item--danger" id="lms-menu-signout" role="menuitem">' + ICONS.logout + '<span>Sign Out</span></button>' +
                   '</div>' +
                 '</div>' +
               '</div>' +
@@ -401,7 +424,7 @@
             '<div id="lms-page-body"></div>' +
             '<div id="lms-prevnext-mount">' + (opts.hidePrevNext ? "" : global.LEAP_NAV.renderPrevNextHtml(portal, pathname, opts.prevNextOpts)) + '</div>' +
           '</main>' +
-          '<footer class="lms-footer lms-no-print">LEAP Experience · Leadership Enrichment Accelerated Program · Lead Africa Network (Frontend Demonstration Mode — No Real Data Stored)</footer>' +
+          '<footer class="lms-footer lms-no-print">LEAP Experience · Leadership Enrichment Accelerated Program · Lead Africa Network &nbsp;·&nbsp; Frontend demonstration — fictional records only</footer>' +
         '</div>' +
       '</div>';
 
@@ -443,6 +466,21 @@
       profBtn.setAttribute("aria-expanded", String(show));
     });
     document.addEventListener("click", closePopovers);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        var wasNotif = !notifPop.hidden;
+        var wasProf = !profPop.hidden;
+        closePopovers();
+        if (sidebar.classList.contains("is-open")) {
+          setDrawer(false);
+          try { mobToggle.focus(); } catch {}
+        } else if (wasProf) {
+          try { profBtn.focus(); } catch {}
+        } else if (wasNotif) {
+          try { notifBtn.focus(); } catch {}
+        }
+      }
+    });
     document.getElementById("lms-notif-readall").addEventListener("click", function () {
       global.LEAP_STORE.mutate(function (st) {
         st.notifications.forEach(function (n) {
@@ -457,7 +495,7 @@
       toast("Notifications marked as read.", "ok");
     });
 
-    // Offline banner (real connectivity + reviewer simulation toggle)
+    // Offline banner (real connectivity + QA simulation toggle)
     var offlineStrip = document.getElementById("lms-offline-strip");
     var simOffline = false;
     function syncOffline() {
@@ -467,35 +505,40 @@
     window.addEventListener("offline", syncOffline);
     syncOffline();
 
-    document.getElementById("lms-demo-offline-btn").addEventListener("click", function (e) {
+    var offlineBtn = document.getElementById("lms-demo-offline-btn");
+    if (offlineBtn) offlineBtn.addEventListener("click", function (e) {
       simOffline = !simOffline;
       e.currentTarget.textContent = simOffline ? "Back online" : "Test offline";
       syncOffline();
     });
 
-    // Demo role switch
-    document.getElementById("lms-demo-role-switch").addEventListener("change", function (e) {
+    // QA-only role switch
+    var roleSwitch = document.getElementById("lms-demo-role-switch");
+    if (roleSwitch) roleSwitch.addEventListener("change", function (e) {
       var nextSess = global.LEAP_AUTH.switchRoleDemo(e.target.value);
       if (!nextSess) return;
       if (nextSess.accountId === "acct-p-new") {
-        global.location.href = global.LEAP_ROUTER.resolveUrl("/participant/onboarding.html");
+        global.location.href = global.LEAP_ROUTER.resolveUrl("/participant/onboarding.html?qa=1");
       } else {
-        global.location.href = global.LEAP_ROUTER.resolveUrl(global.LEAP_PERMISSIONS.getRoleMeta(nextSess.role).homeRoute);
+        var dest = global.LEAP_PERMISSIONS.getRoleMeta(nextSess.role).homeRoute;
+        global.location.href = global.LEAP_ROUTER.resolveUrl(dest + (dest.indexOf("?") === -1 ? "?qa=1" : "&qa=1"));
       }
     });
 
-    // Reset demo
-    document.getElementById("lms-demo-reset-btn").addEventListener("click", function () {
+    // QA-only reset demo
+    var resetBtn = document.getElementById("lms-demo-reset-btn");
+    if (resetBtn) resetBtn.addEventListener("click", function () {
       if (!global.confirm("Reset all demonstration progress, reflections, attendance, messages and applications back to the original sample state?")) return;
       global.LEAP_STORE.resetDemo();
       toast("Demonstration data reset.", "ok");
       setTimeout(function () { global.location.reload(); }, 450);
     });
 
-    // Sign out & session ended test
+    // Sign out & QA-only session ended test
     document.getElementById("lms-sidebar-signout").addEventListener("click", function () { global.LEAP_AUTH.signOut("/sign-in.html"); });
     document.getElementById("lms-menu-signout").addEventListener("click", function () { global.LEAP_AUTH.signOut("/sign-in.html"); });
-    document.getElementById("lms-sim-timeout").addEventListener("click", function () { global.LEAP_AUTH.simulateSessionEnd(); });
+    var timeoutBtn = document.getElementById("lms-qa-timeout-btn");
+    if (timeoutBtn) timeoutBtn.addEventListener("click", function () { global.LEAP_AUTH.simulateSessionEnd(); });
 
     // Bind Prev/Next
     global.LEAP_NAV.bindPrevNext(document.getElementById("lms-prevnext-mount"), portal, pathname);
@@ -510,6 +553,7 @@
 
   global.LEAP_SHELL = {
     ICONS: ICONS,
+    isQaMode: isQaMode,
     esc: esc,
     initials: initials,
     formatDate: formatDate,

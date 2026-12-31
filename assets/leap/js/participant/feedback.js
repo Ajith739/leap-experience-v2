@@ -32,18 +32,22 @@
             ? '<div class="lms-alert lms-alert--err">' + window.LEAP_SHELL.ICONS.info + '<div><strong>Closed:</strong> The midpoint feedback window closed on Sun 11 Oct (sample cohort date).</div></div>'
             : '<div class="lms-alert lms-alert--ok">' + window.LEAP_SHELL.ICONS.info + '<div><strong>Open (demo state):</strong> Sample window Mon 5 Oct – Sun 11 Oct.</div></div>');
 
-      shell.bodyEl.innerHTML =
-        '<div class="lms-stack">' +
-          '<div class="lms-card lms-card--tight">' +
+      var qaWindowControls = window.LEAP_SHELL.isQaMode()
+        ? '<div class="lms-card lms-card--tight">' +
             '<div class="lms-row lms-row--between" style="gap:10px;">' +
-              '<div><strong style="font-size:13px;">Demo Window State Preview</strong><div class="lms-subtle">Test Not-yet-open, Open and Closed states.</div></div>' +
+              '<div><strong style="font-size:13px;">QA Window State Preview (?qa=1)</strong><div class="lms-subtle">Test Not-yet-open, Open and Closed states.</div></div>' +
               '<div class="lms-row" style="gap:6px;">' +
                 '<button type="button" class="lms-btn ' + (winMode === "before" ? "lms-btn--dark" : "lms-btn--outline") + ' lms-btn--sm" data-fb-mode="before">Not open yet</button>' +
                 '<button type="button" class="lms-btn ' + (winMode === "open" ? "lms-btn--dark" : "lms-btn--outline") + ' lms-btn--sm" data-fb-mode="open">Available</button>' +
                 '<button type="button" class="lms-btn ' + (winMode === "closed" ? "lms-btn--dark" : "lms-btn--outline") + ' lms-btn--sm" data-fb-mode="closed">Closed</button>' +
               '</div>' +
             '</div>' +
-          '</div>' +
+          '</div>'
+        : "";
+
+      shell.bodyEl.innerHTML =
+        '<div class="lms-stack">' +
+          qaWindowControls +
           stateBanner +
           '<div class="lms-alert lms-alert--orange">' + window.LEAP_SHELL.ICONS.info + '<div><strong>Your name is shown to staff.</strong> Only staff read these answers: the LEAP Learning Manager and your facilitators. Staff see a summary for the cohort and use it to adjust the schedule where needed.</div></div>' +
 

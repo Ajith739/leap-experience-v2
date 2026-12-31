@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Sign In | LEAP Experience</title>
-<meta name="description" content="Sign in to the LEAP Experience participant and staff learning portal using Google, Facebook or a 6-digit email code.">
+<meta name="description" content="Sign in to the LEAP Experience participant and staff learning portal.">
 <meta property="og:title" content="Sign In | LEAP Experience">
-<meta property="og:description" content="Sign in to the LEAP Experience participant and staff learning portal using Google, Facebook or a 6-digit email code.">
+<meta property="og:description" content="Sign in to the LEAP Experience participant and staff learning portal.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="assets/leap/posters/leap-hero-desktop.webp">
 <meta name="twitter:card" content="summary_large_image">
@@ -23,68 +23,436 @@
 <link href="assets/leap/css/visitor-pages.css" rel="stylesheet">
 <link href="assets/leap/css/visitor-modules.css" rel="stylesheet">
 <style>
-  .leap-demo-accts-card {
-    margin-top: 22px;
-    padding-top: 18px;
-    border-top: 1px solid #E1E1DD;
+  .si-shell {
+    min-height: calc(100vh - 78px);
+    padding: 40px 20px 56px;
+    background: #F8F7F3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Montreal", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
-  .leap-demo-accts-title {
-    font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: #C93618;
-    margin: 0 0 6px;
+  .si-frame {
+    width: 100%;
+    max-width: 980px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    background: #FFFFFF;
+    border: 1px solid #E1E1DD;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px -24px rgba(12, 12, 12, 0.14), 0 4px 14px -4px rgba(12, 12, 12, 0.05);
+    animation: si-enter 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .leap-demo-accts-sub {
-    font-size: 13px;
-    color: #595959;
-    margin: 0 0 12px;
-    line-height: 1.45;
+  @keyframes si-enter {
+    from { opacity: 0.01; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
   }
-  .leap-demo-acct-list {
+  .si-form-col {
+    padding: 42px 44px 36px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    justify-content: center;
   }
-  .leap-demo-acct-btn {
+  .si-form-col [hidden] {
+    display: none !important;
+  }
+  .si-brand-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 28px;
+    text-decoration: none;
+  }
+  .si-brand-row img.leap-w { height: 26px; width: auto; }
+  .si-brand-row img.lan-e { height: 26px; width: 26px; object-fit: contain; }
+  .si-brand-div { width: 1px; height: 20px; background: rgba(12, 12, 12, 0.18); }
+  .si-eyebrow {
+    margin: 0 0 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #C93618;
+  }
+  .si-title {
+    margin: 0 0 8px;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    color: #0C0C0C;
+  }
+  .si-sub {
+    margin: 0 0 24px;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: #595959;
+  }
+  .si-alert {
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    margin-bottom: 18px;
+    border: 1px solid #E1E1DD;
+    background: #F8F7F3;
+    color: #1A1A1A;
+    animation: si-enter 0.2s ease;
+  }
+  .si-alert--err { background: #FEF1EE; border-color: #F5C2B7; color: #9C240E; }
+  .si-alert--warn { background: #FFF8E6; border-color: #F0D28A; color: #7A5200; }
+  .si-alert--ok { background: #ECF7F0; border-color: #B6DEC4; color: #145A32; }
+  .si-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #0C0C0C;
+    margin-bottom: 6px;
+  }
+  .si-input {
+    width: 100%;
+    height: 46px;
+    padding: 0 14px;
+    border-radius: 11px;
+    border: 1px solid rgba(12, 12, 12, 0.2);
+    background: #FFFFFF;
+    color: #0C0C0C;
+    font-size: 15px;
+    font-family: inherit;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .si-input:focus {
+    outline: none;
+    border-color: #F44A27;
+    box-shadow: 0 0 0 3px rgba(244, 74, 39, 0.16);
+  }
+  .si-input.is-invalid {
+    border-color: #C93618;
+    box-shadow: 0 0 0 3px rgba(201, 54, 24, 0.12);
+  }
+  .si-field-err {
+    display: block;
+    min-height: 18px;
+    margin-top: 5px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #9C240E;
+  }
+  .si-btn-primary {
+    width: 100%;
+    height: 46px;
+    border-radius: 999px;
+    border: none;
+    background: #F44A27;
+    color: #FFFFFF;
+    font-size: 14.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+  .si-btn-primary:hover:not(:disabled) { background: #DF3E1D; }
+  .si-btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+  .si-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-top-color: #FFFFFF;
+    border-radius: 50%;
+    animation: si-spin 0.7s linear infinite;
+  }
+  @keyframes si-spin { to { transform: rotate(360deg); } }
+  .si-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0 16px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #6E6E6A;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .si-divider::before, .si-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #E1E1DD;
+  }
+  .si-oauth-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .si-oauth-btn {
+    height: 42px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid #E1E1DD;
+    background: #FFFFFF;
+    color: #1A1A1A;
+    font-size: 13.5px;
+    font-weight: 500;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .si-oauth-btn:hover { background: #F8F7F3; border-color: rgba(12, 12, 12, 0.22); }
+  .si-oauth-btn svg { width: 17px; height: 17px; flex-shrink: 0; }
+  .si-oauth-note {
+    margin: 8px 0 0;
+    font-size: 11.5px;
+    color: #6E6E6A;
+    text-align: center;
+  }
+
+  /* 6-box OTP code input */
+  .si-otp-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .si-otp-box {
+    width: 100%;
+    height: 54px;
+    border-radius: 12px;
+    border: 1px solid rgba(12, 12, 12, 0.22);
+    background: #FFFFFF;
+    color: #0C0C0C;
+    font-size: 22px;
+    font-weight: 700;
+    text-align: center;
+    font-family: inherit;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .si-otp-box:focus {
+    outline: none;
+    border-color: #F44A27;
+    box-shadow: 0 0 0 3px rgba(244, 74, 39, 0.18);
+  }
+  .si-otp-box.is-filled {
+    border-color: #0C0C0C;
+    background: #FCFCFA;
+  }
+  .si-otp-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+  .si-link-btn {
+    border: none;
+    background: transparent;
+    padding: 0;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: #0C0C0C;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+  .si-link-btn:disabled { color: #8A8A85; text-decoration: none; cursor: not-allowed; }
+  .si-foot {
+    margin-top: 26px;
+    padding-top: 18px;
+    border-top: 1px solid #EFEFED;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 16px;
+    font-size: 12.5px;
+    color: #6E6E6A;
+  }
+  .si-foot-links { display: inline-flex; gap: 12px; align-items: center; }
+  .si-foot a { color: #1A1A1A; text-decoration: none; font-weight: 500; }
+  .si-foot a:hover { color: #C93618; text-decoration: underline; }
+  .si-demo-foot {
+    width: 100%;
+    font-size: 11.5px;
+    color: #6E6E6A;
+    margin: 6px 0 0;
+  }
+
+  /* Success state */
+  .si-success-box {
+    text-align: center;
+    padding: 20px 8px;
+    animation: si-enter 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .si-success-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: #ECF7F0;
+    border: 1px solid #B6DEC4;
+    color: #145A32;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+  .si-success-icon svg { width: 26px; height: 26px; }
+
+  /* Visual editorial side panel */
+  .si-visual-col {
+    position: relative;
+    background: #0C0C0C;
+    color: #FFFFFF;
+    min-height: 540px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+  }
+  .si-visual-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    opacity: 0.52;
+  }
+  .si-visual-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(12, 12, 12, 0.28) 0%, rgba(12, 12, 12, 0.72) 55%, rgba(12, 12, 12, 0.94) 100%);
+  }
+  .si-visual-body {
+    position: relative;
+    z-index: 2;
+    padding: 36px;
+  }
+  .si-visual-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(244, 74, 39, 0.24);
+    border: 1px solid rgba(255, 138, 112, 0.35);
+    color: #FFD2C7;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .si-visual-heading {
+    margin: 0 0 10px;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: #FFFFFF;
+  }
+  .si-visual-desc {
+    margin: 0 0 22px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.8);
+  }
+  .si-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  .si-fact strong {
+    display: block;
+    font-size: 18px;
+    font-weight: 700;
+    color: #FFFFFF;
+    letter-spacing: -0.02em;
+  }
+  .si-fact span {
+    display: block;
+    font-size: 11.5px;
+    color: rgba(255, 255, 255, 0.72);
+    margin-top: 2px;
+  }
+
+  /* QA-only panel (only mounted when ?qa=1) */
+  .si-qa-panel {
+    margin-top: 22px;
+    padding: 16px;
+    border-radius: 14px;
+    background: #171717;
+    color: #F2F1EC;
+  }
+  .si-qa-panel__title {
+    margin: 0 0 4px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #FF8A70;
+  }
+  .si-qa-panel__sub {
+    margin: 0 0 12px;
+    font-size: 12px;
+    color: #C9C9C4;
+  }
+  .si-qa-list { display: flex; flex-direction: column; gap: 6px; }
+  .si-qa-btn {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
     width: 100%;
-    padding: 10px 12px;
+    padding: 9px 12px;
     border-radius: 10px;
-    border: 1px solid #E1E1DD;
-    background: #F8F7F3;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.06);
+    color: #FFFFFF;
     text-align: left;
     cursor: pointer;
     font-family: inherit;
-    transition: border-color 0.15s, background 0.15s;
+    transition: background 0.14s ease, border-color 0.14s ease;
   }
-  .leap-demo-acct-btn:hover {
-    border-color: #F44A27;
-    background: #FFF3F0;
-  }
-  .leap-demo-acct-btn strong {
-    display: block;
-    font-size: 13.5px;
-    color: #0C0C0C;
-  }
-  .leap-demo-acct-btn small {
-    display: block;
-    font-size: 12px;
-    color: #595959;
-  }
-  .leap-demo-acct-pill {
-    padding: 3px 9px;
+  .si-qa-btn:hover { background: rgba(244, 74, 39, 0.2); border-color: #F44A27; }
+  .si-qa-btn strong { display: block; font-size: 12.5px; color: #FFFFFF; }
+  .si-qa-btn small { display: block; font-size: 11.5px; color: #C9C9C4; }
+  .si-qa-pill {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 8px;
     border-radius: 999px;
-    background: #FFFFFF;
-    border: 1px solid #E1E1DD;
-    font-size: 11px;
-    font-weight: 600;
-    color: #0C0C0C;
+    background: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
     white-space: nowrap;
+  }
+
+  @media (max-width: 860px) {
+    .si-shell { padding: 92px 16px 40px; align-items: flex-start; min-height: 100vh; }
+    .si-frame { grid-template-columns: 1fr; max-width: 520px; }
+    .si-visual-col { display: none; }
+    .si-form-col { padding: 28px 24px 26px; }
+    .si-brand-row { display: none; }
+    .si-title { font-size: 26px; }
+  }
+  @media (max-width: 440px) {
+    .si-oauth-grid { grid-template-columns: 1fr; }
+    .si-otp-grid { gap: 6px; }
+    .si-otp-box { height: 48px; font-size: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .si-frame, .si-alert, .si-success-box, .si-spinner { animation: none !important; }
   }
 </style>
 </head>
@@ -151,67 +519,101 @@
     <a href="register.html" class="leap-btn btn text-hover _primary leap-btn--block">Apply for LEAP</a>
   </div>
 </div>
+
 <div class="overflow-hidden">
 <div id="smooth-wrapper">
 <div id="smooth-content">
 <main id="main-content">
-<section class="leap-auth-shell">
-  <div class="leap-auth-card" style="max-width:500px;">
-    <h1 class="leap-auth-title">Sign In to LEAP</h1>
-    <p class="leap-auth-sub">Use the same way you signed in the first time.</p>
+<section class="si-shell" aria-labelledby="si-heading">
+  <div class="si-frame">
+    <div class="si-form-col">
+      <a href="index.html" class="si-brand-row" aria-label="LEAP Experience home">
+        <img class="leap-w" src="assets/leap/branding/official-leap-wordmark.png" alt="LEAP">
+        <span class="si-brand-div" aria-hidden="true"></span>
+        <img class="lan-e" src="assets/leap/branding/official-lan-emblem.png" alt="Lead Africa Network">
+      </a>
 
-    <div id="leap-auth-alert" role="alert" hidden></div>
-    <div id="leap-auth-success" hidden></div>
+      <p class="si-eyebrow">Lead Africa Network</p>
+      <h1 class="si-title" id="si-heading">Welcome back</h1>
+      <p class="si-sub" id="si-sub">Sign in with your LEAP email address to open your learning workspace.</p>
 
-    <form id="leap-signin-email-form" novalidate>
-      <button type="button" class="leap-oauth-btn" id="si-google"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.6-4.9H1.4v3.1C3.3 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.4 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4V6.5H1.4C.5 8.2 0 10 0 12s.5 3.8 1.4 5.5l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.3 2.7 1.4 6.5l4 3.1c.9-2.8 3.5-4.8 6.6-4.8z"/></svg><span>Continue with Google (Gmail)</span></button>
-      <button type="button" class="leap-oauth-btn" id="si-facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.79-4.7 4.53-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.95.93-1.95 1.88v2.27h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg><span>Continue with Facebook</span></button>
+      <div id="leap-auth-alert" class="si-alert" role="alert" hidden></div>
+      <div id="leap-auth-success" hidden></div>
 
-      <div class="leap-auth-divider">Or use your email</div>
-      <p style="font-size:14px;color:#595959;margin:0 0 14px;line-height:1.5;">Your email address, then a 6-digit sign-in code.</p>
+      <form id="leap-signin-email-form" novalidate>
+        <div style="margin-bottom:14px;">
+          <label class="si-label" for="si-email">Email address</label>
+          <input class="si-input" id="si-email" type="email" autocomplete="email" placeholder="name@example.com" required>
+          <span class="si-field-err" id="err-si-email" aria-live="polite"></span>
+        </div>
 
-      <div class="leap-field" style="margin-bottom:16px;">
-        <label for="si-email">Email Address</label>
-        <input id="si-email" type="email" autocomplete="email" placeholder="you@example.com">
-        <span class="leap-field-error" id="err-si-email" aria-live="polite"></span>
-      </div>
+        <button type="submit" id="si-send-btn" class="si-btn-primary">Continue with email</button>
 
-      <button type="submit" id="si-send-btn" class="leap-form-btn btn _primary leap-btn--block">Email Me a Sign-In Code</button>
-      <p style="font-size:13px;color:#595959;margin:14px 0 0;line-height:1.5;">In production, codes are sent from <strong>leap@lead-africa.com</strong>. In this frontend demonstration, no email is sent — use code <strong>246810</strong> (use <strong>000000</strong> for invalid, <strong>999999</strong> for expired).</p>
-      <p style="font-size:13px;color:#595959;margin:10px 0 0;">Not sure which way you used? <a href="help.html#sign-in-help" style="color:#0C0C0C;text-decoration:underline;font-weight:500;">Get help signing in.</a></p>
-    </form>
+        <div class="si-divider">or continue with</div>
 
-    <form id="leap-signin-otp-form" novalidate hidden>
-      <p style="font-size:15px;color:#1A1A1A;margin:0 0 16px;line-height:1.5;">Enter the 6-digit code for <strong id="si-email-display"></strong>.</p>
-      <div class="leap-field" style="margin-bottom:16px;">
-        <label for="si-code">6-Digit Sign-In Code</label>
-        <input id="si-code" class="leap-otp-input" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="------">
-        <span class="leap-field-error" id="err-si-code" aria-live="polite"></span>
-      </div>
-      <button type="submit" id="si-verify-btn" class="leap-form-btn btn _primary leap-btn--block">Sign In</button>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:12px;flex-wrap:wrap;">
-        <button type="button" class="leap-text-btn" id="si-resend">Resend code</button>
-        <button type="button" class="leap-text-btn" id="si-change-email">Change email address</button>
-      </div>
-      <p style="font-size:13px;color:#595959;margin:14px 0 0;">Demo codes: <strong>246810</strong> (valid) &middot; <strong>000000</strong> (invalid) &middot; <strong>999999</strong> (expired).</p>
-    </form>
+        <div class="si-oauth-grid">
+          <button type="button" class="si-oauth-btn" id="si-google">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.6-4.9H1.4v3.1C3.3 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.4 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4V6.5H1.4C.5 8.2 0 10 0 12s.5 3.8 1.4 5.5l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.3 2.7 1.4 6.5l4 3.1c.9-2.8 3.5-4.8 6.6-4.8z"/></svg>
+            <span>Google</span>
+          </button>
+          <button type="button" class="si-oauth-btn" id="si-facebook">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.79-4.7 4.53-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.95.93-1.95 1.88v2.27h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg>
+            <span>Facebook</span>
+          </button>
+        </div>
+        <p class="si-oauth-note">Google and Facebook sign-in activate when live identity providers are connected.</p>
+      </form>
 
-    <div class="leap-demo-accts-card">
-      <p class="leap-demo-accts-title">Client Demonstration Access</p>
-      <p class="leap-demo-accts-sub">Select a fictional account below to review the signed-in participant LMS, 11-step onboarding, or facilitator/staff portal (frontend demonstration only — not production authentication).</p>
-      <div class="leap-demo-acct-list" id="leap-demo-accounts"></div>
-      <div style="display:flex;justify-content:flex-end;margin-top:10px;">
-        <button type="button" class="leap-text-btn" id="si-reset-demo" style="font-size:12.5px;">Reset demonstration data</button>
+      <form id="leap-signin-otp-form" novalidate hidden>
+        <p style="font-size:14px;color:#333;margin:0 0 16px;line-height:1.5;">Enter the six-digit access code provided for your demonstration account (<strong id="si-email-display"></strong>).</p>
+
+        <div class="si-label" id="si-otp-label">Verification code</div>
+        <div class="si-otp-grid" role="group" aria-labelledby="si-otp-label" id="si-otp-boxes">
+          <input class="si-otp-box" type="text" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="Digit 1">
+          <input class="si-otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2">
+          <input class="si-otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3">
+          <input class="si-otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4">
+          <input class="si-otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5">
+          <input class="si-otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6">
+        </div>
+        <input id="si-code" type="hidden" value="">
+        <span class="si-field-err" id="err-si-code" aria-live="polite" style="margin-bottom:10px;"></span>
+
+        <button type="submit" id="si-verify-btn" class="si-btn-primary">Verify and Sign In</button>
+
+        <div class="si-otp-actions">
+          <button type="button" class="si-link-btn" id="si-resend">Resend code</button>
+          <button type="button" class="si-link-btn" id="si-change-email">Change email</button>
+        </div>
+      </form>
+
+      <div id="leap-qa-signin-panel" hidden></div>
+
+      <div class="si-foot">
+        <div class="si-foot-links">
+          <a href="help.html#sign-in-help">Help signing in</a>
+          <span aria-hidden="true">&middot;</span>
+          <a href="privacy-policy.html">Privacy Notice</a>
+        </div>
+        <a href="mailto:leap@lead-africa.com?subject=LEAP%20Support%20Enquiry">leap@lead-africa.com</a>
+        <p class="si-demo-foot">Demonstration portal &middot; Fictional records stored locally in your browser &middot; No real emails sent.</p>
       </div>
     </div>
 
-    <div class="leap-auth-foot">
-      <a href="help.html">Help</a>
-      <span aria-hidden="true">&middot;</span>
-      <a href="privacy-policy.html">Privacy</a>
-      <span aria-hidden="true">&middot;</span>
-      <a href="mailto:leap@lead-africa.com?subject=LEAP%20Support%20Enquiry">leap@lead-africa.com</a>
-    </div>
+    <aside class="si-visual-col" aria-label="LEAP Experience programme overview">
+      <img class="si-visual-img" src="assets/leap/images/leadership-workshop.webp" alt="Leaders participating in a LEAP workshop">
+      <div class="si-visual-scrim" aria-hidden="true"></div>
+      <div class="si-visual-body">
+        <span class="si-visual-tag">Leadership Enrichment Accelerated Program</span>
+        <h2 class="si-visual-heading">Practical leadership formation built around weekly rhythm.</h2>
+        <p class="si-visual-desc">Read three assigned chapters each week, reflect with your cohort, join six live sessions, and track your Personal Development Plan.</p>
+        <div class="si-facts">
+          <div class="si-fact"><strong>12 Weeks</strong><span>Guided journey</span></div>
+          <div class="si-fact"><strong>3 Modules</strong><span>Heart, Head &amp; Hands</span></div>
+          <div class="si-fact"><strong>6 Sessions</strong><span>Live online cohort</span></div>
+        </div>
+      </div>
+    </aside>
   </div>
 </section>
 </main>

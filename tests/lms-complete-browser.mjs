@@ -179,24 +179,41 @@ async function run() {
       await saveShot('programme-modules-1440.png');
     });
 
-    // 2. Sign-in 6-digit code states
-    await check('Sign-in enforces invalid (000000), expired (999999), and valid (246810) demo codes', async () => {
+    // 2. Sign-in 6-box code states + clean client UI checks
+    await check('Sign-in hides demo cards/codes, rejects unknown email, validates 6-box OTP', async () => {
       await goto(`${base}/sign-in.html`, 450);
       await saveShot('sign-in-1440.png');
+      const leakCheck = await cdp.eval(`({
+        cards: document.querySelectorAll('[data-acct-id]').length,
+        hasCodeInText: document.body.innerText.includes('246810'),
+      })`);
+      assert.equal(leakCheck.cards, 0, 'Demo account cards must be hidden on normal sign-in');
+      assert.equal(leakCheck.hasCodeInText, false, 'Demo code 246810 must not be visible on normal sign-in');
+      // Unknown email rejected
+      await cdp.eval(`document.getElementById('si-email').value='stranger@unknown.test'; document.getElementById('si-send-btn').click();`);
+      await wait(250);
+      assert.match(await cdp.eval(`document.getElementById('err-si-email').textContent`), /No demonstration account/i);
+      // Known demo email proceeds to 6-box OTP
       await cdp.eval(`document.getElementById('si-email').value='amina.demo@leap-example.test'; document.getElementById('si-send-btn').click();`);
       await wait(500);
+      const fillOtp = (code) => `(() => {
+        const boxes = Array.from(document.querySelectorAll('#si-otp-boxes .si-otp-box'));
+        ${JSON.stringify('')};
+        '${code}'.split('').forEach((d, i) => { boxes[i].value = d; boxes[i].dispatchEvent(new Event('input', { bubbles: true })); });
+        document.getElementById('si-verify-btn').click();
+      })()`;
       // Invalid
-      await cdp.eval(`document.getElementById('si-code').value='000000'; document.getElementById('si-verify-btn').click();`);
+      await cdp.eval(fillOtp('000000'));
       await wait(500);
       const err1 = await cdp.eval(`document.getElementById('err-si-code').textContent`);
       assert.match(err1, /did not match/i);
       // Expired
-      await cdp.eval(`document.getElementById('si-code').value='999999'; document.getElementById('si-verify-btn').click();`);
+      await cdp.eval(fillOtp('999999'));
       await wait(500);
       const err2 = await cdp.eval(`document.getElementById('err-si-code').textContent`);
       assert.match(err2, /expired/i);
       // Valid
-      await cdp.eval(`document.getElementById('si-code').value='246810'; document.getElementById('si-verify-btn').click();`);
+      await cdp.eval(fillOtp('246810'));
       await wait(1100);
       const loc = await cdp.eval(`window.location.pathname`);
       assert.match(loc, /^\/participant/);
@@ -259,9 +276,9 @@ async function run() {
       assert.equal(after, before + 1);
     });
 
-    // 6. Switch to Staff account & test all 8 staff screens
+    // 6. Switch to Staff account (via ?qa=1) & test all 8 staff screens
     await check('Staff sign-in & all 8 staff screens load cleanly', async () => {
-      await goto(`${base}/sign-in.html`, 400);
+      await goto(`${base}/sign-in.html?qa=1`, 400);
       await cdp.eval(`document.querySelector('[data-acct-id="acct-staff"]').click()`);
       await wait(600);
       assert.match(await cdp.eval(`location.pathname`), /\/staff\/dashboard/);

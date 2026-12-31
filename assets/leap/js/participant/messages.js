@@ -19,6 +19,7 @@
     var pId = window.LEAP_AUTH.getActiveParticipantId(shell.session);
     var params = new URLSearchParams(window.location.search);
     var activeId = params.get("thread") || "thread-fac-p01";
+    var mobileThreadOpen = Boolean(params.get("thread"));
 
     function render() {
       var s = window.LEAP_STORE.getState();
@@ -48,7 +49,7 @@
       shell.bodyEl.innerHTML =
         '<div class="lms-stack">' +
           '<div class="lms-alert lms-alert--info">' + window.LEAP_SHELL.ICONS.info + '<div><strong>Private threads:</strong> In production, replies trigger email alerts from <strong>leap@lead-africa.com</strong>. In this demonstration, no external emails are sent — messages update the shared demo thread immediately.</div></div>' +
-          '<div class="pt-msg-layout">' +
+          '<div class="pt-msg-layout' + (mobileThreadOpen ? " is-thread-open" : "") + '">' +
             '<aside class="pt-msg-list" aria-label="Conversations">' +
               '<div style="padding:12px 16px;border-bottom:1px solid #E1E1DD;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#595959;">Conversations</div>' +
               listHtml +
@@ -59,7 +60,10 @@
             '</aside>' +
             '<div class="pt-msg-pane">' +
               '<div class="pt-msg-pane__head">' +
-                '<div><strong style="font-size:15px;">' + esc(active ? active.title : "") + '</strong><div class="lms-subtle">' + esc(active ? active.subtitle : "") + '</div></div>' +
+                '<div class="lms-row" style="gap:10px;">' +
+                  '<button type="button" class="lms-btn lms-btn--outline lms-btn--sm pt-msg-back-btn" id="msg-back-btn" aria-label="Back to conversations">← Back</button>' +
+                  '<div><strong style="font-size:15px;">' + esc(active ? active.title : "") + '</strong><div class="lms-subtle">' + esc(active ? active.subtitle : "") + '</div></div>' +
+                '</div>' +
                 '<span class="lms-badge lms-badge--neutral">Private thread</span>' +
               '</div>' +
               '<div class="pt-msg-history" id="msg-history">' + historyHtml + '</div>' +
@@ -74,9 +78,16 @@
       var histEl = document.getElementById("msg-history");
       if (histEl) histEl.scrollTop = histEl.scrollHeight;
 
+      var backBtn = document.getElementById("msg-back-btn");
+      if (backBtn) backBtn.addEventListener("click", function () {
+        mobileThreadOpen = false;
+        render();
+      });
+
       shell.bodyEl.querySelectorAll("[data-thread]").forEach(function (btn) {
         btn.addEventListener("click", function () {
           activeId = btn.getAttribute("data-thread");
+          mobileThreadOpen = true;
           window.LEAP_STORE.mutate(function (st) {
             var th = st.messageThreads.find(function (t) { return t.id === activeId; });
             if (th) th.unreadForParticipant = 0;

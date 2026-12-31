@@ -111,12 +111,12 @@
           '</div>' +
 
           '<section>' +
-            '<div class="lms-row lms-row--between" style="margin-bottom:10px;">' +
-              '<div>' +
+            '<div class="lms-row lms-row--between" style="margin-bottom:12px;align-items:flex-start;flex-wrap:wrap;gap:10px;">' +
+              '<div style="flex:1;min-width:260px;">' +
                 '<h2 class="lms-h2">Certificate Eligibility — Three Independent 80% Bars</h2>' +
                 '<p class="lms-subtle" style="margin:0;">Each requirement must reach <strong>80% on its own</strong> (never averaged). Excused absences count toward attendance. Eligibility does not automatically issue an official certificate — the Program Director signs after Module 3.</p>' +
               '</div>' +
-              '<span class="lms-badge ' + (prog.certificateEligible ? "lms-badge--ok" : "lms-badge--dark") + '">' + (prog.certificateEligible ? "Eligible (Pending Signature)" : "In Progress") + '</span>' +
+              '<span class="lms-badge ' + (prog.certificateEligible ? "lms-badge--ok" : "lms-badge--dark") + '" style="flex-shrink:0;">' + (prog.certificateEligible ? "Eligible (Pending Signature)" : "In Progress") + '</span>' +
             '</div>' +
             '<div class="pt-cert-grid">' +
               certBar("Chapters marked as read", prog.readCount, prog.totalReadings, prog.reqReadings, prog.readPct, prog.readMet, "Marked manually inside Learning Resources as you complete each chapter (3 chapters/week × 12 weeks = 36 total).") +

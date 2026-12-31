@@ -59,8 +59,8 @@
                 '<td><strong>' + esc(r.participant.name) + '</strong><div class="lms-subtle">' + esc(r.participant.leapCode) + ' · ' + esc(r.participant.peerGroup) + '</div></td>' +
                 '<td><span class="lms-badge ' + (r.progress.riskStatus === "at_risk" ? "lms-badge--err" : "lms-badge--warn") + '">' + esc(r.progress.riskStatus.replace(/_/g, " ")) + '</span></td>' +
                 '<td>' + esc(r.progress.triggers.join(", ")) + '</td>' +
-                '<td>R ' + r.progress.readCount + '/36 · Rf ' + r.progress.reflCount + '/36 · S ' + r.progress.attCount + '/6</td>' +
-                '<td><button type="button" class="lms-btn lms-btn--dark lms-btn--sm" data-nudge="' + esc(r.participant.id) + '">Nudge ' + esc(r.participant.firstName) + '</button></td>' +
+                '<td style="white-space:nowrap;">R ' + r.progress.readCount + '/36 · Rf ' + r.progress.reflCount + '/36 · S ' + r.progress.attCount + '/6</td>' +
+                '<td style="white-space:nowrap;"><button type="button" class="lms-btn lms-btn--dark lms-btn--sm" data-nudge="' + esc(r.participant.id) + '">Nudge ' + esc(r.participant.firstName) + '</button></td>' +
               '</tr>'
             );
           }).join("")

@@ -43,25 +43,28 @@
     return setSession(acct);
   }
 
-  function signInWithEmailDemo(email, code) {
-    var seed = global.LEAP_DEMO_SEED;
-    var cleanCode = String(code || "").replace(/\D/g, "");
-    if (cleanCode.length !== 6) {
-      return { ok: false, error: "invalid_format", message: "Please enter a 6-digit sign-in code." };
-    }
-    if (cleanCode === seed.DEMO_CODE_EXPIRED) {
-      return { ok: false, error: "expired", message: "This demonstration code has expired. Request a new code to continue (demo expired-code state)." };
-    }
-    if (cleanCode === seed.DEMO_CODE_INVALID || cleanCode !== seed.DEMO_CODE_VALID) {
-      return { ok: false, error: "invalid", message: "That 6-digit code did not match. For this demonstration, use code " + seed.DEMO_CODE_VALID + " (000000 tests invalid, 999999 tests expired)." };
-    }
-
+  function findAccountByEmail(email) {
     var s = global.LEAP_STORE.getState();
     var norm = String(email || "").trim().toLowerCase();
-    var matched = s.accounts.find(function (a) { return a.email.toLowerCase() === norm; });
+    if (!norm) return null;
+    return s.accounts.find(function (a) { return a.email.toLowerCase() === norm; }) || null;
+  }
+
+  function signInWithEmailDemo(email, code) {
+    var seed = global.LEAP_DEMO_SEED;
+    var matched = findAccountByEmail(email);
     if (!matched) {
-      // Allow any email to sign in as the active Week 4 demo participant in demo mode
-      matched = Object.assign({}, s.accounts[0], { email: norm || s.accounts[0].email });
+      return { ok: false, error: "unknown_email", message: "No demonstration account matches that email address. Please enter the email provided in your access guide, or contact leap@lead-africa.com for help." };
+    }
+    var cleanCode = String(code || "").replace(/\D/g, "");
+    if (cleanCode.length !== 6) {
+      return { ok: false, error: "invalid_format", message: "Please enter all six digits of your access code." };
+    }
+    if (cleanCode === seed.DEMO_CODE_EXPIRED) {
+      return { ok: false, error: "expired", message: "This verification code has expired. Select Resend code to request a fresh code." };
+    }
+    if (cleanCode === seed.DEMO_CODE_INVALID || cleanCode !== seed.DEMO_CODE_VALID) {
+      return { ok: false, error: "invalid", message: "That verification code did not match. Please check the six-digit access code provided for your demonstration account." };
     }
     return { ok: true, session: setSession(matched), account: matched };
   }
@@ -111,6 +114,7 @@
   global.LEAP_AUTH = {
     getSession: getSession,
     setSession: setSession,
+    findAccountByEmail: findAccountByEmail,
     signInAsAccount: signInAsAccount,
     signInWithEmailDemo: signInWithEmailDemo,
     switchRoleDemo: switchRoleDemo,

@@ -98,8 +98,8 @@ async function run() {
   }
 
   try {
-    // Sign in as active Week 4 participant
-    await goto('/sign-in.html', 400);
+    // Sign in as active Week 4 participant (via ?qa=1)
+    await goto('/sign-in.html?qa=1', 400);
     await cdp.eval(`document.querySelector('[data-acct-id="acct-p1"]').click()`);
     await wait(550);
 
@@ -162,7 +162,7 @@ async function run() {
 
     // Workflow 5: Admission workflow (separate payment verify vs approve -> cohort)
     await check('WF5 Admission: Verify payment separately from Approve & assign cohort', async () => {
-      await goto('/sign-in.html', 350);
+      await goto('/sign-in.html?qa=1', 350);
       await cdp.eval(`document.querySelector('[data-acct-id="acct-staff"]').click()`);
       await wait(500);
       await goto('/staff/registrations', 350);
@@ -219,7 +219,7 @@ async function run() {
 
     // Responsive 320px sweep across key public, participant, and staff pages
     await check('Responsive 320px–1920px zero horizontal overflow sweep', async () => {
-      await goto('/sign-in.html', 350);
+      await goto('/sign-in.html?qa=1', 350);
       await cdp.eval(`document.querySelector('[data-acct-id="acct-staff"]').click()`);
       await wait(450);
       const targets = ['/participant/', '/participant/progress', '/participant/plan', '/staff/dashboard', '/staff/reports'];

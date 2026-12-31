@@ -1,11 +1,11 @@
 /* ==========================================================================
-   LEAP Experience V2 — Sign In & 6-Digit Email Code Controller
-   - Exact client interaction flow: Google, Facebook, or Email -> 6-digit code.
-   - Demo mode codes: 246810 (valid), 000000 (invalid), 999999 (expired).
-   - Provides clearly labelled fictional demo accounts (Participant Week 4,
-     New Participant onboarding, Facilitator, LAN Staff, Alumni).
-   - Never collects real OAuth credentials or sends real emails.
-   - Production authentication integration points remain preserved.
+   LEAP Experience V2 — Sign In & 6-Box Verification Code Controller
+   - Normal client-facing view: clean email + 6-digit code flow (NO exposed
+     account cards, NO prominently displayed access codes).
+   - Strict email matching against fictional demonstration accounts (unknown
+     emails show a clear error rather than auto-signing in as another user).
+   - Demo codes: 246810 (valid), 000000 (invalid), 999999 (expired).
+   - Reviewer quick-switch panel is mounted ONLY when ?qa=1 is present.
    ========================================================================== */
 (function () {
   "use strict";
@@ -20,40 +20,48 @@
     var emailInput = document.getElementById("si-email");
     var emailErr = document.getElementById("err-si-email");
     var sendBtn = document.getElementById("si-send-btn");
-    var otpInput = document.getElementById("si-code");
+    var otpHidden = document.getElementById("si-code");
+    var otpBoxes = Array.prototype.slice.call(document.querySelectorAll("#si-otp-boxes .si-otp-box"));
     var otpErr = document.getElementById("err-si-code");
     var verifyBtn = document.getElementById("si-verify-btn");
     var otpTarget = document.getElementById("si-email-display");
+    var subText = document.getElementById("si-sub");
+    var headingText = document.getElementById("si-heading");
     var alertBox = document.getElementById("leap-auth-alert");
     var resendBtn = document.getElementById("si-resend");
     var changeEmailBtn = document.getElementById("si-change-email");
     var googleBtn = document.getElementById("si-google");
     var facebookBtn = document.getElementById("si-facebook");
     var successBox = document.getElementById("leap-auth-success");
-    var demoAccountsWrap = document.getElementById("leap-demo-accounts");
-    var resetBtn = document.getElementById("si-reset-demo");
+    var qaPanel = document.getElementById("leap-qa-signin-panel");
 
     var params = new URLSearchParams(window.location.search);
     var nextParam = params.get("next") || "";
+    var isQa = params.get("qa") === "1";
     var cooldownTimer = null;
 
     function showNotice(msg, tone) {
       if (!alertBox) return;
-      if (!msg) { alertBox.hidden = true; alertBox.textContent = ""; return; }
+      if (!msg) {
+        alertBox.hidden = true;
+        alertBox.textContent = "";
+        return;
+      }
       alertBox.hidden = false;
-      alertBox.className = "leap-status-card leap-status-card--" + (tone || "pending");
-      alertBox.style.padding = "13px 16px";
-      alertBox.style.marginBottom = "16px";
-      alertBox.style.fontSize = "13.5px";
+      alertBox.className = "si-alert" + (tone === "err" ? " si-alert--err" : (tone === "warn" ? " si-alert--warn" : (tone === "ok" ? " si-alert--ok" : "")));
       alertBox.textContent = msg;
     }
 
     function redirectAfterSignIn(session, account) {
+      var qaSuffix = isQa ? "?qa=1" : "";
       if (account && account.id === "acct-p-new" && !nextParam) {
-        window.location.href = window.LEAP_ROUTER.resolveUrl("/participant/onboarding.html");
+        window.location.href = window.LEAP_ROUTER.resolveUrl("/participant/onboarding.html" + qaSuffix);
         return;
       }
       var target = window.LEAP_ROUTER.getSafeReturnUrl(nextParam, session.role);
+      if (isQa && target.indexOf("qa=1") === -1) {
+        target += (target.indexOf("?") === -1 ? "?qa=1" : "&qa=1");
+      }
       window.location.href = target;
     }
 
@@ -75,130 +83,238 @@
       }, 1000);
     }
 
-    function renderDemoAccounts() {
-      if (!demoAccountsWrap || !window.LEAP_STORE) return;
-      var accounts = window.LEAP_STORE.getState().accounts;
-      demoAccountsWrap.innerHTML = accounts.map(function (a) {
-        var badge = a.role === "staff" ? "LAN Staff" : (a.role === "facilitator" ? "Facilitator" : (a.role === "alumni" ? "Alumni" : "Participant"));
-        return (
-          '<button type="button" class="leap-demo-acct-btn" data-acct-id="' + a.id + '">' +
-            '<span><strong>' + a.label + '</strong><small>' + a.name + ' &middot; ' + a.email + '</small></span>' +
-            '<span class="leap-demo-acct-pill">' + badge + '</span>' +
-          '</button>'
-        );
-      }).join("");
+    function syncOtpValue() {
+      var val = otpBoxes.map(function (b) { return b.value.replace(/\D/g, "").slice(0, 1); }).join("");
+      otpBoxes.forEach(function (b) {
+        b.classList.toggle("is-filled", Boolean(b.value));
+      });
+      if (otpHidden) otpHidden.value = val;
+      return val;
+    }
 
-      demoAccountsWrap.querySelectorAll("[data-acct-id]").forEach(function (btn) {
+    function clearOtp() {
+      otpBoxes.forEach(function (b) {
+        b.value = "";
+        b.classList.remove("is-filled");
+      });
+      if (otpHidden) otpHidden.value = "";
+    }
+
+    function bindOtpBoxes() {
+      otpBoxes.forEach(function (box, idx) {
+        box.addEventListener("input", function () {
+          var digit = box.value.replace(/\D/g, "");
+          if (digit.length > 1) {
+            digit.split("").slice(0, otpBoxes.length - idx).forEach(function (d, off) {
+              otpBoxes[idx + off].value = d;
+            });
+            var nextIdx = Math.min(idx + digit.length, otpBoxes.length - 1);
+            otpBoxes[nextIdx].focus();
+          } else {
+            box.value = digit;
+            if (digit && idx < otpBoxes.length - 1) otpBoxes[idx + 1].focus();
+          }
+          if (otpErr) otpErr.textContent = "";
+          syncOtpValue();
+        });
+
+        box.addEventListener("keydown", function (e) {
+          if (e.key === "Backspace" && !box.value && idx > 0) {
+            otpBoxes[idx - 1].value = "";
+            otpBoxes[idx - 1].focus();
+            syncOtpValue();
+          } else if (e.key === "ArrowLeft" && idx > 0) {
+            e.preventDefault();
+            otpBoxes[idx - 1].focus();
+          } else if (e.key === "ArrowRight" && idx < otpBoxes.length - 1) {
+            e.preventDefault();
+            otpBoxes[idx + 1].focus();
+          }
+        });
+
+        box.addEventListener("paste", function (e) {
+          var pasted = (e.clipboardData || window.clipboardData).getData("text").replace(/\D/g, "");
+          if (!pasted) return;
+          e.preventDefault();
+          pasted.split("").slice(0, otpBoxes.length).forEach(function (d, i) {
+            otpBoxes[i].value = d;
+          });
+          var focusIdx = Math.min(pasted.length, otpBoxes.length - 1);
+          otpBoxes[focusIdx].focus();
+          if (otpErr) otpErr.textContent = "";
+          syncOtpValue();
+        });
+      });
+    }
+
+    function showSuccess(session, account) {
+      emailForm.hidden = true;
+      otpForm.hidden = true;
+      showNotice("");
+      if (headingText) headingText.textContent = "Signed in";
+      if (subText) subText.textContent = "Opening your LEAP Experience workspace.";
+      if (successBox) {
+        successBox.hidden = false;
+        var destUrl = account && account.id === "acct-p-new" && !nextParam
+          ? window.LEAP_ROUTER.resolveUrl("/participant/onboarding.html" + (isQa ? "?qa=1" : ""))
+          : window.LEAP_ROUTER.getSafeReturnUrl(nextParam, session.role);
+        successBox.innerHTML =
+          '<div class="si-success-box">' +
+            '<div class="si-success-icon" aria-hidden="true">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
+            '</div>' +
+            '<h2 style="margin:0 0 6px;font-size:20px;color:#0C0C0C;">Welcome, ' + session.name + '</h2>' +
+            '<p style="margin:0 0 18px;font-size:14px;color:#595959;">Redirecting you now…</p>' +
+            '<a href="' + destUrl + '" class="si-btn-primary" style="text-decoration:none;max-width:220px;margin:0 auto;">Continue</a>' +
+          '</div>';
+      }
+      setTimeout(function () { redirectAfterSignIn(session, account); }, 420);
+    }
+
+    function mountQaPanel() {
+      if (!isQa || !qaPanel || !window.LEAP_STORE) return;
+      var accounts = window.LEAP_STORE.getState().accounts;
+      qaPanel.hidden = false;
+      qaPanel.innerHTML =
+        '<div class="si-qa-panel">' +
+          '<p class="si-qa-panel__title">QA Reviewer Quick Access (?qa=1)</p>' +
+          '<p class="si-qa-panel__sub">Hidden in normal client navigation. Demo code: 246810 (000000 invalid, 999999 expired).</p>' +
+          '<div class="si-qa-list" id="leap-qa-accounts">' +
+            accounts.map(function (a) {
+              var badge = a.role === "staff" ? "LAN Staff" : (a.role === "facilitator" ? "Facilitator" : (a.role === "alumni" ? "Alumni" : "Participant"));
+              return '<button type="button" class="si-qa-btn" data-acct-id="' + a.id + '">' +
+                '<span><strong>' + a.label + '</strong><small>' + a.name + ' · ' + a.email + '</small></span>' +
+                '<span class="si-qa-pill">' + badge + '</span>' +
+              '</button>';
+            }).join("") +
+          '</div>' +
+          '<div style="display:flex;justify-content:flex-end;margin-top:10px;">' +
+            '<button type="button" id="si-reset-demo" style="border:none;background:transparent;color:#FF8A70;font-size:12px;font-weight:600;text-decoration:underline;cursor:pointer;">Reset demonstration data</button>' +
+          '</div>' +
+        '</div>';
+
+      qaPanel.querySelectorAll("[data-acct-id]").forEach(function (btn) {
         btn.addEventListener("click", function () {
           var acctId = btn.getAttribute("data-acct-id");
-          var s = window.LEAP_STORE.getState();
-          var acct = s.accounts.find(function (x) { return x.id === acctId; });
+          var acct = window.LEAP_STORE.getState().accounts.find(function (x) { return x.id === acctId; });
           var sess = window.LEAP_AUTH.signInAsAccount(acctId);
-          if (!sess) return;
-          emailForm.hidden = true;
-          otpForm.hidden = true;
-          showNotice("Signed in to fictional demo account: " + sess.name + ". Redirecting…", "verified");
-          setTimeout(function () { redirectAfterSignIn(sess, acct); }, 300);
+          if (sess) showSuccess(sess, acct);
         });
+      });
+
+      var resetBtn = document.getElementById("si-reset-demo");
+      if (resetBtn) resetBtn.addEventListener("click", function () {
+        window.LEAP_STORE.resetDemo();
+        showNotice("Demonstration records have been reset to their default sample state.", "ok");
       });
     }
 
     function handleOAuth(provider) {
       showNotice(
-        "Demonstration mode: " + provider + " OAuth is simulated without collecting real credentials. Choose a fictional demo account below or use the email sign-in code (246810). Production OAuth connects once Lead Africa Network configures the live identity provider.",
-        "pending"
+        provider + " sign-in is a future production integration and is not connected in this frontend demonstration. Please sign in using your email address and access code.",
+        "warn"
       );
     }
 
-    if (googleBtn) googleBtn.addEventListener("click", function () { handleOAuth("Google (Gmail)"); });
+    if (googleBtn) googleBtn.addEventListener("click", function () { handleOAuth("Google"); });
     if (facebookBtn) facebookBtn.addEventListener("click", function () { handleOAuth("Facebook"); });
 
     emailForm.addEventListener("submit", function (e) {
       e.preventDefault();
       showNotice("");
       if (emailErr) emailErr.textContent = "";
-      var email = String(emailInput.value || "").trim();
+      emailInput.classList.remove("is-invalid");
+
+      var email = String(emailInput.value || "").trim().toLowerCase();
       if (!email) {
         if (emailErr) emailErr.textContent = "Please enter your email address.";
+        emailInput.classList.add("is-invalid");
         emailInput.focus();
         return;
       }
       if (!EMAIL_RE.test(email)) {
         if (emailErr) emailErr.textContent = "Please enter a valid email address.";
+        emailInput.classList.add("is-invalid");
+        emailInput.focus();
+        return;
+      }
+
+      var matched = window.LEAP_AUTH.findAccountByEmail(email);
+      if (!matched) {
+        if (emailErr) emailErr.textContent = "No demonstration account found for that email address.";
+        emailInput.classList.add("is-invalid");
+        showNotice("Use the demonstration email supplied in your client access guide, or contact leap@lead-africa.com.", "err");
         emailInput.focus();
         return;
       }
 
       if (sendBtn) {
         sendBtn.disabled = true;
-        sendBtn.textContent = "Sending code…";
+        sendBtn.innerHTML = '<span class="si-spinner" aria-hidden="true"></span><span>Checking account…</span>';
       }
 
       setTimeout(function () {
         if (sendBtn) {
           sendBtn.disabled = false;
-          sendBtn.textContent = "Email Me a Sign-In Code";
+          sendBtn.textContent = "Continue with email";
         }
-        if (otpTarget) otpTarget.textContent = email;
+        emailInput.value = matched.email;
+        if (otpTarget) otpTarget.textContent = matched.email;
+        if (headingText) headingText.textContent = "Enter verification code";
+        if (subText) subText.textContent = "A six-digit access code is required to complete sign-in.";
         emailForm.hidden = true;
         otpForm.hidden = false;
-        otpInput.value = "";
+        clearOtp();
         if (otpErr) otpErr.textContent = "";
-        showNotice("Demo mode: No email was sent. Enter 246810 to sign in, 000000 to test an invalid code, or 999999 to test an expired code.", "pending");
-        otpInput.focus();
+        showNotice("");
+        if (otpBoxes[0]) otpBoxes[0].focus();
         startCooldown(30);
-      }, 350);
+      }, 300);
     });
 
     otpForm.addEventListener("submit", function (e) {
       e.preventDefault();
       showNotice("");
       if (otpErr) otpErr.textContent = "";
-      var email = String(emailInput.value || "").trim();
-      var code = String(otpInput.value || "").replace(/\D/g, "");
+      var email = String(emailInput.value || "").trim().toLowerCase();
+      var code = syncOtpValue();
       if (code.length !== 6) {
-        if (otpErr) otpErr.textContent = "Please enter the 6-digit sign-in code.";
-        otpInput.focus();
+        if (otpErr) otpErr.textContent = "Please enter all six digits of your access code.";
+        var firstEmpty = otpBoxes.find(function (b) { return !b.value; }) || otpBoxes[0];
+        if (firstEmpty) firstEmpty.focus();
         return;
       }
 
       if (verifyBtn) {
         verifyBtn.disabled = true;
-        verifyBtn.textContent = "Verifying…";
+        verifyBtn.innerHTML = '<span class="si-spinner" aria-hidden="true"></span><span>Verifying…</span>';
       }
 
       setTimeout(function () {
         if (verifyBtn) {
           verifyBtn.disabled = false;
-          verifyBtn.textContent = "Sign In";
+          verifyBtn.textContent = "Verify and Sign In";
         }
         var res = window.LEAP_AUTH.signInWithEmailDemo(email, code);
         if (!res.ok) {
           if (otpErr) otpErr.textContent = res.message;
           if (res.error === "expired") {
-            showNotice("Code expired (demo state). Select Resend code to request a fresh demonstration code.", "unavailable");
+            showNotice("Code expired. Select Resend code to request a new demonstration code.", "warn");
+          } else {
+            showNotice(res.message, "err");
           }
-          otpInput.focus();
+          clearOtp();
+          if (otpBoxes[0]) otpBoxes[0].focus();
           return;
         }
-        otpForm.hidden = true;
-        if (successBox) {
-          successBox.hidden = false;
-          successBox.innerHTML =
-            '<div class="leap-status-card leap-status-card--verified">' +
-              '<h2 class="leap-status-title" style="font-size:20px;">Signed In (Demonstration Mode)</h2>' +
-              '<p class="leap-status-msg">Welcome, <strong>' + res.session.name + '</strong>. Redirecting to your permitted LEAP workspace…</p>' +
-              '<div class="leap-btn-row" style="margin-top:8px;"><a href="' + window.LEAP_ROUTER.getSafeReturnUrl(nextParam, res.session.role) + '" class="leap-btn btn _primary">Continue Now</a></div>' +
-            '</div>';
-        }
-        setTimeout(function () { redirectAfterSignIn(res.session, res.account); }, 450);
-      }, 350);
+        showSuccess(res.session, res.account);
+      }, 320);
     });
 
     if (resendBtn) {
       resendBtn.addEventListener("click", function () {
         if (resendBtn.disabled) return;
-        showNotice("Demo mode: a new simulated code challenge is ready (enter 246810 to sign in; no email was actually sent).", "pending");
+        showNotice("A new demonstration code challenge is ready (no external email is sent in demonstration mode).", "ok");
         startCooldown(30);
       });
     }
@@ -208,24 +324,22 @@
         clearInterval(cooldownTimer);
         otpForm.hidden = true;
         emailForm.hidden = false;
+        if (headingText) headingText.textContent = "Welcome back";
+        if (subText) subText.textContent = "Sign in with your LEAP email address to open your learning workspace.";
         showNotice("");
         emailInput.focus();
       });
     }
 
-    if (resetBtn) {
-      resetBtn.addEventListener("click", function () {
-        window.LEAP_STORE.resetDemo();
-        showNotice("Demonstration records have been reset to their default sample state.", "verified");
-      });
-    }
+    bindOtpBoxes();
+    mountQaPanel();
 
-    renderDemoAccounts();
-
-    // If user already has an active demo session, offer a quick link
     var existing = window.LEAP_AUTH && window.LEAP_AUTH.getSession();
     if (existing) {
-      showNotice("Currently signed in (demo) as " + existing.name + " (" + existing.role + "). You may continue below or switch accounts.", "verified");
+      var homeUrl = window.LEAP_ROUTER.getSafeReturnUrl("", existing.role);
+      alertBox.hidden = false;
+      alertBox.className = "si-alert si-alert--ok";
+      alertBox.innerHTML = 'Already signed in as <strong>' + existing.name + '</strong>. <a href="' + homeUrl + '" style="color:#145A32;font-weight:700;text-decoration:underline;margin-left:4px;">Go to workspace →</a>';
     }
   }
 

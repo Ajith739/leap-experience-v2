@@ -67,14 +67,19 @@
                 '<p class="lms-lead" style="margin-bottom:14px;">' + window.LEAP_SHELL.formatDateTime(sess.startUtc, p.timezone) + ' (' + esc(p.timezone) + ') · ' + sess.durationMinutes + ' minutes · ' + esc(sess.format) + '</p>' +
 
                 '<div class="lms-card lms-card--warm lms-card--tight" style="margin-bottom:16px;">' +
-                  '<div class="lms-row lms-row--between" style="gap:10px;margin-bottom:10px;">' +
-                    '<strong style="font-size:13px;">Demo Time Scenario (test 15-minute join window)</strong>' +
-                    '<div class="lms-row" style="gap:6px;">' +
-                      '<button type="button" class="lms-btn ' + (scenario === "before" ? "lms-btn--dark" : "lms-btn--outline") + ' lms-btn--sm" data-scen="before">Before (-2 hrs)</button>' +
-                      '<button type="button" class="lms-btn ' + (scenario === "during" ? "lms-btn--dark" : "lms-btn--outline") + ' lms-btn--sm" data-scen="during">15 min prior / Live</button>' +
-                      '<button type="button" class="lms-btn ' + (scenario === "after" ? "lms-btn--dark" : "lms-btn--outline") + ' lms-btn--sm" data-scen="after">Ended</button>' +
-                    '</div>' +
-                  '</div>' +
+                  (window.LEAP_SHELL.isQaMode()
+                    ? '<div class="lms-row lms-row--between" style="gap:10px;margin-bottom:10px;">' +
+                        '<strong style="font-size:13px;">QA Time Window Scenario (?qa=1)</strong>' +
+                        '<div class="lms-row" style="gap:6px;">' +
+                          '<button type="button" class="lms-btn ' + (scenario === "before" ? "lms-btn--dark" : "lms-btn--outline") + ' lms-btn--sm" data-scen="before">Before (-2 hrs)</button>' +
+                          '<button type="button" class="lms-btn ' + (scenario === "during" ? "lms-btn--dark" : "lms-btn--outline") + ' lms-btn--sm" data-scen="during">15 min prior / Live</button>' +
+                          '<button type="button" class="lms-btn ' + (scenario === "after" ? "lms-btn--dark" : "lms-btn--outline") + ' lms-btn--sm" data-scen="after">Ended</button>' +
+                        '</div>' +
+                      '</div>'
+                    : '<div class="lms-row lms-row--between" style="gap:10px;margin-bottom:10px;">' +
+                        '<strong style="font-size:13.5px;">Live Session Access</strong>' +
+                        '<span class="lms-badge ' + (canJoin ? "lms-badge--ok" : "lms-badge--neutral") + '">' + (canJoin ? "Join window open" : (scenario === "before" ? "Opens 15 min prior" : "Ended")) + '</span>' +
+                      '</div>') +
                   '<button type="button" class="lms-btn ' + (canJoin ? "lms-btn--primary" : "lms-btn--outline") + ' lms-btn--block" id="sess-join-btn"' + (canJoin ? "" : " disabled") + '>' + esc(joinLabel) + '</button>' +
                   '<p class="lms-subtle" style="margin:8px 0 0;">No real meeting URL is embedded in demo mode. Clicking Join does not mark attendance — a facilitator records attendance after the session.</p>' +
                 '</div>' +

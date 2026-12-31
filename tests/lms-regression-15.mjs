@@ -131,7 +131,7 @@ async function run() {
 
     // 2. All valid participant and staff HTML routes render visible content (not just title)
     await check('R02 All 13 participant + 8 staff physical .html routes render visible UI', async () => {
-      await goto('/sign-in.html', 350);
+      await goto('/sign-in.html?qa=1', 350);
       await cdp.eval(`document.querySelector('[data-acct-id="acct-staff"]').click()`);
       await wait(550);
       const routes = [
@@ -180,9 +180,13 @@ async function run() {
 
     // 6. Participant onboarding completes via real UI clicks (0 -> 11 of 11)
     await check('R06 New participant onboarding completes 0 → 11 of 11 via real clicks', async () => {
-      await goto('/sign-in.html', 350);
+      await goto('/sign-in.html?qa=1', 350);
       await cdp.eval(`document.querySelector('[data-acct-id="acct-p-new"]').click()`);
-      await wait(650);
+      for (let i = 0; i < 30; i++) {
+        await wait(120);
+        const ready = await cdp.eval(`Boolean(document.getElementById('onb-count-label'))`).catch(() => false);
+        if (ready) break;
+      }
       assert.match(await cdp.eval(`location.pathname`), /onboarding\.html$/);
       assert.equal(await cdp.eval(`document.getElementById('onb-count-label').textContent`), '0 of 11 done');
       await cdp.eval(`document.getElementById('onb-commit-name').value = 'Kato Ssemwogerere';`);
@@ -196,7 +200,7 @@ async function run() {
 
     // 7. Reading updates My Progress live
     await check('R07 Completing a reading updates My Progress live', async () => {
-      await goto('/sign-in.html', 350);
+      await goto('/sign-in.html?qa=1', 350);
       await cdp.eval(`document.querySelector('[data-acct-id="acct-p1"]').click()`);
       await wait(500);
       await goto('/participant/progress.html', 350);
@@ -214,7 +218,7 @@ async function run() {
       await goto('/participant/submission.html?chapter=ch-7', 350);
       await cdp.eval(`document.getElementById('sub-text').value = 'R08 regression test submission version 3.'; document.getElementById('sub-submit-btn').click();`);
       await wait(250);
-      await goto('/sign-in.html', 350);
+      await goto('/sign-in.html?qa=1', 350);
       await cdp.eval(`document.querySelector('[data-acct-id="acct-fac"]').click()`);
       await wait(500);
       assert.match(await cdp.eval(`document.body.innerText`), /Version 3/);
@@ -225,7 +229,7 @@ async function run() {
         document.querySelector('#rev-form button[type="submit"]').click();
       `);
       await wait(250);
-      await goto('/sign-in.html', 350);
+      await goto('/sign-in.html?qa=1', 350);
       await cdp.eval(`document.querySelector('[data-acct-id="acct-p1"]').click()`);
       await wait(450);
       await goto('/participant/submission.html?chapter=ch-7', 350);
@@ -236,7 +240,7 @@ async function run() {
 
     // 10. Attendance updates participant progress
     await check('R10 Staff attendance save updates participant attendance record', async () => {
-      await goto('/sign-in.html', 350);
+      await goto('/sign-in.html?qa=1', 350);
       await cdp.eval(`document.querySelector('[data-acct-id="acct-staff"]').click()`);
       await wait(450);
       await goto('/staff/attendance.html', 350);
@@ -251,7 +255,7 @@ async function run() {
     await check('R11 All 3 original module book covers load on all 5 surfaces', async () => {
       for (const r of ['/index.html', '/programme.html', '/participant/index.html', '/participant/resources.html', '/participant/progress.html']) {
         if (r === '/participant/index.html') {
-          await goto('/sign-in.html', 300);
+          await goto('/sign-in.html?qa=1', 300);
           await cdp.eval(`document.querySelector('[data-acct-id="acct-p1"]').click()`);
           await wait(450);
         }
@@ -279,7 +283,7 @@ async function run() {
     await check('R13 Role restrictions redirect participant → no-access & alumni → alumni.html', async () => {
       await goto('/staff/dashboard.html', 400);
       assert.match(await cdp.eval(`location.pathname`), /no-access\.html$/);
-      await goto('/sign-in.html', 300);
+      await goto('/sign-in.html?qa=1', 300);
       await cdp.eval(`document.querySelector('[data-acct-id="acct-alumni"]').click()`);
       await wait(450);
       assert.match(await cdp.eval(`location.pathname`), /alumni\.html$/);
@@ -287,14 +291,14 @@ async function run() {
 
     // 14–15. Refresh preserves fictional state & Reset Demo restores initial seed
     await check('R14–R15 Refresh preserves state & Reset Demo restores seed', async () => {
-      await goto('/sign-in.html', 300);
+      await goto('/sign-in.html?qa=1', 300);
       await cdp.eval(`document.querySelector('[data-acct-id="acct-p1"]').click()`);
       await wait(450);
       await cdp.send('Page.reload', { ignoreCache: true });
       await wait(400);
       const beforeReset = await cdp.eval(`window.LEAP_STORE.getParticipantProgress('p-01').readCount`);
       assert.equal(beforeReset, 11, 'Expected ch-12 read persisted across reload');
-      await goto('/sign-in.html', 300);
+      await goto('/sign-in.html?qa=1', 300);
       await cdp.eval(`document.getElementById('si-reset-demo').click();`);
       await wait(200);
       const afterReset = await cdp.eval(`window.LEAP_STORE.getParticipantProgress('p-01').readCount`);

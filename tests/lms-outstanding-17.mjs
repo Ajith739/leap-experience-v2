@@ -128,22 +128,35 @@ async function run() {
       return 'hidden normally; visible & working under ?qa=1';
     });
 
-    // Item 2 & 3: Sign-in renders all 5 fictional accounts + Prev/Next on public pages
-    await check('Item 02–03: All 5 sign-in demo accounts render & public Prev/Next links work', async () => {
+    // Item 2 & 3: Sign-in hides demo cards normally, exposes 5 QA accounts under ?qa=1 + Prev/Next works
+    await check('Item 02–03: Normal sign-in clean, QA ?qa=1 exposes 5 accounts & public Prev/Next works', async () => {
       await goto('/sign-in.html', 400);
+      assert.equal(await cdp.eval(`document.querySelectorAll('[data-acct-id]').length`), 0);
+      assert.equal(await cdp.eval(`document.body.innerText.includes('246810')`), false);
+      await goto('/sign-in.html?qa=1', 400);
       const accts = await cdp.eval(`Array.from(document.querySelectorAll('[data-acct-id]')).map(b => b.getAttribute('data-acct-id'))`);
       assert.deepEqual(accts, ['acct-p1', 'acct-p-new', 'acct-fac', 'acct-staff', 'acct-alumni']);
       await goto('/index.html', 450);
       const nextHref = await cdp.eval(`document.querySelector('[data-leap-pn="next"]')?.getAttribute('href')`);
       assert.equal(nextHref, 'about-us.html');
-      return '5 accounts + homepage Next→about-us.html';
+      return 'clean normal sign-in; 5 QA accounts; homepage Next→about-us.html';
     });
 
-    // Item 4, 5, 6: Participant Calendar counters, Reflections "Not posted", Resources due dates
-    await check('Item 04–06: Calendar counters, Reflections "Not posted", Resources due dates', async () => {
-      await goto('/sign-in.html', 300);
+    // Item 4, 5, 6: Participant Calendar counters, Reflections "Not posted", Resources due dates, clean UI check
+    await check('Item 04–06: Calendar counters, Reflections "Not posted", Resources due dates & crisp dropdown icons', async () => {
+      await goto('/sign-in.html?qa=1', 300);
       await cdp.eval(`document.querySelector('[data-acct-id="acct-p1"]').click()`);
       await wait(450);
+
+      // Verify NO dark DEMO MODE bar and ALL account-dropdown SVGs <= 24px
+      await goto('/participant/index.html', 350);
+      assert.equal(await cdp.eval(`Boolean(document.querySelector('.lms-demo-strip'))`), false, 'DEMO MODE strip must be hidden in normal view');
+      await cdp.eval(`document.getElementById('lms-prof-btn').click();`);
+      await wait(150);
+      const maxSvg = await cdp.eval(`Math.max(...Array.from(document.querySelectorAll('#lms-prof-pop svg')).map(s => Math.max(s.getBoundingClientRect().width, s.getBoundingClientRect().height)))`);
+      assert.ok(maxSvg <= 24, `Account dropdown SVG too large: ${maxSvg}px`);
+      assert.equal(await cdp.eval(`document.getElementById('lms-prof-pop').innerText.includes('Test session ended')`), false);
+      await cdp.eval(`document.body.click();`);
 
       await goto('/participant/calendar.html', 350);
       const calTxt = await cdp.eval(`document.body.innerText`);
@@ -157,12 +170,12 @@ async function run() {
       await goto('/participant/resources.html', 350);
       const resTxt = await cdp.eval(`document.body.innerText`);
       assert.match(resTxt, /Reflection due \d{4}-\d{2}-\d{2}/);
-      return 'Calendar 2/6 · Not posted visible · Due dates visible';
+      return `max dropdown SVG ${Math.round(maxSvg)}px · Calendar 2/6 · Not posted · Due dates`;
     });
 
     // Item 7: Facilitator progress view, private staff notes & Send reminder
     await check('Item 07: Facilitator progress view saves private note & sends reminder', async () => {
-      await goto('/sign-in.html', 300);
+      await goto('/sign-in.html?qa=1', 300);
       await cdp.eval(`document.querySelector('[data-acct-id="acct-fac"]').click()`);
       await wait(450);
       await goto('/participant/progress.html', 350);
@@ -176,7 +189,7 @@ async function run() {
       assert.equal(nudged, true);
 
       // Verify hidden from participant!
-      await goto('/sign-in.html', 300);
+      await goto('/sign-in.html?qa=1', 300);
       await cdp.eval(`document.querySelector('[data-acct-id="acct-p1"]').click()`);
       await wait(450);
       await goto('/participant/progress.html', 350);
@@ -206,7 +219,7 @@ async function run() {
 
     // Item 9: Alumni 4 certificate share controls + Copy link + Check a Certificate
     await check('Item 09: Alumni renders all 4 share controls (LinkedIn, Facebook, WhatsApp, Copy)', async () => {
-      await goto('/sign-in.html', 300);
+      await goto('/sign-in.html?qa=1', 300);
       await cdp.eval(`document.querySelector('[data-acct-id="acct-alumni"]').click()`);
       await wait(450);
       const shareBtns = await cdp.eval(`Array.from(document.querySelectorAll('[data-al-share]')).map(b => b.getAttribute('data-al-share'))`);
@@ -217,31 +230,36 @@ async function run() {
       return 'LinkedIn + Facebook + WhatsApp + Copy link active';
     });
 
-    // Item 10: Staff Reports CSV & Excel (.xls) download payload + filter check
-    await check('Item 10: Reports CSV & Excel downloads generate valid filtered payloads', async () => {
-      await goto('/sign-in.html', 300);
+    // Item 10: Staff Reports UTF-8 CSV download + Preview modal + no misleading .xls
+    await check('Item 10: Reports valid UTF-8 CSV downloads, Preview modal & no fake .xls', async () => {
+      await goto('/sign-in.html?qa=1', 300);
       await cdp.eval(`document.querySelector('[data-acct-id="acct-staff"]').click()`);
       await wait(450);
       await goto('/staff/reports.html', 350);
+      assert.equal(await cdp.eval(`document.querySelectorAll('[data-fmt="xls"]').length`), 0, 'Misleading HTML-as-.xls button must be removed');
+      await cdp.eval(`document.querySelector('[data-preview="participants"]').click();`);
+      await wait(150);
+      assert.ok(await cdp.eval(`Boolean(document.getElementById('lms-active-modal'))`), 'Preview modal should open');
+      await cdp.eval(`document.querySelector('.lms-modal__close').click();`);
+      await wait(120);
       const info = await cdp.eval(`(async () => {
         const captured = [];
         const orig = window.LEAP_SHELL.downloadBlob;
         window.LEAP_SHELL.downloadBlob = (name, content, mime) => { captured.push({ name, len: content.length, mime, head: content.slice(0, 200) }); };
-        document.querySelector('[data-exp="participants"][data-fmt="csv"]').click();
-        document.querySelector('[data-exp="progress"][data-fmt="xls"]').click();
+        document.querySelector('[data-exp="participants"]').click();
         // Change filter to all cohorts
         const sel = document.getElementById('rep-cohort');
         sel.value = 'all'; sel.dispatchEvent(new Event('change'));
         await new Promise(r => setTimeout(r, 100));
-        document.querySelector('[data-exp="participants"][data-fmt="csv"]').click();
+        document.querySelector('[data-exp="participants"]').click();
         window.LEAP_SHELL.downloadBlob = orig;
         return captured;
       })()`);
-      assert.equal(info.length, 3);
+      assert.equal(info.length, 2);
       assert.ok(info[0].name.endsWith('.csv') && info[0].head.includes('participant_id'));
-      assert.ok(info[1].name.endsWith('.xls') && info[1].head.includes('<table'));
-      assert.ok(info[2].len > info[0].len, 'All-cohorts CSV must contain more rows than single cohort!');
-      return `CSV=${info[0].len}B (filtered) vs ${info[2].len}B (all), XLS=${info[1].len}B`;
+      assert.ok(info[0].head.charCodeAt(0) === 0xFEFF, 'Expected UTF-8 BOM for clean Excel opening');
+      assert.ok(info[1].len > info[0].len, 'All-cohorts CSV must contain more rows than single cohort!');
+      return `CSV=${info[0].len}B (filtered) vs ${info[1].len}B (all), UTF-8 BOM + Preview modal`;
     });
 
     // Verify zero %20.html or /api/ hits across the entire session
