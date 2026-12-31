@@ -42,7 +42,7 @@
           title: "Read Chapter " + ch.number,
           meta: "Released " + window.LEAP_SHELL.formatDate(ch.releaseDate, p.timezone) + " · " + ch.topic,
           actionLabel: isRead ? "Marked Read" : "Mark as read",
-          href: "/participant/resources.html?week=" + selectedWeek
+          href: "resources.html?week=" + selectedWeek
         });
       });
       weekChapters.forEach(function (ch) {
@@ -55,7 +55,7 @@
           title: "Post reflection for Chapter " + ch.number,
           meta: "Due " + window.LEAP_SHELL.formatDate(ch.reflectionDue, p.timezone),
           actionLabel: isPosted ? "View" : "Write reflection",
-          href: "/participant/submission.html?chapter=" + ch.id
+          href: "submission.html?chapter=" + ch.id
         });
       });
       weekItems.push({
@@ -65,7 +65,7 @@
         title: weekObj.hasSession ? ("Prepare & join Live Session " + weekObj.sessionNumber) : "Update one action in My Plan & peer group check-in",
         meta: weekObj.hasSession ? ("Live session · " + window.LEAP_SHELL.formatDate(weekObj.sessionDate, p.timezone)) : "Non-session week · Rotating WhatsApp peer group",
         actionLabel: weekObj.hasSession ? "Open session" : "Open My Plan",
-        href: weekObj.hasSession ? ("/participant/session.html?session=" + weekObj.sessionNumber) : "/participant/plan.html"
+        href: weekObj.hasSession ? ("session.html?session=" + weekObj.sessionNumber) : "plan.html"
       });
 
       var doNext = weekItems.filter(function (i) { return !i.done; });

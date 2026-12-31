@@ -252,7 +252,31 @@
       '</div>';
   }
 
+  function renderInitError(err) {
+    var root = document.getElementById("lms-app") || document.body;
+    root.innerHTML =
+      '<div style="max-width:560px;margin:64px auto;padding:28px;background:#FFFFFF;border:1px solid #E1E1DD;border-radius:16px;font-family:Montreal,sans-serif;text-align:center;">' +
+        '<h1 style="margin:0 0 8px;font-size:22px;color:#0C0C0C;">Unable to load this screen</h1>' +
+        '<p style="margin:0 0 18px;font-size:14px;color:#595959;line-height:1.5;">' + esc(err && err.message ? err.message : "A temporary display issue occurred while opening the LEAP demonstration workspace.") + '</p>' +
+        '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">' +
+          '<a href="../sign-in.html" class="lms-btn lms-btn--primary">Back to Sign In</a>' +
+          '<a href="../index.html" class="lms-btn lms-btn--outline">Public Website</a>' +
+          '<button type="button" class="lms-btn lms-btn--ghost" onclick="localStorage.removeItem(\'leap_lms_demo_state_v2\');location.reload();">Reset Demo Data</button>' +
+        '</div>' +
+      '</div>';
+  }
+
   function mount(opts) {
+    try {
+      return mountInner(opts);
+    } catch (err) {
+      console.error("LEAP_SHELL mount failed:", err);
+      renderInitError(err);
+      return null;
+    }
+  }
+
+  function mountInner(opts) {
     var portal = opts.portal || "participant";
     var session = global.LEAP_AUTH.requirePortalAccess(portal);
     if (!session) return null;
