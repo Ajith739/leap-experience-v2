@@ -83,9 +83,12 @@
                 '<h2 class="lms-card__title" style="margin-bottom:6px;">Your Certificate (Demo Preview)</h2>' +
                 '<p class="lms-subtle" style="margin:0 0 10px;">Certificate ref: <strong>LEAP-2601-0004-DEMO</strong></p>' +
                 '<div class="lms-alert lms-alert--warn" style="margin-bottom:12px;font-size:12.5px;">' + window.LEAP_SHELL.ICONS.info + '<div><strong>Public-link warning:</strong> Anyone with a shared verification link or QR code can confirm your certificate name and cohort. Sharing is always your choice.</div></div>' +
-                '<div class="lms-row" style="gap:6px;">' +
+                '<div class="lms-row" style="gap:6px;flex-wrap:wrap;">' +
+                  '<button type="button" class="lms-btn lms-btn--outline lms-btn--sm" data-al-share="LinkedIn">Share on LinkedIn</button>' +
+                  '<button type="button" class="lms-btn lms-btn--outline lms-btn--sm" data-al-share="Facebook">Share on Facebook</button>' +
+                  '<button type="button" class="lms-btn lms-btn--outline lms-btn--sm" data-al-share="WhatsApp">Share on WhatsApp</button>' +
                   '<button type="button" class="lms-btn lms-btn--outline lms-btn--sm" id="al-copy-cert">Copy link</button>' +
-                  '<a href="../check.html" class="lms-btn lms-btn--outline lms-btn--sm">Check a Certificate</a>' +
+                  '<a href="../check.html" class="lms-btn lms-btn--dark lms-btn--sm">Check a Certificate</a>' +
                 '</div>' +
               '</div>' +
 
@@ -134,6 +137,13 @@
         mentorInterested = !mentorInterested;
         window.LEAP_SHELL.toast(mentorInterested ? "Mentor interest recorded in demo." : "Mentor interest withdrawn.", "ok");
         render();
+      });
+
+      shell.bodyEl.querySelectorAll("[data-al-share]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var net = b.getAttribute("data-al-share");
+          window.LEAP_SHELL.toast("Demo share preview for " + net + " (no real certificate link issued).", "ok");
+        });
       });
 
       document.getElementById("al-copy-cert").addEventListener("click", function () {

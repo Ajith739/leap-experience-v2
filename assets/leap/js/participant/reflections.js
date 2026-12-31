@@ -72,6 +72,27 @@
           }).join("")
         : '<div class="lms-empty"><h3 class="lms-empty__title">No reflections match these filters</h3><p class="lms-empty__text">Clear filters to browse all posted cohort reflections.</p><button type="button" class="lms-btn lms-btn--outline lms-btn--sm" id="cref-clear">Clear filters</button></div>';
 
+      var targetCh = chFilter !== "all" ? chFilter : (weekFilter !== "all" ? ("ch-" + ((Number(weekFilter) - 1) * 3 + 1)) : "ch-7");
+      var cohortMembers = s.participants.filter(function (m) { return m.cohortId === (p.cohortId || "cohort-26-02") && m.id !== "p-new"; });
+      var postedIds = {};
+      cohortRefs.forEach(function (r) { if (r.chapterId === targetCh) postedIds[r.participantId] = true; });
+      var notPostedMembers = cohortMembers.filter(function (m) { return !postedIds[m.id]; });
+
+      var notPostedHtml = notPostedMembers.length
+        ? '<div class="lms-card lms-card--warm lms-card--tight">' +
+            '<div class="lms-row lms-row--between" style="margin-bottom:8px;">' +
+              '<strong style="font-size:13.5px;">Not posted yet for ' + esc(targetCh.toUpperCase()) + ' (' + notPostedMembers.length + ')</strong>' +
+              '<span class="lms-badge lms-badge--neutral">Not posted</span>' +
+            '</div>' +
+            '<div class="lms-row" style="gap:6px;flex-wrap:wrap;">' +
+              notPostedMembers.slice(0, 8).map(function (m) {
+                return '<span class="lms-badge lms-badge--neutral">' + esc(m.name) + '</span>';
+              }).join("") +
+              (notPostedMembers.length > 8 ? '<span class="lms-subtle">+' + (notPostedMembers.length - 8) + ' more</span>' : "") +
+            '</div>' +
+          '</div>'
+        : "";
+
       shell.bodyEl.innerHTML =
         '<div class="lms-stack">' +
           '<div class="lms-card lms-card--tight">' +
@@ -81,6 +102,7 @@
               '<div class="lms-field"><label class="lms-label" for="cref-person">Participant</label><select class="lms-select" id="cref-person"><option value="all">All participants</option>' + people.map(function (n) { return '<option value="' + esc(n) + '"' + (personFilter === n ? " selected" : "") + '>' + esc(n) + '</option>'; }).join("") + '</select></div>' +
             '</div>' +
           '</div>' +
+          notPostedHtml +
           '<div class="lms-stack">' + cardsHtml + '</div>' +
         '</div>';
 

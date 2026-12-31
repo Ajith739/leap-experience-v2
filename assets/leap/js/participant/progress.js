@@ -88,11 +88,13 @@
       var staffSection = isStaffView
         ? '<div class="st-private-note-box">' +
             '<div class="lms-row lms-row--between" style="margin-bottom:8px;">' +
-              '<strong>Staff-Only View (Review Mode)</strong>' +
+              '<strong>Facilitator / Staff View — Private Notes &amp; Reminder</strong>' +
               '<span class="lms-badge lms-badge--warn">Hidden from participants</span>' +
             '</div>' +
-            '<p style="margin:0 0 10px;font-size:13px;">Prototype confirms whether the role switch exists in production is pending LAN approval. Private notes and reminder actions stay strictly inside staff-authorised views.</p>' +
+            '<p style="margin:0 0 8px;font-size:13px;">Prototype notes whether role switching exists in production is pending LAN approval. Notes saved below stay strictly inside staff-authorised views.</p>' +
+            '<textarea class="lms-textarea" id="prog-private-note" style="min-height:72px;background:#FFFDF7;margin-bottom:10px;" placeholder="Private staff note about ' + esc(p.name) + ' (never shown to participant)…">' + esc(p.privateProgressNote || "") + '</textarea>' +
             '<div class="lms-row">' +
+              '<button type="button" class="lms-btn lms-btn--outline lms-btn--sm" id="prog-save-note">Save private note</button>' +
               '<button type="button" class="lms-btn lms-btn--dark lms-btn--sm" id="prog-send-reminder">Send reminder to ' + esc(p.firstName) + '</button>' +
               '<a href="../staff/dashboard.html" class="lms-btn lms-btn--outline lms-btn--sm">Open Cohort Dashboard</a>' +
             '</div>' +
@@ -157,6 +159,17 @@
             '</div>' +
           '</div>' +
         '</div>';
+
+      var saveNoteBtn = document.getElementById("prog-save-note");
+      if (saveNoteBtn) saveNoteBtn.addEventListener("click", function () {
+        var noteEl = document.getElementById("prog-private-note");
+        var val = noteEl ? noteEl.value.trim() : "";
+        window.LEAP_STORE.mutate(function (st) {
+          var rec = st.participants.find(function (x) { return x.id === p.id; });
+          if (rec) rec.privateProgressNote = val;
+        });
+        window.LEAP_SHELL.toast("Private staff note saved (hidden from participants).", "ok");
+      });
 
       var remBtn = document.getElementById("prog-send-reminder");
       if (remBtn) remBtn.addEventListener("click", function () {

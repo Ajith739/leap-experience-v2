@@ -171,9 +171,20 @@
       });
 
       document.getElementById("me-delete-data").addEventListener("click", function () {
-        if (!window.confirm("Demonstration action: Reset all local demo data back to defaults? No real personal data exists here.")) return;
-        window.LEAP_STORE.resetDemo();
-        window.LEAP_SHELL.toast("Local demo state reset.", "ok");
+        if (!window.confirm("Demonstration action: Clear only YOUR fictional participant data (readings, reflections, My Plan, and notifications for " + p.name + ")? Other cohort members remain intact. Certificates/receipts stay read-only per draft retention rules.")) return;
+        window.LEAP_STORE.mutate(function (st) {
+          var rec = st.participants.find(function (x) { return x.id === pId; });
+          if (rec) {
+            rec.readings = {};
+            rec.sponsorMentor = "";
+            rec.phone = "(deleted in demo)";
+            rec.dataDeletedDemo = true;
+          }
+          st.reflections = st.reflections.filter(function (r) { return r.participantId !== pId; });
+          delete st.plan[pId];
+          st.notifications = st.notifications.filter(function (n) { return n.participantId !== pId; });
+        });
+        window.LEAP_SHELL.toast("Individual fictional account data cleared for " + p.name + ".", "ok");
         render();
       });
 
